@@ -1,4 +1,4 @@
-# encore
+# senyap
 
 A fork of [chatmail/core](https://github.com/chatmail/core), the Delta Chat core library.
 
