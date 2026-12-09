@@ -77,7 +77,6 @@ jobs:
         run: |
           cargo llvm-cov report --lcov --output-path lcov.info
           cargo llvm-cov report --html --output-dir coverage-html
-          cargo llvm-cov report --text --output-path coverage-report.txt
           cargo llvm-cov report --json --summary-only --output-path coverage-summary.json
 
       - name: Print coverage summary
@@ -87,17 +86,27 @@ jobs:
             echo '### Rust coverage'
             echo
             echo '```'
-            jq -r '.data[0].totals as $t
-              | "lines     \($t.lines.covered)/\($t.lines.count)  \($t.lines.percent)%",
-                "branches  \($t.branches.covered)/\($t.branches.count)  \($t.branches.percent)%",
-                "functions \($t.functions.covered)/\($t.functions.count)  \($t.functions.percent)%"' \
+            jq -r '
+              def pct: (. * 100 | round / 100);
+              .data[0].totals as $t
+              | "lines     \($t.lines.covered)/\($t.lines.count)  \($t.lines.percent | pct)%",
+                "branches  \($t.branches.covered)/\($t.branches.count)  \($t.branches.percent | pct)%",
+                "functions \($t.functions.covered)/\($t.functions.count)  \($t.functions.percent | pct)%"' \
+              coverage-summary.json
+            echo '```'
+            echo
+            echo 'Lowest line coverage, 10 files:'
+            echo
+            echo '```'
+            jq -r '
+              def pct: (. * 100 | round / 100);
+              .data[0].files
+              | sort_by(.summary.lines.percent)
+              | .[0:10][]
+              | "\(.summary.lines.percent | pct)%  lines  \(.summary.branches.percent | pct)%  branches  \(.filename | sub(".*/senyap/senyap/"; ""))"' \
               coverage-summary.json
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
-
-          echo
-          echo "Per-file table (TOTAL line):"
-          grep -E '^TOTAL' coverage-report.txt || true
 
       - name: Upload coverage report
         if: always()
@@ -106,7 +115,6 @@ jobs:
           name: rust-coverage
           path: |
             lcov.info
-            coverage-report.txt
             coverage-summary.json
             coverage-html/
           retention-days: 7
