@@ -1,0 +1,107 @@
+# Rust coverage report for the workspace.
+#
+# This lives in its own workflow file, separate from the upstream workflows,
+# so that syncing chatmail/core into this fork never conflicts with it.
+#
+# It reports coverage, it does not gate: there is no fail-under threshold and
+# nothing here is billed or third-party. The job is green as long as the tests
+# and the report generation succeed.
+
+name: Rust coverage
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Same toolchain the other workflows use.
+  RUST_VERSION: 1.99.0
+
+  # Branch coverage is still unstable in rustc (-Z coverage-options=branch).
+  # scripts/coverage.sh already uses this escape hatch for the same reason.
+  RUSTC_BOOTSTRAP: "1"
+
+  # Tests always unwind: keeps panic = 'abort' from the dev profile out of the
+  # instrumented test binaries.
+  CARGO_PROFILE_DEV_PANIC: unwind
+
+jobs:
+  coverage:
+    name: cargo-llvm-cov
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          show-progress: false
+          persist-credentials: false
+
+      - name: Install Rust with llvm-tools
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --component llvm-tools-preview
+          rustup override set "$RUST_VERSION"
+          rustc --version
+
+      - name: Install cargo-llvm-cov
+        uses: taiki-e/install-action@1e29709c0ec63babbe8f266397a465f29a825f91
+        with:
+          tool: cargo-llvm-cov
+
+      - name: Cache rust cargo artifacts
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cache-bin: false
+
+      # Same test selection as the Rust tests job in ci.yml.
+      - name: Run tests under coverage
+        run: |
+          cargo llvm-cov --workspace --exclude deltachat-jsonrpc-bindings \
+            --branch --locked --no-report
+
+      - name: Write coverage reports
+        run: |
+          cargo llvm-cov report --lcov --output-path lcov.info
+          cargo llvm-cov report --html --output-dir coverage-html
+          cargo llvm-cov report --text --output-path coverage-report.txt
+          cargo llvm-cov report --json --summary-only --output-path coverage-summary.json
+
+      - name: Print coverage summary
+        run: |
+          {
+            echo '### Rust coverage'
+            echo
+            echo '```'
+            jq -r '.data[0].totals as $t
+              | "lines     \($t.lines.covered)/\($t.lines.count)  \($t.lines.percent)%",
+                "branches  \($t.branches.covered)/\($t.branches.count)  \($t.branches.percent)%",
+                "functions \($t.functions.covered)/\($t.functions.count)  \($t.functions.percent)%"' \
+              coverage-summary.json
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+          echo
+          echo "Per-file table (TOTAL line):"
+          grep -E '^TOTAL' coverage-report.txt || true
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-coverage
+          path: |
+            lcov.info
+            coverage-report.txt
+            coverage-summary.json
+            coverage-html/
+          retention-days: 7
