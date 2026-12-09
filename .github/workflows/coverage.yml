@@ -52,10 +52,10 @@ jobs:
           rustup override set "$RUST_VERSION"
           rustc --version
 
-      - name: Install cargo-llvm-cov
+      - name: Install cargo-llvm-cov and nextest
         uses: taiki-e/install-action@1e29709c0ec63babbe8f266397a465f29a825f91
         with:
-          tool: cargo-llvm-cov
+          tool: cargo-llvm-cov,cargo-nextest
 
       - name: Cache rust cargo artifacts
         uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
@@ -63,13 +63,17 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cache-bin: false
 
-      # Same test selection as the Rust tests job in ci.yml.
+      # Same test runner and test selection as the Rust tests job in ci.yml.
+      # nextest is not just a speed choice here: several tests mock global time
+      # (SystemTime::shift), so they only behave when each test has its own
+      # process, which is what nextest gives them.
       - name: Run tests under coverage
         run: |
-          cargo llvm-cov --workspace --exclude deltachat-jsonrpc-bindings \
+          cargo llvm-cov nextest --workspace --exclude deltachat-jsonrpc-bindings \
             --branch --locked --no-report
 
       - name: Write coverage reports
+        if: always()
         run: |
           cargo llvm-cov report --lcov --output-path lcov.info
           cargo llvm-cov report --html --output-dir coverage-html
@@ -77,6 +81,7 @@ jobs:
           cargo llvm-cov report --json --summary-only --output-path coverage-summary.json
 
       - name: Print coverage summary
+        if: always()
         run: |
           {
             echo '### Rust coverage'
