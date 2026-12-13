@@ -33,7 +33,14 @@ is not upstream, and it must not behave like it. Read this file before you chang
   those tests at someone else's server.
 - Never point a test, a script or a workflow at a public chatmail relay, at upstream's CI, or at
   the `delta.chat` hosts.
-- Upstream's `jsonrpc.yml` is disabled in this fork as a repository setting, for the same reason.
+- Five upstream workflows are disabled in this fork as repository settings, and they stay
+  disabled: `jsonrpc.yml` (it configures real accounts on a chatmail relay), `upload-docs.yml` (it
+  rsyncs to the `delta.chat` documentation hosts on every push), and the three publish workflows
+  `deltachat-rpc-server.yml`, `jsonrpc-client-npm-package.yml` and
+  `publish-deltachat-rpc-client-pypi.yml` (they publish upstream's packages to PyPI and npm when a
+  release is published). A release published by hand would fire the publish workflows; the one
+  `build-rpc-server.yml` creates does not, because GitHub suppresses runs caused by
+  `GITHUB_TOKEN`.
 
 ## Merging upstream
 
@@ -58,6 +65,10 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | `README.md` | fork header above upstream's text | says what this fork is |
 | `AI-DECLARATION.md` | new file | disclosure that the repository was built with AI assistance |
 | `old-details.md` | new file | archived pre-refresh repository details |
-| repository setting | upstream's `jsonrpc.yml` disabled | it configures real accounts on a chatmail relay |
+| repository setting | upstream's `jsonrpc.yml` disabled | it configures real accounts on a chatmail relay, and the fork has none |
+| repository setting | `upload-docs.yml` disabled | it rsyncs to the `delta.chat` documentation hosts on every push |
+| repository setting | `deltachat-rpc-server.yml` disabled | on a published release it publishes to PyPI and npm and uploads release assets |
+| repository setting | `jsonrpc-client-npm-package.yml` disabled | on a published release it publishes the npm package |
+| repository setting | `publish-deltachat-rpc-client-pypi.yml` disabled | on a published release it publishes the Python package to PyPI |
 
 Nothing else differs. The library code is upstream's.
