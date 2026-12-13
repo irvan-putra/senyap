@@ -77,7 +77,7 @@ num-derive = "0.4"
 num-traits = { workspace = true }
 parking_lot = "0.12.4"
 percent-encoding = "2.3"
-pgp = { version = "0.21.1", features = ["pqc"], default-features = false }
+pgp = { version = "0.22.1", features = ["pqc"], default-features = false }
 pin-project = "1"
 qrcodegen = "1.7.0"
 quick-xml = { version = "0.41", features = ["escape-html"] }
@@ -192,12 +192,12 @@ futures-lite = "2.6.1"
 libc = ">=0.2.0, <0.2.190"
 
 log = "0.4"
-mailparse = "0.18.0"
+mailparse = "0.19.0"
 nu-ansi-term = "0.50"
 num-traits = "0.2"
 rand = "0.9"
 regex = "1.12"
-rusqlite = "0.42.0"
+rusqlite = "0.43.0"
 sanitize-filename = "0.6"
 serde = "1.0"
 serde_json = "1"

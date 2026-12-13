@@ -7,28 +7,19 @@ ignore = [
     # <https://rustsec.org/advisories/RUSTSEC-2023-0071>
     "RUSTSEC-2023-0071",
 
-    # Unmaintained instant
-    "RUSTSEC-2024-0384",
-
-    # Unmaintained paste
-    "RUSTSEC-2024-0436",
+    # Minor issue in curve25519-dalek with AVX-512 backend.
+    # <https://rustsec.org/advisories/RUSTSEC-2026-0620>
+    # curve25519-dalek is a transitive dependency of rPGP.
+    # rPGP also ignores this advisory: <https://github.com/rpgp/rpgp/pull/923>
+    "RUSTSEC-2026-0620",
 
     # Unmaintained chrono
     # <https://github.com/chatmail/async-imap/issues/165>
     "RUSTSEC-2026-0543",
 
-    # Unmaintained pin-utils
-    # <https://rustsec.org/advisories/RUSTSEC-2026-0441>
-    "RUSTSEC-2026-0441",
-
     # Unmaintained astral-tokio-tar
     # <https://rustsec.org/advisories/RUSTSEC-2026-0440>
     "RUSTSEC-2026-0440",
-
-    # Unmaintained rustls-pemfile
-    # It is a transitive dependency of iroh 0.35.0,
-    # this should be fixed by upgrading to iroh 1.0 once it is released.
-    "RUSTSEC-2025-0134",
 
     # rustls-webpki v0.102.8
     # We cannot upgrade to >=0.103.10 because
@@ -122,6 +113,7 @@ skip = [
      { name = "base64", version = "0.22.1" },
      { name = "bitflags", version = "1.3.2" },
      { name = "constant_time_eq", version = "0.3.1" },
+     { name = "convert_case", version = "0.5.0" },
      { name = "cpufeatures", version = "0.2.17" },
      { name = "derive_more-impl", version = "1.0.0" },
      { name = "derive_more", version = "1.0.0" },
@@ -136,6 +128,7 @@ skip = [
      { name = "hybrid-array", version = "0.2.3" },
      { name = "linux-raw-sys", version = "0.4.14" },
      { name = "lru", version = "0.12.5" },
+     { name = "miniz_oxide", version = "0.8.8" },
      { name = "netlink-packet-route", version = "0.17.1" },
      { name = "nom", version = "7.1.3" },
      { name = "rand_chacha", version = "0.3.1" },
