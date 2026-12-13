@@ -19,6 +19,9 @@ is not upstream, and it must not behave like it. Read this file before you chang
 
 ## The checks
 
+- `python3 scripts/check-divergences.py` - the table below against what actually differs from upstream.
+  CI runs it on every push and pull request (`.github/workflows/divergence-check.yml`); it
+  fetches chatmail/core, which is a read of a public repository and takes about six seconds.
 - `python3 scripts/check-event-types.py` - the Python client's `EventType` against the server's
   event definitions. CI runs it on every push and pull request
   (`.github/workflows/event-types.yml`). It needs nothing but the source tree.
@@ -48,8 +51,8 @@ is not upstream, and it must not behave like it. Read this file before you chang
 2. Merge `upstream/main` into `main`. Do not rewrite or force-push `main`.
 3. Run `python3 scripts/check-event-types.py`. A new upstream event type shows up here as a
    missing client member; add it to `EventType` in the same merge commit.
-4. Run `git diff upstream/main..HEAD --stat`. Every path it lists belongs in the table below.
-   Update the table for anything new.
+4. Run `python3 scripts/check-divergences.py`. It fails and names any path that differs from
+   upstream without a row in the table below, so update the table for anything it names.
 5. Push, then read the run: the JSON-RPC Python tests should report skipped, not failed.
 
 ## Divergences from upstream
@@ -60,6 +63,9 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | `.github/workflows/coverage.yml` | new workflow | line and branch coverage for the workspace |
 | `.github/workflows/event-types.yml` | new workflow | runs `scripts/check-event-types.py` on every push |
 | `scripts/check-event-types.py` | new script | the event-type gate |
+| `.github/workflows/divergence-check.yml` | new workflow | runs `scripts/check-divergences.py` on every push |
+| `scripts/check-divergences.py` | new script | the gate that keeps this table honest |
+| `AGENTS.md` | new file | the rules above and this table |
 | `.github/workflows/ci.yml` | four lines: a comment and `if: vars.CHATMAIL_DOMAIN != ''` on `rpc_python_tests` | those tests create real accounts on a chatmail relay, and the fork has none |
 | `deltachat-rpc-client/src/deltachat_rpc_client/const.py` | three `EventType` members: `PinnedMessagesChanged`, `EventChannelOverflow`, `IncomingWebxdcNotify` | the server sends these events and the client raised `ValueError` on each |
 | `README.md` | fork header above upstream's text | says what this fork is |

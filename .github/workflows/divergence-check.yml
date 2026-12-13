@@ -1,0 +1,29 @@
+name: Divergences
+
+# The fork's rule is that every divergence from upstream is recorded in AGENTS.md. This
+# check diffs the fork against upstream's main at the merge base and fails on a path that
+# differs without a row in that table, so a merge cannot add a divergence quietly.
+#
+# It fetches chatmail/core with full history, which takes about six seconds and is a read
+# of a public repository. No build is involved.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Divergences are listed
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Fetch upstream main
+        run: git fetch --no-tags --quiet https://github.com/chatmail/core main:refs/remotes/upstream-check/main
+      - name: Check the divergence table
+        run: python3 scripts/check-divergences.py --upstream-ref refs/remotes/upstream-check/main
