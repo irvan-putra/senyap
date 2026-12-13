@@ -196,13 +196,6 @@ For `fuzz_mailparse` target corpus can be populated with
 
 - `vendored`: When using Openssl for TLS, this bundles a vendored version.
 
-## Update Provider Data
-
-To add the updates from the
-[provider-db](https://github.com/chatmail/provider-db) to the core,
-check line `REV=` inside `./scripts/update-provider-database.sh`
-and then run the script.
-
 ## Language bindings and frontend projects
 
 Language bindings are available for:
