@@ -306,6 +306,10 @@ jobs:
   rpc_python_tests:
     name: JSON-RPC Python tests
     needs: ["python_lint", "rpc_server"]
+    # Fork change: these tests configure real accounts on a chatmail relay named by
+    # CHATMAIL_DOMAIN, and this fork has no relay of its own, so it skips them instead of
+    # creating accounts on someone else's. Set the repository variable to run them again.
+    if: vars.CHATMAIL_DOMAIN != ''
     strategy:
       fail-fast: false
       matrix:

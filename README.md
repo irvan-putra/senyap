@@ -2,7 +2,7 @@
 
 A fork of [chatmail/core](https://github.com/chatmail/core), the Delta Chat core library.
 
-The only changes from upstream are CI workflows: the [build-rpc-server workflow](.github/workflows/build-rpc-server.yml) builds the `deltachat-rpc-server` static Linux x64 binary (musl, static-pie) on demand and uploads it to a release, and the [coverage workflow](.github/workflows/coverage.yml) runs the workspace tests under `cargo-llvm-cov` and reports line and branch coverage. The library code itself is unchanged from upstream. For documentation, issues and development, see the upstream project.
+The changes from upstream are CI only: the [build-rpc-server workflow](.github/workflows/build-rpc-server.yml) builds the `deltachat-rpc-server` static Linux x64 binary (musl, static-pie) on demand and uploads it to a release, the [coverage workflow](.github/workflows/coverage.yml) runs the workspace tests under `cargo-llvm-cov` and reports line and branch coverage, and one condition added to upstream's `ci.yml` skips the JSON-RPC Python tests, which configure real accounts on a chatmail relay and have no relay of their own here. Set the `CHATMAIL_DOMAIN` repository variable to run them again. Upstream's own `jsonrpc.yml` workflow is disabled in this fork for the same reason. The library code itself is unchanged from upstream. For documentation, issues and development, see the upstream project.
 
 The added workflows were built with AI assistance (Instinct and others). Not everything has been reviewed by Irvan.
 
