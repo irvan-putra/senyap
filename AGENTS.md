@@ -1,0 +1,63 @@
+# Working in this fork
+
+This is Irvan's fork of [chatmail/core](https://github.com/chatmail/core). It exists to build and
+ship the `deltachat-rpc-server` binary for his projects, and to run the CI those builds need. It
+is not upstream, and it must not behave like it. Read this file before you change anything.
+
+## The three rules
+
+1. **Never contact upstream.** No pull requests, no issues, no comments, no messages to their
+   maintainers, and no workflow step that reaches their servers. Fetching from upstream is fine;
+   pushing to it, or asking anything of its maintainers, is not. A fix that would help upstream
+   stays here, and the table below says why it is here.
+2. **The code must be correct for our use, and a check must prove it.** Every change carries a
+   gate that fails when the change breaks. If you cannot name the check that covers your change,
+   the change is not finished.
+3. **Keep it easy to maintain.** Take upstream's code as it is. Add a file rather than edit
+   theirs, and one line rather than a block. Every divergence goes in the table below, in the same
+   commit that adds it.
+
+## The checks
+
+- `python3 scripts/check-event-types.py` - the Python client's `EventType` against the server's
+  event definitions. CI runs it on every push and pull request
+  (`.github/workflows/event-types.yml`). It needs nothing but the source tree.
+- `.github/workflows/coverage.yml` - the workspace tests under `cargo-llvm-cov`, with line and
+  branch coverage.
+- upstream's `.github/workflows/ci.yml` - format, clippy, docs, typos and the test suites.
+
+## Do not add load to anyone else's infrastructure
+
+- Keep `CHATMAIL_DOMAIN` unset. The JSON-RPC Python tests in `ci.yml` configure real accounts on
+  the chatmail relay that variable names, and this fork has no relay of its own. Setting it points
+  those tests at someone else's server.
+- Never point a test, a script or a workflow at a public chatmail relay, at upstream's CI, or at
+  the `delta.chat` hosts.
+- Upstream's `jsonrpc.yml` is disabled in this fork as a repository setting, for the same reason.
+
+## Merging upstream
+
+1. `git remote add upstream https://github.com/chatmail/core` (once), then `git fetch upstream`.
+2. Merge `upstream/main` into `main`. Do not rewrite or force-push `main`.
+3. Run `python3 scripts/check-event-types.py`. A new upstream event type shows up here as a
+   missing client member; add it to `EventType` in the same merge commit.
+4. Run `git diff upstream/main..HEAD --stat`. Every path it lists belongs in the table below.
+   Update the table for anything new.
+5. Push, then read the run: the JSON-RPC Python tests should report skipped, not failed.
+
+## Divergences from upstream
+
+| Path | Change | Why |
+| --- | --- | --- |
+| `.github/workflows/build-rpc-server.yml` | new workflow | builds a static musl `deltachat-rpc-server` for linux x64 on demand and attaches it to a release |
+| `.github/workflows/coverage.yml` | new workflow | line and branch coverage for the workspace |
+| `.github/workflows/event-types.yml` | new workflow | runs `scripts/check-event-types.py` on every push |
+| `scripts/check-event-types.py` | new script | the event-type gate |
+| `.github/workflows/ci.yml` | four lines: a comment and `if: vars.CHATMAIL_DOMAIN != ''` on `rpc_python_tests` | those tests create real accounts on a chatmail relay, and the fork has none |
+| `deltachat-rpc-client/src/deltachat_rpc_client/const.py` | three `EventType` members: `PinnedMessagesChanged`, `EventChannelOverflow`, `IncomingWebxdcNotify` | the server sends these events and the client raised `ValueError` on each |
+| `README.md` | fork header above upstream's text | says what this fork is |
+| `AI-DECLARATION.md` | new file | disclosure that the repository was built with AI assistance |
+| `old-details.md` | new file | archived pre-refresh repository details |
+| repository setting | upstream's `jsonrpc.yml` disabled | it configures real accounts on a chatmail relay |
+
+Nothing else differs. The library code is upstream's.

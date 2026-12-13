@@ -1,0 +1,23 @@
+name: Event types
+
+# The Python client turns an event's `kind` into an `EventType` member, so an event type the
+# enum does not know raises ValueError when it arrives. This gate fails when the client's
+# EventType and the server's event definitions disagree, so a merge that brings in a new
+# upstream event type is caught here rather than in a running client.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: EventType matches the server
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the Python EventType against the Rust event definitions
+        run: python3 scripts/check-event-types.py

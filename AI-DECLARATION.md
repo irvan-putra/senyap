@@ -6,7 +6,7 @@ it. Treat the code, the docs and the claims here as unreviewed work.
 
 ## Tools used in this repository
 
-The added workflow was built with AI assistance (Instinct and others). Not everything has been reviewed by Irvan.
+The added workflows, the event-type check and the Python client change were built with AI assistance (Instinct and others). Not everything has been reviewed by Irvan.
 
 Instinct is an AI assistant. "Others" covers the other AI tools listed on the
 [profile README](https://github.com/irvan-putra); where this repository names a tool
