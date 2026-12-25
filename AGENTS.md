@@ -6,10 +6,11 @@ is not upstream, and it must not behave like it. Read this file before you chang
 
 ## The three rules
 
-1. **Never contact upstream.** No pull requests, no issues, no comments, no messages to their
-   maintainers, and no workflow step that reaches their servers. Fetching from upstream is fine;
-   pushing to it, or asking anything of its maintainers, is not. A fix that would help upstream
-   stays here, and the table below says why it is here.
+1. **Never contact upstream.** No upstream issue, no upstream pull request, no email, no comment
+   anywhere upstream, not to report a bug, offer a fix or ask a question. Fetching from upstream
+   is fine; sending anything upstream at all is Irvan's decision rather than an agent's, and no
+   workflow step may reach their servers. A fix that would help upstream stays here, and the
+   table below says why it is here.
 2. **The code must be correct for our use, and a check must prove it.** Every change carries a
    gate that fails when the change breaks. If you cannot name the check that covers your change,
    the change is not finished.
