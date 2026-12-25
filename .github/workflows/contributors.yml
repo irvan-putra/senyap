@@ -1,0 +1,43 @@
+name: record contributors
+
+# A push to the default branch is how an outside contribution lands, and the
+# author's address has to be on a recorded list before the push guard and patuh's
+# identity check will accept a commit that carries it. Both are allowlists of
+# recorded people, so an address nobody recorded cannot be told apart from an
+# address an agent invented. This records the real ones: every commit author a
+# push to the default branch carries, that neither MAINTAINERS nor CONTRIBUTORS
+# names, is added to CONTRIBUTORS. Recording is part of accepting the
+# contribution, and nothing has to be remembered by hand.
+#
+# A push to the default branch, and nothing else (changed 2026-12-22). It used to
+# run on pull_request as well, so that a pull request from a branch in this
+# repository was recorded before it merged, and it read committers as well as
+# authors. That recorded pull request #63 while it was still open, and it read
+# the agent identity this family's pushes were committed under, so an invented
+# address went into the allowlist that exists to tell invented addresses apart
+# (bendang fc72de0). An author is recorded when the merge lands,
+# because that is when the contribution is accepted; an open pull request has not
+# been accepted. The script itself refuses any event that is not a push to the
+# default branch, so this file and ci/record-contributor.py say the same thing.
+#
+# push, not pull_request_target. GitHub's default event policy blocks
+# pull_request_target in public repositories, so a workflow that starts with it
+# does not even load: every run is a startup_failure with no job and no log (seen
+# on 2026-12-22, kapan's coverage branch). A push needs no policy change and no
+# elevated trust.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record the authors this repository does not know
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 ci/record-contributor.py
