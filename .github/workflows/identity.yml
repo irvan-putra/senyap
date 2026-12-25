@@ -1,0 +1,19 @@
+name: identity
+
+# Every commit a push carries must be authored and committed by somebody this
+# repository records. The check is cetakan's, called at a full sha because a tag
+# or a branch can move under a check; it reads commits and file bytes only, and
+# runs nothing from the pushed tree.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  identity:
+    uses: irvan-putra/cetakan/.github/workflows/identity-guard.yml@1d87a8ae53b497a413932fe04d0e0a26a7505ef8
+    with:
+      before: ${{ github.event.before }}
