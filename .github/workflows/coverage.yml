@@ -1,11 +1,18 @@
-# Rust coverage report for the workspace.
+# Rust coverage for the workspace, gated at 100.
 #
 # This lives in its own workflow file, separate from the upstream workflows,
 # so that syncing chatmail/core into this fork never conflicts with it.
 #
-# It reports coverage, it does not gate: there is no fail-under threshold and
-# nothing here is billed or third-party. The job is green as long as the tests
-# and the report generation succeed.
+# The gate is `scripts/check-coverage.py`: it fails the job unless lines,
+# branches, functions and regions (instructions) are all 100, for the total and
+# for the product-only figure, and its failure names each figure that is short.
+# Two figures because test code is covered by definition: the total alone would
+# stay green while product coverage rotted.
+#
+# The gate was added while coverage was far below 100, so this job is red on
+# purpose until the coverage work closes it. That is the point of the gate: the
+# state is visible from the moment the check exists. Nothing here is billed or
+# third-party.
 
 name: Rust coverage
 
@@ -45,6 +52,12 @@ jobs:
         with:
           show-progress: false
           persist-credentials: false
+
+      # The gate decides whether every other check is enough, so its own tests
+      # run first and fast: a broken gate that silently passes is worse than no
+      # gate, and this step fails in seconds instead of after the build.
+      - name: Test the coverage gate
+        run: python3 scripts/test_check_coverage.py
 
       - name: Install Rust with llvm-tools
         run: |
@@ -107,6 +120,13 @@ jobs:
               coverage-summary.json
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Runs even when the tests failed: a missing or partial report is itself a
+      # failed gate, and the message says which figure is short rather than only
+      # that the job is red.
+      - name: Gate coverage at 100
+        if: always()
+        run: python3 scripts/check-coverage.py coverage-summary.json
 
       - name: Upload coverage report
         if: always()

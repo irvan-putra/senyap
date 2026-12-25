@@ -26,8 +26,12 @@ is not upstream, and it must not behave like it. Read this file before you chang
 - `python3 scripts/check-event-types.py` - the Python client's `EventType` against the server's
   event definitions. CI runs it on every push and pull request
   (`.github/workflows/event-types.yml`). It needs nothing but the source tree.
-- `.github/workflows/coverage.yml` - the workspace tests under `cargo-llvm-cov`, with line and
-  branch coverage.
+- `.github/workflows/coverage.yml` - the workspace tests under `cargo-llvm-cov`, gated at 100.
+  `scripts/check-coverage.py` is the gate: it fails unless lines, branches, functions and
+  regions (instructions) are all 100, for the total and for the product-only figure (test
+  files removed), and its failure names each figure that is short. `scripts/test_check_coverage.py`
+  tests the gate itself and runs first in that workflow, because a gate that silently passes
+  is worse than no gate.
 - upstream's `.github/workflows/ci.yml` - format, clippy, docs, typos and the test suites.
 
 ## Do not add load to anyone else's infrastructure
@@ -61,7 +65,9 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | Path | Change | Why |
 | --- | --- | --- |
 | `.github/workflows/build-rpc-server.yml` | new workflow | builds a static musl `deltachat-rpc-server` for linux x64 on demand and attaches it to a release |
-| `.github/workflows/coverage.yml` | new workflow | line and branch coverage for the workspace |
+| `.github/workflows/coverage.yml` | new workflow | line, branch, function and region coverage for the workspace, gated at 100 for the total and the product-only figure |
+| `scripts/check-coverage.py` | new script | the coverage gate: fails unless all four measures are 100 for both figures, naming each figure that is short |
+| `scripts/test_check_coverage.py` | new script | tests for the coverage gate |
 | `.github/workflows/event-types.yml` | new workflow | runs `scripts/check-event-types.py` on every push |
 | `scripts/check-event-types.py` | new script | the event-type gate |
 | `.github/workflows/divergence-check.yml` | new workflow | runs `scripts/check-divergences.py` on every push |
