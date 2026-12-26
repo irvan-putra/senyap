@@ -17,10 +17,22 @@ from unittest import mock
 import pkgconfig
 
 from cffi_stub import install as _install_capi_stub
+from distutils_stub import install as _install_distutils_stub
 
 _install_capi_stub()
+# Python 3.13 has no distutils, and _build.py imports it at build time. The
+# stand-in is what the tests replace the compiler with anyway.
+_install_distutils_stub()
 
 from deltachat import _build  # noqa: E402
+
+
+class DistutilsStubTest(unittest.TestCase):
+    def test_install_is_idempotent(self):
+        import distutils_stub
+
+        self.assertIs(distutils_stub.install(), distutils_stub.install())
+        self.assertIs(sys.modules["distutils"].ccompiler, sys.modules["distutils.ccompiler"])
 
 
 class LocalBuildFlagsTest(unittest.TestCase):
