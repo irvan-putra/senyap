@@ -284,6 +284,16 @@ class RelayTest(unittest.TestCase):
         lines = self.conn.command("e2", "EXPUNGE")
         self.assertTrue(any("EXPUNGE" in line for line in lines))
 
+    def test_expunge_keeps_the_messages_that_are_not_deleted(self):
+        self.deliver("keep")
+        self.deliver("drop")
+        self.conn.command("e1", "SELECT INBOX")
+        self.conn.command("e2", "STORE 2 +FLAGS (\\Deleted)")
+        self.assertTrue(self.conn.command("e3", "EXPUNGE")[-1].startswith("e3 OK"))
+        remaining = [m.raw for m in self.relay.inbox(self.address).messages]
+        self.assertEqual(len(remaining), 1)
+        self.assertIn(b"keep", remaining[0])
+
     def test_metadata_is_refused_as_unsupported(self):
         self.conn.command("d0", "SELECT INBOX")
         self.assertIn("NO METADATA not supported", self.conn.command("d1", 'SETMETADATA INBOX (/shared/comment "hi")')[0])
@@ -441,6 +451,7 @@ class RelayTest(unittest.TestCase):
                 ("z1", 'MOVE 1 "Drafts"'),
                 ("z2", "EXPUNGE"),
                 ("z3", 'LSUB "" "*"'),
+                ("z10", "APPEND INBOX {5}"),
             ):
                 lines = conn.command(tag, command)
                 self.assertIn("NO not authenticated", lines[0], command)
@@ -610,6 +621,16 @@ class SmtpTest(unittest.TestCase):
         self.authenticate(conn, sender, sender_password)
         conn.send(f"MAIL FROM:<{other}>")
         self.assertIn("550", conn.read())
+        conn.close()
+
+    def test_a_recipient_without_angle_brackets_is_still_accepted(self):
+        sender, sender_password = self.relay.new_account()
+        conn = self.connect()
+        self.authenticate(conn, sender, sender_password)
+        conn.send(f"MAIL FROM:<{sender}>")
+        conn.read()
+        conn.send("RCPT TO: nobody-in-particular")
+        self.assertIn("250", conn.read())
         conn.close()
 
     def test_reset_and_an_unknown_command_are_accepted(self):

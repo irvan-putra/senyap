@@ -91,6 +91,20 @@ class ImexTrackerTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             self.tracker.wait_progress(500)
 
+    def test_an_unrelated_event_is_ignored(self):
+        self.event("DC_EVENT_SOMETHING_ELSE", 5, 6)
+        self.assertTrue(self.tracker._imex_events.empty())
+
+    def test_progress_below_the_target_is_skipped(self):
+        self.event("DC_EVENT_IMEX_PROGRESS", 100)
+        self.event("DC_EVENT_IMEX_PROGRESS", 500)
+        self.assertEqual(self.tracker.wait_progress(500), 500)
+
+    def test_finish_skips_a_progress_event_that_is_not_the_end(self):
+        self.event("DC_EVENT_IMEX_PROGRESS", 500)
+        self.event("DC_EVENT_IMEX_PROGRESS", 1000)
+        self.assertEqual(self.tracker.wait_finish(), [])
+
     def test_file_written_events_are_collected(self):
         self.event("DC_EVENT_IMEX_FILE_WRITTEN", 0, "/tmp/a")
         self.event("DC_EVENT_IMEX_PROGRESS", 1000)
@@ -122,6 +136,15 @@ class ConfigureTrackerTests(unittest.TestCase):
     def test_progress_is_queued(self):
         self.event("DC_EVENT_CONFIGURE_PROGRESS", 300)
         self.assertIsNone(self.tracker.wait_progress(300))
+
+    def test_an_unrelated_event_is_recorded_but_ignored(self):
+        self.event("DC_EVENT_SOMETHING_ELSE")
+        self.assertEqual(self.tracker._ffi_events[-1].name, "DC_EVENT_SOMETHING_ELSE")
+
+    def test_progress_skips_values_that_are_not_the_one_asked_for(self):
+        self.event("DC_EVENT_CONFIGURE_PROGRESS", 300)
+        self.event("DC_EVENT_CONFIGURE_PROGRESS", 500)
+        self.assertIsNone(self.tracker.wait_progress(500))
 
     def test_progress_without_a_value_returns_on_the_first_event(self):
         self.event("DC_EVENT_CONFIGURE_PROGRESS", 300)
