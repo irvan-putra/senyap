@@ -145,7 +145,12 @@ jobs:
         # the one whose history matters most. Not on pull_request: a PR head is a merge commit
         # in a detached checkout, so there is nothing to push to.
         if: always() && github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          # This job checks out with persist-credentials: false, so the token is pointed at
+          # origin for this step only and is never written to a remote that outlives the job.
+          git config --local "url.https://x-access-token:${GITHUB_TOKEN}@github.com/.insteadOf" "https://github.com/"
           test -f lcov.info || { echo "no lcov file found, so nothing was recorded"; exit 1; }
           python3 tools/coverage_point.py --lcov lcov.info
           git config user.name irvan-putra
