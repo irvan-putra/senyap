@@ -98,6 +98,7 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | `scripts/test_release_scripts.py` | new script | tests for `check-dev-version.py` and `set_core_version.py`, each run against a throwaway tree so the checkout is never touched |
 | `scripts/test_wheel_script.py` | new script | builds a wheel for a linux, a windows and an android tag in a throwaway tree and reads the archive it wrote |
 | `scripts/test_cleanup_devpi.py` | new script | drives the devpi cleanup against a session that answers from a table, with the `devpi` command recorded rather than run |
+| `scripts/test_fake_relay_protocol.py` | new script | speaks IMAP and SMTP to the fake relay over a real connection, so every command it answers is exercised, not only the ones the client happens to send |
 | `.github/workflows/identity.yml` | new workflow | checks that every commit a push carries is authored and committed by someone `MAINTAINERS` or `CONTRIBUTORS` records, so a commit under an invented address cannot land |
 | `.github/workflows/contributors.yml` | new workflow | records the commit authors a push to `main` carries into `CONTRIBUTORS` |
 | `ci/record-contributor.py` | new script | what `contributors.yml` runs; refuses the address shapes an agent invents |

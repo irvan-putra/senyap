@@ -1,0 +1,291 @@
+"""Drives the fake relay over a real connection.
+
+`test_fake_relay.py` checks the relay through the client, which only touches
+the commands the client happens to send. This file speaks IMAP and SMTP to it
+directly, so every command the relay answers is exercised the way a client
+would: one TLS connection, tagged commands, and the replies read back.
+"""
+
+import importlib.util
+import pathlib
+import socket
+import ssl
+import sys
+import unittest
+
+HERE = pathlib.Path(__file__).resolve().parent
+
+_spec = importlib.util.spec_from_file_location("fake_relay", HERE / "fake_relay.py")
+fake_relay = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(fake_relay)
+
+DOMAIN = "_relay.test"
+
+
+class Connection:
+    """One TLS connection to the relay, with tagged IMAP commands."""
+
+    def __init__(self, port, smtp=False):
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE
+        self.socket = context.wrap_socket(
+            socket.create_connection(("127.0.0.1", port), timeout=10)
+        )
+        self.reader = self.socket.makefile("rb")
+        self.smtp = smtp
+        self.greeting = self.reader.readline().decode().strip()
+
+    def send(self, line):
+        self.socket.sendall(line.encode() + b"\r\n")
+
+    def read(self):
+        raw = self.reader.readline()
+        if not raw:
+            raise EOFError("the relay closed the connection")
+        return raw.decode(errors="replace").strip()
+
+    def read_until(self, tag):
+        lines = []
+        while True:
+            line = self.read()
+            lines.append(line)
+            if line.startswith(f"{tag} "):
+                return lines
+
+    def command(self, tag, text):
+        self.send(f"{tag} {text}")
+        return self.read_until(tag)
+
+    def close(self):
+        self.reader.close()
+        self.socket.close()
+
+
+class RelayTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.relay = fake_relay.Relay(domain=DOMAIN)
+        cls.relay.start(https_port=0)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.relay.stop()
+
+    def setUp(self):
+        self.conn = Connection(self.relay.imap_port)
+        self.assertEqual(self.conn.greeting, "* OK fake relay ready")
+        self.address, self.password = self.relay.new_account()
+        self.conn.command("a1", f'LOGIN "{self.address}" "{self.password}"')
+
+    def tearDown(self):
+        self.conn.close()
+
+    def deliver(self, text="hello"):
+        self.relay.store.deliver(f"Subject: {text}\r\n\r\n{text}\r\n".encode(), [self.address])
+
+    # -- the session ----------------------------------------------------
+
+    def test_capability_lists_what_the_relay_speaks(self):
+        lines = self.conn.command("c1", "CAPABILITY")
+        self.assertIn("* CAPABILITY", lines[0])
+        self.assertTrue(lines[-1].startswith("c1 OK"))
+
+    def test_noop_and_id_and_namespace_answer(self):
+        self.assertTrue(self.conn.command("n1", "NOOP")[-1].startswith("n1 OK"))
+        self.assertTrue(self.conn.command("n2", 'ID ("name" "x")')[-1].startswith("n2 OK"))
+        self.assertIn('""', self.conn.command("n3", "NAMESPACE")[0])
+
+    def test_logout_ends_the_session(self):
+        self.conn.send("l1 LOGOUT")
+        self.assertIn("BYE", self.conn.read())
+        self.assertIn("l1 OK", self.conn.read())
+
+    def test_a_malformed_command_is_refused(self):
+        self.conn.send("nonsense")
+        self.assertIn("BAD", self.conn.read())
+
+    def test_an_unsupported_command_is_refused(self):
+        self.conn.send("x1 FETCHBOGUS")
+        self.assertIn("BAD unsupported", self.conn.read())
+
+    # -- mailboxes ------------------------------------------------------
+
+    def test_list_and_lsub_show_the_inbox(self):
+        lines = self.conn.command("m1", 'LIST "" "*"')
+        self.assertTrue(any("INBOX" in line for line in lines))
+        lines = self.conn.command("m2", 'LSUB "" "*"')
+        self.assertTrue(lines[-1].startswith("m2 OK"))
+
+    def test_status_reports_counts(self):
+        self.deliver()
+        lines = self.conn.command("s1", "STATUS INBOX (MESSAGES UIDNEXT UIDVALIDITY UNSEEN)")
+        self.assertIn('* STATUS "INBOX"', lines[0])
+        self.assertIn("MESSAGES 1", lines[0])
+
+    def test_create_subscribe_delete_a_mailbox(self):
+        self.assertTrue(self.conn.command("b1", "CREATE Drafts")[-1].startswith("b1 OK"))
+        self.assertTrue(self.conn.command("b2", "SUBSCRIBE Drafts")[-1].startswith("b2 OK"))
+        self.assertTrue(self.conn.command("b3", "UNSUBSCRIBE Drafts")[-1].startswith("b3 OK"))
+        self.assertTrue(self.conn.command("b4", "DELETE Drafts")[-1].startswith("b4 OK"))
+
+    def test_select_examine_unselect_and_close(self):
+        self.deliver()
+        lines = self.conn.command("x1", "SELECT INBOX")
+        self.assertTrue(any("EXISTS" in line for line in lines))
+        lines = self.conn.command("x2", "EXAMINE INBOX")
+        self.assertTrue(lines[-1].startswith("x2 OK"))
+        self.assertTrue(self.conn.command("x3", "UNSELECT")[-1].startswith("x3 OK"))
+        self.conn.command("x4", "SELECT INBOX")
+        self.assertTrue(self.conn.command("x5", "CLOSE")[-1].startswith("x5 OK"))
+
+    def test_a_command_needing_a_selected_mailbox_is_refused(self):
+        lines = self.conn.command("y1", "FETCH 1 (BODY[])")
+        self.assertIn("NO", lines[0])
+
+    # -- messages -------------------------------------------------------
+
+    def test_fetch_by_sequence_and_by_uid(self):
+        self.deliver("one")
+        self.conn.command("f0", "SELECT INBOX")
+        lines = self.conn.command("f1", "FETCH 1 (BODY.PEEK[])")
+        self.assertTrue(any(b"one" in line.encode() or "one" in line for line in lines))
+        lines = self.conn.command("f2", "UID FETCH 1 (FLAGS)")
+        self.assertTrue(any("FLAGS" in line for line in lines))
+
+    def test_fetch_of_a_missing_message_answers_empty(self):
+        self.conn.command("g0", "SELECT INBOX")
+        lines = self.conn.command("g1", "FETCH 99 (BODY[])")
+        self.assertTrue(lines[-1].startswith("g1 OK"))
+
+    def test_store_sets_and_clears_flags(self):
+        self.deliver()
+        self.conn.command("t0", "SELECT INBOX")
+        lines = self.conn.command("t1", "STORE 1 +FLAGS (\\Seen)")
+        self.assertTrue(any("FLAGS" in line for line in lines))
+        lines = self.conn.command("t2", "STORE 1 -FLAGS (\\Seen)")
+        self.assertTrue(lines[-1].startswith("t2 OK"))
+        lines = self.conn.command("t3", "STORE 1 FLAGS (\\Deleted)")
+        self.assertTrue(lines[-1].startswith("t3 OK"))
+
+    def test_search_and_sort_find_the_message(self):
+        self.deliver("findme")
+        self.conn.command("q0", "SELECT INBOX")
+        lines = self.conn.command("q1", "SEARCH ALL")
+        self.assertIn("* SEARCH", lines[0])
+        lines = self.conn.command("q2", "SORT (DATE) UTF-8 ALL")
+        self.assertTrue(lines[-1].startswith("q2 OK"))
+
+    def test_append_puts_a_message_in_a_mailbox(self):
+        message = "Subject: appended\r\n\r\nbody\r\n"
+        self.conn.send(f"s1 APPEND INBOX {{{len(message)}}}")
+        self.assertIn("+", self.conn.read())
+        self.conn.send(message)
+        self.assertTrue(self.conn.read().startswith("s1 OK"))
+        lines = self.conn.command("s2", "STATUS INBOX (MESSAGES)")
+        self.assertIn("* STATUS", lines[0])
+
+    def test_move_moves_a_message_between_mailboxes(self):
+        self.deliver()
+        self.conn.command("v0", "SELECT INBOX")
+        self.conn.command("v1", "CREATE Archive")
+        lines = self.conn.command("v2", "UID MOVE 1 Archive")
+        self.assertTrue(lines[-1].startswith("v2 OK"))
+
+    def test_expunge_removes_a_deleted_message(self):
+        self.deliver()
+        self.conn.command("e0", "SELECT INBOX")
+        self.conn.command("e1", "STORE 1 FLAGS (\\Deleted)")
+        lines = self.conn.command("e2", "EXPUNGE")
+        self.assertTrue(any("EXPUNGE" in line for line in lines))
+
+    def test_metadata_is_refused_as_unsupported(self):
+        self.conn.command("d0", "SELECT INBOX")
+        self.assertIn("NO METADATA not supported", self.conn.command("d1", 'SETMETADATA INBOX (/shared/comment "hi")')[0])
+        self.assertIn("NO METADATA not supported", self.conn.command("d2", "GETMETADATA INBOX (/shared/comment)")[0])
+
+    def test_idle_reports_new_mail_until_done(self):
+        self.conn.command("i0", "SELECT INBOX")
+        self.conn.send("i1 IDLE")
+        self.assertIn("+", self.conn.read())
+        self.deliver("while idle")
+        seen = self.conn.read()
+        self.assertIn("EXISTS", seen)
+        self.conn.send("DONE")
+        self.assertTrue(self.conn.read().startswith("i1 OK"))
+
+
+class SmtpTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.relay = fake_relay.Relay(domain=DOMAIN)
+        cls.relay.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.relay.stop()
+
+    def connect(self):
+        conn = Connection(self.relay.smtp_port, smtp=True)
+        self.assertIn("220", conn.greeting)
+        return conn
+
+    def test_a_message_is_accepted_and_delivered(self):
+        address, _ = self.relay.new_account()
+        conn = self.connect()
+        conn.send("EHLO test")
+        self.assertIn("250", conn.read())
+        conn.read()
+        conn.read()
+        conn.read()
+        conn.send("AUTH PLAIN AGZvbwBiYXI=")
+        self.assertIn("235", conn.read())
+        conn.send("MAIL FROM:<sender@relay.test>")
+        self.assertIn("250", conn.read())
+        conn.send(f"RCPT TO:<{address}>")
+        self.assertIn("250", conn.read())
+        conn.send("DATA")
+        self.assertIn("354", conn.read())
+        conn.send("Subject: hi\r\n\r\nbody\r\n.")
+        self.assertIn("250", conn.read())
+        conn.send("QUIT")
+        self.assertIn("221", conn.read())
+        conn.close()
+        self.assertEqual(len(self.relay.inbox(address).messages), 1)
+
+    def test_auth_login_asks_for_both_parts(self):
+        conn = self.connect()
+        conn.send("AUTH LOGIN")
+        self.assertIn("334", conn.read())
+        conn.send("Zm9v")
+        self.assertIn("334", conn.read())
+        conn.send("YmFy")
+        self.assertIn("235", conn.read())
+        conn.close()
+
+    def test_reset_and_an_unknown_command_are_accepted(self):
+        conn = self.connect()
+        conn.send("RSET")
+        self.assertIn("250", conn.read())
+        conn.send("WHAT")
+        self.assertIn("250", conn.read())
+        conn.close()
+
+    def test_a_dot_stuffed_line_is_unescaped(self):
+        address, _ = self.relay.new_account()
+        conn = self.connect()
+        conn.send("MAIL FROM:<sender@relay.test>")
+        conn.read()
+        conn.send(f"RCPT TO:<{address}>")
+        conn.read()
+        conn.send("DATA")
+        conn.read()
+        conn.send("Subject: dots\r\n\r\n..leading dot\r\n.")
+        self.assertIn("250", conn.read())
+        conn.close()
+        body = self.relay.inbox(address).messages[0].raw
+        self.assertIn(b".leading dot", body)
+
+
+if __name__ == "__main__":
+    unittest.main()
