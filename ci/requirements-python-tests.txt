@@ -1,0 +1,24 @@
+# Python test tooling for the coverage gate.
+#
+# The gate measures every Python file in this repository, and Delta Chat's own
+# suites and the pytest plugin they load are pytest code: without pytest the
+# plugin cannot even be imported, so it would sit at 0% for a reason that is
+# about the job's tooling rather than about the code. This installs it.
+#
+# Pinned by hash, like the relay-test server in ci/requirements.txt, so a
+# changed wheel cannot arrive unnoticed:
+#
+#     pip install --require-hashes -r ci/requirements-python-tests.txt
+#
+# pytest's own dependencies are pinned here because --require-hashes requires
+# every package in the resolve to carry hashes. They are the four pytest 8.4.2
+# needs on Python 3.11 and newer; the job runs 3.13, so the conditional
+# exceptiongroup and tomli wheels are not part of this resolve.
+pytest==8.4.2 \
+    --hash=sha256:872f880de3fc3a5bdc88a11b39c9710c3497a547cfa9320bc3c5e62fbf272e79
+pluggy==1.6.0 \
+    --hash=sha256:e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746
+iniconfig==2.1.0 \
+    --hash=sha256:9deba5723312380e77435581c6bf4935c94cbfab9b1ed33ef8d238ea168eb760
+packaging==25.0 \
+    --hash=sha256:29572ef2b1f17581046b3a2227d5c611fb25ec70ca1ba8554b24b0e69331a484

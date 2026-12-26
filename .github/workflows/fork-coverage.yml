@@ -35,7 +35,7 @@ jobs:
   coverage:
     name: Every Python file at 100
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
         with:
@@ -57,6 +57,37 @@ jobs:
         run: |
           pip install coverage==7.16.2
           pip install --require-hashes -r ci/requirements.txt
+
+      # Delta Chat's own suites and the pytest plugin they load are pytest
+      # code, and the gate measures them too.
+      - name: Install pytest for Delta Chat's own suites
+        run: pip install --require-hashes -r ci/requirements-python-tests.txt
+
+      # The CFFI bindings in python/src/deltachat link against libdeltachat,
+      # so that package cannot even be imported without a build of the Rust
+      # library. Building it is what lets the gate measure those files instead
+      # of reporting them as unreachable. The cache is what keeps the cost to a
+      # cold build once per Cargo.lock change.
+      - name: Cache cargo artifacts for libdeltachat
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: fork-coverage-cargo-${{ hashFiles('Cargo.lock') }}
+
+      - name: Build libdeltachat for the Python bindings
+        run: cargo build --locked -p deltachat_ffi
+
+      # DCC_RS_DEV/DCC_RS_TARGET point the bindings' build at this checkout's
+      # debug build instead of an installed libdeltachat.
+      - name: Install the Python bindings against the local build
+        env:
+          DCC_RS_DEV: ${{ github.workspace }}
+          DCC_RS_TARGET: debug
+        run: pip install ./python
 
       # The client under test is this repository's package, not a published one,
       # so it goes on the path rather than being installed over the server's own
