@@ -1,5 +1,6 @@
 """Offline tests for the CFFI package's pytest plugin."""
 
+import io
 import pathlib
 import types
 import unittest
@@ -39,7 +40,11 @@ class FakeConfig:
         return self.options.get(name)
 
     def getvalue(self, name):
-        return self.options.get(name)
+        # pytest stores a command-line option under its flag, and the plugin
+        # asks for it by the bare name ("ignored"), so both spellings resolve.
+        if name in self.options:
+            return self.options[name]
+        return self.options.get("--" + name)
 
 
 class OptionTests(unittest.TestCase):
@@ -79,6 +84,16 @@ class OptionTests(unittest.TestCase):
         self.assertIn("Deltachat core=2.70.0", header[0])
         self.assertIn("Chatmail account provider: relay.example", header[1])
 
+    def test_report_header_without_a_chatmail_option(self):
+        info = {
+            "deltachat_core_version": "2.70.0",
+            "sqlite_version": "3.45",
+            "journal_mode": "wal",
+        }
+        with mock.patch.object(testplugin, "get_core_info", return_value=info):
+            header = testplugin.pytest_report_header(FakeConfig(chatmail=None))
+        self.assertEqual(len(header), 1)
+
 
 class LoggingAspectTests(unittest.TestCase):
     def setUp(self):
@@ -112,6 +127,31 @@ class LoggingAspectTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 next(generator)
         skip.assert_called_once()
+
+    def test_an_ignored_marker_runs_when_ignored_is_on(self):
+        item = mock.Mock()
+        item.get_closest_marker.return_value = object()
+        item.config = FakeConfig(ignored=True)
+        item.funcargs = {}
+        generator = self.aspect.pytest_runtest_setup(item)
+        with mock.patch.object(testplugin.pytest, "skip") as skip:
+            next(generator)
+            with self.assertRaises(StopIteration):
+                generator.send(None)
+        skip.assert_not_called()
+
+    def test_teardown_without_extra_info_leaves_logging_alone(self):
+        item = mock.Mock()
+        item.funcargs = {}
+        item.config = FakeConfig(extra_info=False)
+        with mock.patch.object(self.aspect, "enable_logging") as enable, \
+                mock.patch.object(self.aspect, "disable_logging") as disable:
+            generator = self.aspect.pytest_runtest_teardown(item)
+            next(generator)
+            with self.assertRaises(StopIteration):
+                generator.send(None)
+        enable.assert_not_called()
+        disable.assert_not_called()
 
     def test_setup_enables_then_disables(self):
         item = mock.Mock()
@@ -194,6 +234,17 @@ class ACSetupTests(unittest.TestCase):
         imap.assert_called_once_with(account)
         logging_.assert_called_once_with(account)
         self.assertEqual(self.setup._account2state[account], testplugin.ACSetup.CONFIGURED)
+
+    def test_wait_one_configured_ignores_another_accounts_success(self):
+        account = self.fake_account()
+        other = self.fake_account()
+        self.setup._account2state[account] = testplugin.ACSetup.CONFIGURING
+        self.setup._configured_events.put((other, True, None))
+        self.setup._configured_events.put((account, True, None))
+        with mock.patch.object(self.setup, "init_imap") as imap, \
+                mock.patch.object(self.setup, "init_logging"):
+            self.setup.wait_one_configured(account)
+        imap.assert_called_once_with(account)
 
     def test_wait_one_configured_skips_a_configured_account(self):
         account = self.fake_account()
@@ -424,6 +475,16 @@ class FactoryTests(unittest.TestCase):
         self.assertEqual(self.factory._accounts, [])
 
 
+    def test_finalize_skips_a_forgotten_account_and_one_without_imap(self):
+        # run_bot_process leaves None in the list in place of the bot account,
+        # and an account that never got an imap connection has none to shut down.
+        bare = mock.Mock(spec=["shutdown", "disable_logging"])
+        self.factory._accounts.extend([None, bare])
+        self.factory.finalize()
+        bare.shutdown.assert_called_once()
+        bare.disable_logging.assert_called_once()
+
+
 class FactoryHelpersTests(unittest.TestCase):
     def setUp(self):
         self.factory = testplugin.ACFactory.__new__(testplugin.ACFactory)
@@ -495,6 +556,24 @@ class FactoryHelpersTests(unittest.TestCase):
         self.assertEqual(self.factory._finalizers, [bot.kill])
 
 
+    def test_run_bot_process_with_ffi_asks_the_bot_to_show_it(self):
+        module = mock.Mock()
+        module.__file__ = "/tmp/bot.py"
+        account = mock.Mock()
+        account.db_path = "/tmp/dc.db"
+        account._logid = "ac1"
+        self.factory.get_next_liveconfig = mock.Mock(
+            return_value={"addr": "a@b", "mail_pw": "pw"}
+        )
+        self.factory.prepare_account_from_liveconfig = mock.Mock(return_value=account)
+        self.factory.wait_configured = mock.Mock()
+        self.factory._accounts = [account]
+        with mock.patch.object(testplugin.subprocess, "Popen") as popen, \
+                mock.patch.object(testplugin, "BotProcess"):
+            self.factory.run_bot_process(module)
+        self.assertIn("--show-ffi", popen.call_args[1]["args"])
+
+
 class BotProcessTests(unittest.TestCase):
     def make(self, lines):
         popen = mock.Mock()
@@ -522,10 +601,56 @@ class BotProcessTests(unittest.TestCase):
         bot, _ = self.make(["qr\n", "hello world\n"])
         bot.fnmatch_lines("hello*")
 
+    def test_fnmatch_lines_reports_the_lines_it_ignored_before_a_match(self):
+        bot, _ = self.make(["qr\n", "noise\n", "hello world\n"])
+        with mock.patch("builtins.print") as printed:
+            bot.fnmatch_lines("hello*")
+        printed_lines = [call.args for call in printed.call_args_list if call.args]
+        self.assertTrue(any("noise" in str(args) for args in printed_lines))
+
+    def test_fnmatch_lines_says_what_it_ignored_when_the_stream_ends(self):
+        bot, _ = self.make(["qr\n", "noise\n"])
+        with mock.patch("builtins.print") as printed:
+            with self.assertRaises(IOError):
+                bot.fnmatch_lines("nothing*")
+        printed_lines = [str(call.args) for call in printed.call_args_list if call.args]
+        self.assertTrue(any("terminated after these lines" in line for line in printed_lines))
+        self.assertTrue(any("noise" in line for line in printed_lines))
+
     def test_fnmatch_lines_raises_when_the_stream_ends(self):
         bot, _ = self.make([])
         with self.assertRaises(IOError):
             bot.fnmatch_lines("nothing*")
+
+
+class AccountFactoryFixtureTests(unittest.TestCase):
+    def run_fixture(self, failed, extra_info):
+        request = mock.Mock()
+        request.node.rep_call.failed = failed
+        request.config.getoption.return_value = extra_info
+        tmpdir = mock.Mock()
+        data = mock.Mock()
+        with mock.patch.object(testplugin, "ACFactory") as factory_class, \
+                mock.patch.object(testplugin.io, "StringIO", return_value=io.StringIO()), \
+                mock.patch("builtins.print"):
+            generator = testplugin.acfactory.__wrapped__(request, tmpdir, data)
+            factory = next(generator)
+            with self.assertRaises(StopIteration):
+                next(generator)
+        factory_class.assert_called_once_with(request=request, tmpdir=tmpdir, data=data)
+        return factory
+
+    def test_a_failed_test_dumps_the_imap_summary(self):
+        factory = self.run_fixture(failed=True, extra_info=True)
+        factory.dump_imap_summary.assert_called_once()
+
+    def test_a_passing_test_dumps_nothing(self):
+        factory = self.run_fixture(failed=False, extra_info=True)
+        factory.dump_imap_summary.assert_not_called()
+
+    def test_a_failed_test_without_extra_info_dumps_nothing(self):
+        factory = self.run_fixture(failed=True, extra_info=False)
+        factory.dump_imap_summary.assert_not_called()
 
 
 class SmallFixtureTests(unittest.TestCase):
