@@ -1,0 +1,14 @@
+# The one binary the fork's tests need from outside this repository.
+#
+# scripts/test_fake_relay.py drives a real `deltachat-rpc-server` against the fake
+# relay, and the JSON-RPC client it drives is this repository's own package, not a
+# published one: the point is to measure the client in this tree. So only the
+# server is pinned here, by hash, so a changed wheel cannot arrive unnoticed.
+#
+#     pip install --require-hashes -r ci/requirements.txt
+#
+# Version and hash are the pair cabang already installs for the same binary
+# (deltachat-rpc-server 2.69.0, x86_64 manylinux), so the two repositories test
+# against the same build.
+deltachat-rpc-server==2.69.0 \
+    --hash=sha256:682c275e34ce3def2a17069225d667d2fde368d4c774eb3d51c8c2d952fef6ac

@@ -11,6 +11,11 @@ name: Fork coverage
 # The Rust library is not gated here. It is upstream's, `coverage.py` cannot see
 # it, and `coverage.yml` reports it without a threshold.
 #
+# The tests need a `deltachat-rpc-server` binary, because the fork's own test drives
+# the real client against the fake relay rather than mocking the client too. It is
+# pinned by hash in ci/requirements.txt; the client it drives is this repository's
+# package, put on PYTHONPATH so the code measured is the code in the tree.
+#
 # Red from the first run on purpose. Most of this repository has no Python test
 # yet, and a gate added only once it can pass hides the gap for exactly as long as
 # the work takes; the failure names each figure, each file and each measure that is
@@ -48,10 +53,18 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Install coverage
-        run: pip install coverage==7.16.2
+      - name: Install coverage and the pinned relay-test server
+        run: |
+          pip install coverage==7.16.2
+          pip install --require-hashes -r ci/requirements.txt
 
+      # The client under test is this repository's package, not a published one,
+      # so it goes on the path rather than being installed over the server's own
+      # dependency: `deltachat-rpc-client` pins a released client and would
+      # replace the code this job exists to measure.
       - name: Run the fork's own tests under coverage
+        env:
+          PYTHONPATH: ${{ github.workspace }}/deltachat-rpc-client/src
         run: |
           sources=$(python3 scripts/check-coverage.py --list-source-dirs)
           python3 -m coverage run --branch --source="$sources" \
