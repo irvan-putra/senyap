@@ -73,6 +73,8 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | `.github/workflows/coverage.yml` | new workflow | line and branch coverage for the workspace, reported rather than gated because the code is upstream's |
 | `.gitignore` | two lines | the fork coverage run's `.coverage` data file and its JSON report are build output, not source |
 | `.github/workflows/deltachat-rpc-server.yml` | one line: the publish job's `if:` also requires the build to have succeeded | the publish workflow is disabled as a repository setting; the condition keeps a cancelled run from reporting a silent pass |
+| `.github/workflows/android-wheel.yml` | new workflow | builds `deltachat-rpc-server` for `aarch64-linux-android` with the NDK and attaches the wheel and its sha256 to a hand-made release, so a consumer can pin the URL and the hash without a PyPI project of the fork's own |
+| `ci/requirements.txt` | new file | pins the `deltachat-rpc-server` binary the relay test drives, by hash, so a changed wheel cannot arrive unnoticed |
 | `.github/workflows/fork-coverage.yml` | new workflow | runs the fork's tests under `coverage.py` and gates every Python file at 100 on statements, branches, functions and lines, for the total and the product-only figure |
 | `scripts/check-coverage.py` | new script | the gate: every tracked Python file at 100 on all four measures for both figures, naming each figure, file and measure that is short, and failing on a tracked file the run did not measure |
 | `scripts/test_check_coverage.py` | new script | tests for the coverage gate |

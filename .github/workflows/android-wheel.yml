@@ -1,0 +1,93 @@
+name: Android arm64 wheel
+
+# Builds deltachat-rpc-server for aarch64-linux-android with the Android NDK, packs
+# it as the wheel scripts/wheel-rpc-server.py already knows how to name
+# (py3-none-android_21_arm64_v8a), and attaches it to a release tag made by hand,
+# with its sha256 beside it so a consumer can pin the URL and the hash.
+#
+# GitHub releases rather than PyPI: the fork publishes nothing under a package name
+# of its own, and upstream's version number is kept, so the asset reads as their
+# release built for Android and the senyap release tag is what tells it apart.
+#
+# Dispatched by hand, never on push: it needs the NDK and an existing release.
+#
+# The build flags are the honest guess this workflow exists to test. The NDK clang
+# as the linker, API 21 to match the wheel tag, and --features vendored for the C
+# dependencies (bundled sqlite, openssl). Upstream's scripts/android-rpc-server.sh,
+# which scripts/README still mentions, is not in this tree, so its flags are gone
+# with it and this run is what settles whether these are enough. If the build fails,
+# the failure says what it needs; do not paper over it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to attach the wheel to
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  RUST_VERSION: 1.99.0
+  NDK_VERSION: 27.0.12077973
+  ANDROID_API: "21"
+
+jobs:
+  wheel:
+    name: aarch64-linux-android
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          show-progress: false
+          persist-credentials: false
+
+      - name: Install Rust with the Android target
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal
+          rustup override set "$RUST_VERSION"
+          rustup target add aarch64-linux-android
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install NDK ${{ env.NDK_VERSION }}
+        run: yes | sdkmanager "ndk;$NDK_VERSION" > /dev/null
+
+      - name: Build deltachat-rpc-server for aarch64-linux-android
+        env:
+          NDK: ${{ env.ANDROID_HOME }}/ndk/${{ env.NDK_VERSION }}
+        run: |
+          toolchain="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          linker="$toolchain/aarch64-linux-android${ANDROID_API}-clang"
+          test -x "$linker"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$linker"
+          export CC_aarch64_linux_android="$linker"
+          export AR_aarch64_linux_android="$toolchain/llvm-ar"
+          cargo build --release --locked -p deltachat-rpc-server \
+            --target aarch64-linux-android --features vendored
+          file target/aarch64-linux-android/release/deltachat-rpc-server
+
+      - name: Pack the wheel
+        run: |
+          pip install wheel==0.48.0
+          python3 scripts/wheel-rpc-server.py arm64-v8a-android \
+            target/aarch64-linux-android/release/deltachat-rpc-server
+          ls -l ./*.whl
+
+      - name: Attach the wheel and its hash to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          wheel=$(ls deltachat_rpc_server-*.whl)
+          sha256sum "$wheel" > "$wheel.sha256"
+          gh release upload "$TAG" "$wheel" "$wheel.sha256" --clobber
+          {
+            echo "### $wheel"
+            echo '```'
+            cat "$wheel.sha256"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
