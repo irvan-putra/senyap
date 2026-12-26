@@ -434,6 +434,75 @@ class RelayTest(unittest.TestCase):
             conn.close()
 
 
+    def test_move_and_expunge_and_lsub_need_a_login_first(self):
+        conn = Connection(self.relay.imap_port)
+        try:
+            for tag, command in (
+                ("z1", 'MOVE 1 "Drafts"'),
+                ("z2", "EXPUNGE"),
+                ("z3", 'LSUB "" "*"'),
+            ):
+                lines = conn.command(tag, command)
+                self.assertIn("NO not authenticated", lines[0], command)
+        finally:
+            conn.close()
+
+    def test_a_status_item_the_relay_does_not_know_is_left_out(self):
+        lines = self.conn.command("z4", "STATUS INBOX (MESSAGES BOGUS)")
+        self.assertIn("MESSAGES", lines[0])
+        self.assertNotIn("BOGUS", lines[0])
+
+    def test_close_without_a_selection_is_accepted(self):
+        conn = Connection(self.relay.imap_port)
+        try:
+            conn.command("z5", f'LOGIN "{self.address}" "{self.password}"')
+            self.assertTrue(conn.command("z6", "CLOSE")[-1].startswith("z6 OK"))
+        finally:
+            conn.close()
+
+    def test_a_sequence_that_is_not_a_number_finds_nothing(self):
+        self.deliver()
+        self.conn.command("z7", "SELECT INBOX")
+        lines = self.conn.command("z8", "FETCH abc (FLAGS)")
+        self.assertFalse(any(line.startswith("* 1 FETCH") for line in lines))
+        self.assertTrue(lines[-1].startswith("z8 OK"))
+        self.assertTrue(self.conn.command("z9", "UID FETCH abc (FLAGS)")[-1].startswith("z9 OK"))
+
+    def test_a_search_criterion_the_relay_does_not_interpret_lists_everything(self):
+        self.deliver()
+        self.conn.command("za", "SELECT INBOX")
+        self.assertIn("* SEARCH 1", self.conn.command("zb", "SEARCH TEXT hello")[0])
+
+    def test_move_without_a_uid_moves_by_sequence(self):
+        self.deliver()
+        self.conn.command("zc", "SELECT INBOX")
+        self.conn.command("zd", "CREATE Archive")
+        self.assertTrue(self.conn.command("ze", 'MOVE 1 "Archive"')[-1].startswith("ze OK"))
+        self.assertEqual(self.relay.inbox(self.address).messages, [])
+
+    def test_move_without_a_sequence_is_refused(self):
+        self.conn.command("zf", "SELECT INBOX")
+        self.assertIn("BAD MOVE needs", self.conn.command("zg", "MOVE")[0])
+
+    def test_a_delivery_to_an_address_the_relay_does_not_hold_is_dropped(self):
+        self.relay.store.deliver(b"Subject: x\r\n\r\nbody\r\n", ["nobody@_relay.test"])
+        self.assertIsNone(self.relay.store.deliveries.get("nobody@_relay.test"))
+
+    def test_a_notification_that_cannot_be_sent_is_ignored(self):
+        # The session was closed at the other end: the write fails, and that
+        # must not travel back into whoever delivered the message.
+        handler = object.__new__(fake_relay.ImapHandler)
+        handler.account = None
+        handler.selected = self.relay.store.account(self.address, self.password).mailbox("INBOX")
+        handler.idling = False
+
+        def send(_data):
+            raise OSError("connection reset by peer")
+
+        handler.send = send
+        handler.notify_exists(handler.selected)
+
+
 class VerboseLogTest(unittest.TestCase):
     def test_the_log_tags_each_connection_with_its_account(self):
         relay = fake_relay.Relay(domain=DOMAIN)
@@ -567,6 +636,94 @@ class SmtpTest(unittest.TestCase):
         conn.close()
         body = self.relay.inbox(address).messages[0].raw
         self.assertIn(b".leading dot", body)
+
+
+    def test_auth_plain_without_an_initial_response_asks_for_it(self):
+        import base64
+
+        address, password = self.relay.new_account()
+        conn = self.connect()
+        conn.send("AUTH PLAIN")
+        self.assertIn("334", conn.read())
+        conn.send(base64.b64encode(f"\0{address}\0{password}".encode()).decode())
+        self.assertIn("235", conn.read())
+        conn.close()
+
+    def test_a_token_that_is_not_base64_is_refused(self):
+        conn = self.connect()
+        conn.send("AUTH PLAIN a")
+        self.assertIn("535", conn.read())
+        conn.close()
+
+    def test_a_login_the_relay_has_never_seen_is_created_on_first_use(self):
+        import base64
+
+        address = "never-seen-before@_relay.test"
+        conn = self.connect()
+        token = base64.b64encode(f"\0{address}\0whatever".encode()).decode()
+        conn.send(f"AUTH PLAIN {token}")
+        self.assertIn("235", conn.read())
+        conn.close()
+        self.assertIn(address, self.relay.store.accounts)
+
+    def test_the_smtp_log_names_the_connection_and_each_command(self):
+        with mock.patch.dict(os.environ, {"FAKE_RELAY_VERBOSE": "1"}), \
+                mock.patch("builtins.print") as printed:
+            conn = self.connect()
+            conn.send("EHLO test")
+            for _ in range(4):
+                conn.read()
+            conn.close()
+        lines = [call.args[0] for call in printed.call_args_list if call.args]
+        self.assertTrue(any(line.startswith("SMTP[") and "connection" in line for line in lines))
+        self.assertTrue(any(line.startswith("SMTP <<") for line in lines))
+
+
+class AccountEndpointTest(unittest.TestCase):
+    """The HTTPS endpoint, which serves accounts, autoconfig and the counts."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.relay = fake_relay.Relay(domain=DOMAIN)
+        cls.relay.start(https_port=0)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.relay.stop()
+
+    def context(self):
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE
+        return context
+
+    def test_a_request_too_large_to_be_one_is_dropped(self):
+        with socket.create_connection(("127.0.0.1", self.relay.https_port), timeout=10) as raw:
+            with self.context().wrap_socket(raw) as tls:
+                tls.sendall(b"POST /new HTTP/1.1\r\nX: " + b"a" * 70000)
+                tls.settimeout(10)
+                self.assertEqual(tls.recv(4096), b"")
+
+    def test_the_request_line_is_logged_when_the_relay_is_verbose(self):
+        with mock.patch.dict(os.environ, {"FAKE_RELAY_VERBOSE": "1"}), \
+                mock.patch("builtins.print") as printed:
+            url = f"https://127.0.0.1:{self.relay.https_port}/"
+            with urllib.request.urlopen(url, timeout=10, context=self.context()) as response:
+                response.read()
+        lines = [call.args[0] for call in printed.call_args_list if call.args]
+        self.assertTrue(any(line.startswith("HTTPS <<") for line in lines))
+
+
+class CertificateReuseTest(unittest.TestCase):
+    def test_a_relay_that_already_made_its_certificate_keeps_it(self):
+        relay = fake_relay.Relay(domain=DOMAIN)
+        relay.make_certificate()
+        context = relay.context
+        relay.start()
+        try:
+            self.assertIs(relay.context, context)
+        finally:
+            relay.stop()
 
 
 if __name__ == "__main__":

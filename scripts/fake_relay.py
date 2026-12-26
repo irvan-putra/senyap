@@ -391,8 +391,8 @@ class ImapHandler(socketserver.StreamRequestHandler):
         handler(tag, tail)
 
     def select_messages(self, sequence: str):
-        if self.selected is None:
-            return []
+        # Every caller has already been through require_selected, so there is
+        # no mailbox-less case to answer for here.
         sequence = sequence.strip('"')
         if sequence in ("1:*", "*"):
             return list(self.selected.messages)
@@ -407,8 +407,6 @@ class ImapHandler(socketserver.StreamRequestHandler):
         return []
 
     def uid_messages(self, sequence: str):
-        if self.selected is None:
-            return []
         sequence = sequence.strip('"')
         if sequence in ("1:*", "*"):
             return list(self.selected.messages)
