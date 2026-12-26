@@ -25,4 +25,4 @@ jobs:
         run: |
           set -e
           tag="rpc-server-musl-$(date +%Y%m%d-%H%M)"
-          gh release create "$tag" --title "deltachat-rpc-server linux-x64 static musl $tag" --notes "CI build of encore deltachat-rpc-server (linux x64, static musl)." target/x86_64-unknown-linux-musl/release/deltachat-rpc-server
+          gh release create "$tag" --title "deltachat-rpc-server linux-x64 static musl $tag" --notes "CI build of senyap deltachat-rpc-server (linux x64, static musl)." target/x86_64-unknown-linux-musl/release/deltachat-rpc-server
