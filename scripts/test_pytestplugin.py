@@ -1,0 +1,216 @@
+"""Offline tests for the client's pytest plugin, without a relay."""
+
+import os
+import pathlib
+import stat
+import sys
+import unittest
+from unittest import mock
+
+from deltachat_rpc_client import pytestplugin
+from deltachat_rpc_client._utils import AttrDict
+
+
+class FakeConfig:
+    def __init__(self, worker=False):
+        if worker:
+            self.workerinput = {}
+
+
+class AccountFactoryTests(unittest.TestCase):
+    def setUp(self):
+        self.deltachat = mock.Mock()
+        self.factory = pytestplugin.RPCAccountFactory(self.deltachat)
+
+    def test_unconfigured_account(self):
+        self.deltachat.add_account.return_value = "account"
+        self.assertEqual(self.factory.get_unconfigured_account(), "account")
+
+    def test_unconfigured_bot_wraps_account(self):
+        self.deltachat.add_account.return_value = mock.Mock()
+        bot = self.factory.get_unconfigured_bot()
+        self.assertEqual(bot.account, self.deltachat.add_account.return_value)
+
+    def test_credentials_and_qr_use_the_domain(self):
+        with mock.patch.dict(os.environ, {"CHATMAIL_DOMAIN": "relay.example"}, clear=False):
+            addr, password = self.factory.get_credentials()
+            self.assertTrue(addr.startswith("ci-"))
+            self.assertTrue(addr.endswith("@relay.example"))
+            self.assertEqual(password, f"{addr.split('@')[0]}${addr.split('@')[0]}")
+            self.assertEqual(self.factory.get_account_qr(), "dcaccount:relay.example")
+
+    def test_new_configured_bot_configures(self):
+        with mock.patch.dict(os.environ, {"CHATMAIL_DOMAIN": "relay.example"}, clear=False):
+            bot = self.factory.new_configured_bot()
+        bot.account.add_or_update_transport.assert_called_once()
+        params = bot.account.add_or_update_transport.call_args[0][0]
+        self.assertTrue(params["addr"].endswith("@relay.example"))
+
+    def test_send_message_to_a_contact(self):
+        from_account = mock.Mock()
+        to_account = mock.Mock()
+        message = self.factory.send_message(
+            to_account, from_account=from_account, text="hi"
+        )
+        from_account.create_contact.assert_called_once_with(to_account)
+        from_account.create_contact.return_value.create_chat.return_value.send_message.assert_called_once_with(
+            text="hi", file=None
+        )
+        self.assertEqual(message, from_account.create_contact.return_value.create_chat.return_value.send_message.return_value)
+
+    def test_send_message_to_a_group(self):
+        from_account = mock.Mock()
+        to_account = mock.Mock()
+        self.factory.send_message(
+            to_account, from_account=from_account, text="hi", group="g"
+        )
+        from_account.create_group.assert_called_once_with("g")
+        group = from_account.create_group.return_value
+        group.add_contact.assert_called_once_with(from_account.create_contact.return_value)
+        group.send_message.assert_called_once_with(text="hi", file=None)
+
+    def test_send_message_creates_a_sender_when_none_given(self):
+        sender = mock.Mock()
+        self.factory.get_online_accounts = mock.Mock(return_value=[sender])
+        self.factory.send_message(mock.Mock(), text="hi")
+        self.factory.get_online_accounts.assert_called_once_with(1)
+        sender.create_contact.assert_called_once()
+
+    def test_process_message_waits_for_the_incoming_event(self):
+        client = mock.Mock()
+        client.run_until.return_value = AttrDict(kind="IncomingMsg")
+        self.factory.send_message = mock.Mock()
+        event = self.factory.process_message(client, text="hi")
+        self.factory.send_message.assert_called_once()
+        self.assertEqual(event.kind, "IncomingMsg")
+
+    def test_accepted_chat_creates_it_from_both_sides(self):
+        ac1, ac2 = mock.Mock(), mock.Mock()
+        chat = self.factory.get_accepted_chat(ac1, ac2)
+        ac2.create_chat.assert_called_once_with(ac1)
+        ac1.create_chat.assert_called_once_with(ac2)
+        self.assertEqual(chat, ac1.create_chat.return_value)
+
+    def test_resetup_account_keeps_transports(self):
+        old = mock.Mock()
+        old.list_transports.return_value = [{"addr": "a@b"}]
+        clone = mock.Mock()
+        self.deltachat.add_account.return_value = clone
+        result = self.factory.resetup_account(old)
+        old.stop_io.assert_called_once()
+        old.remove.assert_called_once()
+        clone.add_or_update_transport.assert_called_once_with({"addr": "a@b"})
+        clone.bring_online.assert_called_once()
+        self.assertEqual(result, clone)
+
+    def test_online_accounts_returns_one_per_request(self):
+        first, second = mock.Mock(), mock.Mock()
+        pending = [first, second]
+
+        class Future:
+            def future(self):
+                return lambda: pending.pop(0)
+
+        self.factory.get_online_account = Future()
+        self.assertEqual(self.factory.get_online_accounts(2), [first, second])
+
+
+class HeaderTests(unittest.TestCase):
+    def test_report_header_without_a_server_binary(self):
+        with mock.patch.dict(os.environ, {"CHATMAIL_DOMAIN": "relay.example"}, clear=False), \
+                mock.patch.object(pytestplugin.os, "get_exec_path", return_value=["/nonexistent"]):
+            header = pytestplugin.pytest_report_header()
+        self.assertEqual(header, ["CHATMAIL_DOMAIN: relay.example"])
+
+    def test_report_header_reads_the_server_version(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            script = pathlib.Path(tmp) / "deltachat-rpc-server"
+            script.write_text("#!/bin/sh\necho 'deltachat-rpc-server 2.69.0' >&2\n")
+            script.chmod(script.stat().st_mode | stat.S_IEXEC)
+            with mock.patch.dict(os.environ, {"CHATMAIL_DOMAIN": "relay.example"}, clear=False), \
+                    mock.patch.object(pytestplugin.os, "get_exec_path", return_value=[tmp]):
+                header = pytestplugin.pytest_report_header()
+        self.assertIn("deltachat-rpc-server 2.69.0", header[-1])
+
+
+class ConfigureHookTests(unittest.TestCase):
+    def test_configure_checks_the_domain(self):
+        with mock.patch.dict(os.environ, {"CHATMAIL_DOMAIN": "relay.example"}, clear=False), \
+                mock.patch.object(pytestplugin, "check_chatmail_domain_and_warmup_dns_cache") as check:
+            pytestplugin.pytest_configure(FakeConfig())
+        check.assert_called_once_with("relay.example")
+
+    def test_configure_without_a_domain_does_nothing(self):
+        env = {k: v for k, v in os.environ.items() if k != "CHATMAIL_DOMAIN"}
+        with mock.patch.dict(os.environ, env, clear=True), \
+                mock.patch.object(pytestplugin, "check_chatmail_domain_and_warmup_dns_cache") as check:
+            pytestplugin.pytest_configure(FakeConfig())
+        check.assert_not_called()
+
+    def test_configure_skips_workers(self):
+        with mock.patch.dict(os.environ, {"CHATMAIL_DOMAIN": "relay.example"}, clear=False), \
+                mock.patch.object(pytestplugin, "check_chatmail_domain_and_warmup_dns_cache") as check:
+            pytestplugin.pytest_configure(FakeConfig(worker=True))
+        check.assert_not_called()
+
+    def test_resolution_succeeds_after_one_failure(self):
+        calls = []
+
+        def resolve(domain, port):
+            calls.append(domain)
+            if len(calls) == 1:
+                raise pytestplugin.socket.gaierror("not yet")
+            return []
+
+        with mock.patch.object(pytestplugin.socket, "getaddrinfo", side_effect=resolve), \
+                mock.patch.object(pytestplugin.time, "sleep"):
+            pytestplugin.check_chatmail_domain_and_warmup_dns_cache("relay.example")
+        self.assertEqual(len(calls), 2)
+
+    def test_resolution_gives_up(self):
+        with mock.patch.object(
+            pytestplugin.socket, "getaddrinfo", side_effect=pytestplugin.socket.gaierror("no")
+        ), mock.patch.object(pytestplugin.time, "sleep"), mock.patch.object(
+            pytestplugin.pytest, "exit", side_effect=SystemExit("exit")
+        ) as exit_hook:
+            with self.assertRaises(SystemExit):
+                pytestplugin.check_chatmail_domain_and_warmup_dns_cache("relay.example")
+        exit_hook.assert_called_once()
+
+
+class FindPathTests(unittest.TestCase):
+    def test_finds_a_binary(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            venv = pathlib.Path(tmp)
+            bin_dir = venv / ("Scripts" if pytestplugin.platform.system() == "Windows" else "bin")
+            bin_dir.mkdir()
+            target = bin_dir / "python"
+            target.write_text("")
+            self.assertEqual(pytestplugin.find_path(venv, "python"), str(target))
+            self.assertIsNone(pytestplugin.find_path(venv, "missing"))
+
+
+class FixtureTests(unittest.TestCase):
+    def test_rpcdata_finds_the_test_data(self):
+        data = pytestplugin.rpcdata.__wrapped__()
+        self.assertTrue(pathlib.Path(data.path).is_dir())
+        self.assertTrue(os.path.isdir(data.path))
+
+    def test_log_printer(self):
+        printer = pytestplugin.log.__wrapped__()
+        with self.assertLogs(level="INFO") as logs:
+            printer.section("title")
+            printer.step("step")
+            printer.indent("text")
+        joined = "\n".join(logs.output)
+        self.assertIn("title", joined)
+        self.assertIn("step", joined)
+        self.assertIn("text", joined)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -108,6 +108,7 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | `scripts/test_events_extra.py` | new script | tests for the remaining event filters and `HookCollection` |
 | `scripts/test_check_event_types.py` | new script | tests for the event-type gate |
 | `scripts/test_record_contributor.py` | new script | tests for the contributor recorder: address shapes, the maintainer checks, what a push may and may not record, and the file it writes |
+| `scripts/test_pytestplugin.py` | new script | tests for the client's pytest plugin, with the account factory and hooks driven by fakes so they need no relay |
 | `.github/workflows/ci.yml` | four lines: a comment and `if: vars.CHATMAIL_DOMAIN != ''` on `rpc_python_tests` | those tests create real accounts on a chatmail relay, and the fork has none |
 | `deltachat-rpc-client/src/deltachat_rpc_client/const.py` | three `EventType` members: `PinnedMessagesChanged`, `EventChannelOverflow`, `IncomingWebxdcNotify` | the server sends these events and the client raised `ValueError` on each |
 | `README.md` | fork header above upstream's text | says what this fork is |
