@@ -689,13 +689,17 @@ class SmtpHandler(socketserver.StreamRequestHandler):
         self.accept_credentials(parts[1], parts[2])
 
     def accept_credentials(self, user: str, password: str) -> None:
-        """Accept a login only when the account exists and the password matches.
+        """Accept a login the way the relay accepts an IMAP one.
 
-        A relay that accepts anything cannot be used to test what happens when a
-        send fails: the client would be told the message went out.
+        An account the relay has not seen is created on first login, as it is
+        for IMAP: a test picks its own addresses, and the relay cannot know them
+        in advance. An account it does know needs its own password, so a wrong
+        password is still refused.
         """
         account = self.server.store.accounts.get(user)
-        if account is None or (account.password and account.password != password):
+        if account is None:
+            account = self.server.store.account(user, password)
+        elif account.password and account.password != password:
             self.send(b"535 5.7.8 authentication failed")
             return
         self.account = account

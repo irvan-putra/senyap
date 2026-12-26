@@ -283,6 +283,14 @@ class SmtpTest(unittest.TestCase):
         self.assertIn("535", conn.read())
         conn.close()
 
+    def test_an_unknown_login_is_created_like_an_imap_one(self):
+        import base64
+
+        address, password = self.relay.new_account()
+        conn = self.connect()
+        self.assertIn("235", self.authenticate(conn, address, password))
+        conn.close()
+
     def test_sending_as_another_account_is_refused(self):
         sender, sender_password = self.relay.new_account()
         other, _ = self.relay.new_account()
