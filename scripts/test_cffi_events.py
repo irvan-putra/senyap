@@ -50,6 +50,16 @@ class EventText(unittest.TestCase):
         mapping[42] = "DC_EVENT_INFO"
         self.assertEqual(events.get_dc_event_name(42), "DC_EVENT_INFO")
 
+    def test_the_name_map_is_built_from_the_constants_when_it_is_empty(self):
+        from deltachat import const
+
+        mapping = events.get_dc_event_name.__defaults__[0]
+        mapping.clear()
+        try:
+            self.assertEqual(events.get_dc_event_name(const.DC_EVENT_INFO), "DC_EVENT_INFO")
+        finally:
+            mapping.clear()
+
     def test_event_name_lookup_raises_for_an_unknown_number(self):
         mapping = events.get_dc_event_name.__defaults__[0]
         mapping.clear()
@@ -136,6 +146,19 @@ class Tracker(unittest.TestCase):
         self.account.connectivity = "b"
         self.assertIsNone(self.tracker.wait_for_connectivity_change("a", "b"))
 
+    def test_wait_for_connectivity_change_waits_when_nothing_changed_yet(self):
+        self.account.connectivity = "a"
+        asked = []
+
+        def matching(name, **_kwargs):
+            asked.append(name)
+            self.account.connectivity = "b"
+            return mock.Mock()
+
+        self.tracker.get_matching = matching
+        self.assertIsNone(self.tracker.wait_for_connectivity_change("a", "b"))
+        self.assertEqual(asked, ["DC_EVENT_CONNECTIVITY_CHANGED"])
+
     def test_wait_for_connectivity_change_raises_on_unexpected(self):
         self.account.connectivity = "c"
         with self.assertRaises(Exception):
@@ -151,6 +174,19 @@ class Tracker(unittest.TestCase):
     def test_securejoin_progress_waiters(self):
         self.push("DC_EVENT_SECUREJOIN_INVITER_PROGRESS", 0, 1000)
         self.assertIsNone(self.tracker.wait_securejoin_inviter_progress(1000))
+        self.push("DC_EVENT_SECUREJOIN_JOINER_PROGRESS", 0, 1000)
+        self.assertIsNone(self.tracker.wait_securejoin_joiner_progress(1000))
+
+    def test_info_regex_groups_skips_a_line_that_does_not_match(self):
+        self.push("DC_EVENT_INFO", 0, "nothing here")
+        self.push("DC_EVENT_INFO", 0, "value 7")
+        self.assertEqual(self.tracker.get_info_regex_groups(r"value (\d+)"), ("7",))
+
+    def test_securejoin_waiters_skip_progress_below_the_target(self):
+        self.push("DC_EVENT_SECUREJOIN_INVITER_PROGRESS", 0, 100)
+        self.push("DC_EVENT_SECUREJOIN_INVITER_PROGRESS", 0, 1000)
+        self.assertIsNone(self.tracker.wait_securejoin_inviter_progress(1000))
+        self.push("DC_EVENT_SECUREJOIN_JOINER_PROGRESS", 0, 100)
         self.push("DC_EVENT_SECUREJOIN_JOINER_PROGRESS", 0, 1000)
         self.assertIsNone(self.tracker.wait_securejoin_joiner_progress(1000))
 
@@ -192,6 +228,19 @@ class LoggerLineTests(unittest.TestCase):
         text = printed.call_args[0][0]
         self.assertIn("MAIN-lid", text)
         self.assertIn("hello", text)
+
+    def test_a_worker_thread_line_is_named_after_the_thread(self):
+        with mock.patch.object(events.threading, "current_thread") as thread, \
+                mock.patch("builtins.print") as printed:
+            thread.return_value.name = "worker"
+            self.logger.ac_log_line("hello")
+        self.assertIn("worker", printed.call_args[0][0])
+
+    def test_no_colour_outside_posix(self):
+        with mock.patch.object(events.os, "name", "nt"), \
+                mock.patch("builtins.print") as printed:
+            self.logger.ac_log_line("DC_EVENT_ERROR boom")
+        self.assertNotIn("\033[91m", printed.call_args[0][0])
 
     def test_warning_and_error_are_coloured_on_posix(self):
         with mock.patch.object(events.os, "name", "posix"), \

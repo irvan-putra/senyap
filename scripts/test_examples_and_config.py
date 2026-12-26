@@ -14,6 +14,14 @@ import unittest
 from contextlib import redirect_stdout
 from unittest import mock
 
+from cffi_stub import install as _install_capi_stub
+
+# This module reads conf.py, which imports the package, which imports the
+# compiled bindings. The stand-in is installed here rather than relied on from
+# whichever module the runner happened to import first: the suite passed only
+# in the order discovery chose, and would fail the day it was run differently.
+_install_capi_stub()
+
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
 
