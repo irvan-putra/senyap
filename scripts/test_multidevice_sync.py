@@ -10,14 +10,31 @@ It needs a chatmail relay, so it runs in the job step that starts the fake
 relay rather than in the fork's own suite, which has no relay and skips here.
 """
 
+import json
 import os
+import ssl
 import tempfile
 import time
 import unittest
+import urllib.parse
+import urllib.request
 
 from deltachat_rpc_client import DeltaChat, Rpc
 
 DOMAIN = os.environ.get("CHATMAIL_DOMAIN")
+
+
+def delivered_to(address):
+    """Ask the relay how many messages it has delivered to an address."""
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    url = (
+        f"https://{DOMAIN}/deliveries?address="
+        + urllib.parse.quote(address, safe="")
+    )
+    with urllib.request.urlopen(url, timeout=10, context=context) as response:
+        return json.loads(response.read())["delivered"]
 
 
 @unittest.skipUnless(DOMAIN, "needs a chatmail relay: set CHATMAIL_DOMAIN")
@@ -63,6 +80,7 @@ class SecondDeviceTest(unittest.TestCase):
         second = first.clone()
         second.start_io()
 
+        before = delivered_to(first.get_config("addr"))
         first.set_config("displayname", "renamed on the first device")
         deadline = time.time() + 120
         seen = None
@@ -71,6 +89,13 @@ class SecondDeviceTest(unittest.TestCase):
             if seen == "renamed on the first device":
                 break
             time.sleep(2)
+        after = delivered_to(first.get_config("addr"))
+        self.assertGreater(
+            after,
+            before,
+            "the first device sent no message to its own address, so no device "
+            "message left it at all",
+        )
         self.assertEqual(seen, "renamed on the first device")
 
     def test_the_two_devices_share_the_address(self):

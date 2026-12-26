@@ -85,6 +85,19 @@ class AccountEndpointTest(unittest.TestCase):
         self.assertIn('type="imap"', text)
         self.assertIn('type="smtp"', text)
 
+    def test_the_delivery_count_for_an_address_is_reported(self):
+        address, _ = self.relay.new_account()
+        status, body = post(
+            self.relay.https_port, f"/deliveries?address={address}", method="GET"
+        )
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body), {"address": address, "delivered": 0})
+        self.relay.store.deliver(b"Subject: x\r\n\r\nx\r\n", [address])
+        status, body = post(
+            self.relay.https_port, f"/deliveries?address={address}", method="GET"
+        )
+        self.assertEqual(json.loads(body)["delivered"], 1)
+
     def test_get_answers_a_health_line(self):
         status, body = post(self.relay.https_port, "/", method="GET")
         self.assertEqual(status, 200)

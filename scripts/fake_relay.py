@@ -30,6 +30,7 @@ import subprocess
 import tempfile
 import threading
 import time
+import urllib.parse
 from email import message_from_bytes
 from email.utils import parsedate_to_datetime
 
@@ -94,6 +95,7 @@ class Store:
         self.accounts: dict[str, Account] = {}
         self.lock = threading.RLock()
         self.watchers: dict[str, list] = {}
+        self.deliveries: dict[str, int] = {}
 
     def watch(self, address: str, handler) -> None:
         """Register a connection that wants to hear about new mail."""
@@ -126,6 +128,7 @@ class Store:
         with self.lock:
             for address in addresses:
                 if address in self.accounts:
+                    self.deliveries[address] = self.deliveries.get(address, 0) + 1
                     mailbox = self.accounts[address].mailbox("INBOX")
                     mailbox.add(raw)
                     handlers = list(self.watchers.get(address, ()))
@@ -765,6 +768,16 @@ class NewAccountHandler(socketserver.BaseRequestHandler):
         elif method == "POST" and path == "/new":
             address, password = self.server.relay.new_account()
             body = json.dumps({"email": address, "password": password}).encode()
+            self.respond(b"200 OK", b"application/json", body)
+        elif method == "GET" and path == "/deliveries":
+            query = parts[1].partition("?")[2]
+            address = ""
+            for pair in query.split("&"):
+                key, _, value = pair.partition("=")
+                if key == "address":
+                    address = urllib.parse.unquote(value)
+            count = self.server.relay.store.deliveries.get(address, 0)
+            body = json.dumps({"address": address, "delivered": count}).encode()
             self.respond(b"200 OK", b"application/json", body)
         elif method == "GET" and path in ("/", "/new"):
             self.respond(b"200 OK", b"text/plain", b"fake chatmail relay\n")
