@@ -95,7 +95,13 @@ jobs:
       # replace the code this job exists to measure.
       - name: Run the fork's own tests under coverage
         env:
-          PYTHONPATH: ${{ github.workspace }}/deltachat-rpc-client/src
+          # Both packages come from the tree, not from site-packages: the
+          # bindings installed above would otherwise be the copy measured, and
+          # the point of the gate is the code in this checkout. The CFFI package
+          # finds its compiled `capi` through the tree once the bindings are
+          # built; the tests that only need the Python helpers put a stand-in in
+          # its place first.
+          PYTHONPATH: ${{ github.workspace }}/python/src:${{ github.workspace }}/deltachat-rpc-client/src
         run: |
           sources=$(python3 scripts/check-coverage.py --list-source-dirs)
           python3 -m coverage run --branch --source="$sources" \
