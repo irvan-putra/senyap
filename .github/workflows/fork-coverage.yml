@@ -185,12 +185,18 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/python/src:${{ github.workspace }}/deltachat-rpc-client/src
         run: |
           sources=$(python3 scripts/check-coverage.py --list-source-dirs)
-          # -x for now: the first failure is what has to be read, and a suite
-          # that errors everywhere would otherwise spend the job's whole
-          # budget before printing one traceback. --timeout so a test waiting
-          # on the relay cannot hold the job to its own limit.
+          # No -x. With it, the run stopped at upstream's
+          # `test_multidevice_sync_chat` timing out and every module after it in
+          # the file order never executed, so the total figure measured where
+          # the run stopped instead of what the code does. That test still fails
+          # and is still left unedited (the recorded decision on it), and it is
+          # now the only failure: every other module runs to the end.
+          # --timeout so a test waiting on the relay cannot hold the job to its
+          # own limit; --continue-on-collection-errors so one module that cannot
+          # be imported does not hide every module after it.
           python3 -m coverage run --append --branch --source="$sources" \
-            -m pytest -p no:cacheprovider -x -q --timeout=120 \
+            -m pytest -p no:cacheprovider -q --timeout=120 \
+            --continue-on-collection-errors \
             deltachat-rpc-client/tests python/tests || {
               echo "---- the relay's last words ----"
               tail -n 3000 "$RUNNER_TEMP/fake-relay.log"
