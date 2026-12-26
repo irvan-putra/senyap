@@ -263,5 +263,165 @@ class ACSetupTests(unittest.TestCase):
         imap.assert_called_once_with(account)
 
 
+class FactoryTests(unittest.TestCase):
+    def setUp(self):
+        self.request = mock.Mock()
+        self.tmpdir = mock.Mock()
+        self.tmpdir.mkdir.return_value.join.return_value.strpath = "/tmp/dc.db"
+        self.data = mock.Mock()
+        self.pytestconfig = mock.Mock()
+        self.pytestconfig.getoption.return_value = None
+        self.request.config = self.pytestconfig
+        with mock.patch.object(testplugin.time, "time", return_value=100.0):
+            self.factory = testplugin.ACFactory(self.request, self.tmpdir, self.data)
+
+    def test_initial_state(self):
+        self.assertEqual(self.factory._accounts, [])
+        self.assertFalse(self.factory._logging)
+        self.request.addfinalizer.assert_called_once_with(self.factory.finalize)
+
+    def test_logging_default(self):
+        self.factory.set_logging_default(True)
+        self.assertTrue(self.factory._logging)
+
+    def test_remove_preconfigured_keys(self):
+        self.factory.remove_preconfigured_keys()
+        self.assertEqual(self.factory._preconfigured_keys, [])
+
+    def test_liveconfig_needs_a_domain(self):
+        with mock.patch.object(testplugin.pytest, "skip", side_effect=RuntimeError("skip")):
+            with self.assertRaises(RuntimeError):
+                self.factory.get_next_liveconfig()
+
+    def test_liveconfig_generates_credentials(self):
+        self.pytestconfig.getoption.side_effect = lambda name: (
+            "relay.example" if name == "--chatmail" else False
+        )
+        with mock.patch.object(testplugin.random, "choices", return_value=list("abcdef")):
+            config = self.factory.get_next_liveconfig()
+        self.assertEqual(config["addr"], "ci-abcdef@relay.example")
+        self.assertEqual(config["mail_pw"], "ci-abcdef$ci-abcdef")
+        self.assertNotIn("imap_certificate_checks", config)
+
+    def test_liveconfig_with_strict_tls(self):
+        self.pytestconfig.getoption.side_effect = lambda name: (
+            "relay.example" if name == "--chatmail" else name == "--strict-tls"
+        )
+        with mock.patch.object(testplugin.random, "choices", return_value=list("abcdef")):
+            config = self.factory.get_next_liveconfig()
+        self.assertEqual(
+            config["imap_certificate_checks"], str(testplugin.const.DC_CERTCK_STRICT)
+        )
+
+    def test_unconfigured_account(self):
+        with mock.patch.object(testplugin, "Account") as account:
+            result = self.factory.get_unconfigured_account()
+        self.assertEqual(result._logid, "ac1")
+        self.assertEqual(self.factory._accounts, [result])
+        account.assert_called_once_with("/tmp/dc.db", logging=False, closed=False)
+
+    def test_unconfigured_account_with_debug_setup(self):
+        self.pytestconfig.getoption.side_effect = lambda name: name == "--debug-setup"
+        with mock.patch.object(testplugin, "Account"), mock.patch.object(
+            self.factory._acsetup, "init_logging"
+        ) as init:
+            self.factory.get_unconfigured_account()
+        init.assert_called_once()
+
+    def test_preconfigure_key_uses_the_data_file(self):
+        account = mock.Mock()
+        self.data.read_path.return_value = "SECRET"
+        self.assertTrue(self.factory._preconfigure_key(account))
+        account._preconfigure_keypair.assert_called_once_with("SECRET")
+        self.assertEqual(
+            self.factory._preconfigured_keys, ["bob", "charlie", "dom", "elena", "fiona"]
+        )
+
+    def test_preconfigure_key_without_a_file(self):
+        account = mock.Mock()
+        self.data.read_path.return_value = None
+        self.assertIsNone(self.factory._preconfigure_key(account))
+        account._preconfigure_keypair.assert_not_called()
+
+    def test_preconfigure_key_with_none_left(self):
+        account = mock.Mock()
+        self.factory.remove_preconfigured_keys()
+        self.assertIsNone(self.factory._preconfigure_key(account))
+
+    def test_prepare_account_from_liveconfig(self):
+        self.pytestconfig.getoption.return_value = False
+        account = mock.Mock()
+        with mock.patch.object(self.factory, "get_unconfigured_account", return_value=account):
+            result = self.factory.prepare_account_from_liveconfig(
+                {"addr": "a@b", "mail_pw": "pw"}
+            )
+        self.assertIs(result, account)
+        config = account.update_config.call_args[0][0]
+        self.assertFalse(config["bcc_self"])
+        self.assertFalse(config["sync_msgs"])
+
+    def test_prepare_account_from_liveconfig_requires_credentials(self):
+        with mock.patch.object(self.factory, "get_unconfigured_account"):
+            with self.assertRaises(AssertionError):
+                self.factory.prepare_account_from_liveconfig({"addr": "a@b"})
+
+    def test_new_online_configuring_account_starts_configure(self):
+        account = mock.Mock()
+        with mock.patch.object(
+            self.factory, "prepare_account_from_liveconfig", return_value=account
+        ), mock.patch.object(
+            self.factory,
+            "get_next_liveconfig",
+            return_value={"addr": "a@b", "mail_pw": "pw"},
+        ), mock.patch.object(self.factory._acsetup, "start_configure") as start:
+            self.assertIs(self.factory.new_online_configuring_account(), account)
+        start.assert_called_once_with(account)
+
+    def test_new_online_configuring_account_clones(self):
+        source = mock.Mock()
+        source.get_config.side_effect = lambda key: {
+            "addr": "a@b",
+            "mail_pw": "pw",
+            "imap_certificate_checks": None,
+        }[key]
+        with mock.patch.object(
+            self.factory, "prepare_account_from_liveconfig", return_value=mock.Mock()
+        ) as prepare, mock.patch.object(self.factory._acsetup, "start_configure"):
+            self.factory.new_online_configuring_account(cloned_from=source)
+        self.assertEqual(
+            prepare.call_args[0][0],
+            {"addr": "a@b", "mail_pw": "pw", "imap_certificate_checks": None},
+        )
+
+    def test_wait_configured_and_bring_online(self):
+        with mock.patch.object(self.factory._acsetup, "wait_one_configured") as wait:
+            self.factory.wait_configured("account")
+        wait.assert_called_once_with("account")
+        with mock.patch.object(self.factory._acsetup, "bring_online") as bring:
+            self.factory.bring_accounts_online()
+        bring.assert_called_once()
+
+    def test_get_online_accounts(self):
+        with mock.patch.object(
+            self.factory, "new_online_configuring_account", side_effect=["a", "b"]
+        ), mock.patch.object(self.factory, "bring_accounts_online") as bring:
+            self.assertEqual(self.factory.get_online_accounts(2), ["a", "b"])
+        bring.assert_called_once()
+
+    def test_finalize_shuts_everything_down(self):
+        finalizer = mock.Mock()
+        account = mock.Mock()
+        imap = mock.Mock()
+        account.direct_imap = imap
+        self.factory._finalizers.append(finalizer)
+        self.factory._accounts.append(account)
+        self.factory.finalize()
+        finalizer.assert_called_once()
+        imap.shutdown.assert_called_once()
+        account.shutdown.assert_called_once()
+        account.disable_logging.assert_called_once()
+        self.assertEqual(self.factory._accounts, [])
+
+
 if __name__ == "__main__":
     unittest.main()
