@@ -34,3 +34,10 @@ typing_extensions==4.16.0 ; python_version < "3.11" \
     --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
 tomli==2.4.0 ; python_version < "3.11" \
     --hash=sha256:1f776e7d669ebceb01dee46484485f43a4048746235e683bcdffacdf1fb4785a
+
+# `python/src/deltachat/_build.py` is the package's build script: it asks
+# pkgconfig for the flags of an installed libdeltachat and reads the C header.
+# The gate measures it like any other file, so the test that drives it needs
+# the module it imports at build time.
+pkgconfig==1.6.0 \
+    --hash=sha256:98e71754855e9563838d952a160eb577edabb57782e49853edb5381927e6bea1
