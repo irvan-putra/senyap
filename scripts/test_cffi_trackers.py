@@ -143,5 +143,43 @@ class ConfigureTrackerTests(unittest.TestCase):
             self.tracker.wait_finish()
 
 
+class ContactCalls(unittest.TestCase):
+    def setUp(self):
+        from deltachat.account import Account
+        from deltachat.contact import Contact
+        from deltachat.capi import lib as _lib
+
+        _lib.reset_mock()
+        account = Account.__new__(Account)
+        account._dc_context = ffi.CData()
+        self.lib = _lib
+        self.contact = Contact(account, 4)
+        ffi.string.return_value = b"info"
+
+    def test_blocking(self):
+        self.contact.set_blocked()
+        self.lib.dc_block_contact.assert_called_with(self.contact.account._dc_context, 4, True)
+        self.contact.block()
+        self.lib.dc_block_contact.assert_called_with(self.contact.account._dc_context, 4, True)
+        self.contact.unblock()
+        self.lib.dc_block_contact.assert_called_with(self.contact.account._dc_context, 4, False)
+
+    def test_profile_image(self):
+        self.lib.dc_contact_get_profile_image.return_value = ffi.CData()
+        self.assertEqual(self.contact.get_profile_image(), "info")
+        self.lib.dc_contact_get_profile_image.return_value = ffi.NULL
+        self.assertIsNone(self.contact.get_profile_image())
+
+    def test_vcard_status_and_chat(self):
+        self.lib.dc_make_vcard.return_value = ffi.CData()
+        self.assertEqual(self.contact.make_vcard(), "info")
+        self.lib.dc_contact_get_status.return_value = ffi.CData()
+        self.assertEqual(self.contact.status, "info")
+        self.lib.dc_create_chat_by_contact_id.return_value = 7
+        with mock.patch.object(self.lib, "DC_CHAT_ID_LAST_SPECIAL", 0):
+            self.assertEqual(self.contact.create_chat().id, 7)
+            self.assertEqual(self.contact.get_chat().id, 7)
+
+
 if __name__ == "__main__":
     unittest.main()
