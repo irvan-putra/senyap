@@ -188,5 +188,61 @@ class MessageTests(unittest.TestCase):
         self.assertIn("outgoing", repr(self.message))
 
 
+class ViewTypeTests(unittest.TestCase):
+    def setUp(self):
+        self.account = make_account()
+        lib.dc_msg_get_id.return_value = 7
+        self.message = Message(self.account, ffi.CData())
+
+    def check(self, const_value, method):
+        lib.dc_msg_get_viewtype.return_value = const_value
+        self.assertTrue(getattr(self.message, method)())
+        lib.dc_msg_get_viewtype.return_value = None
+        self.assertFalse(getattr(self.message, method)())
+
+    def test_every_view_type(self):
+        self.check(const.DC_MSG_TEXT, "is_text")
+        self.check(const.DC_MSG_IMAGE, "is_image")
+        self.check(const.DC_MSG_GIF, "is_gif")
+        self.check(const.DC_MSG_STICKER, "is_sticker")
+        self.check(const.DC_MSG_AUDIO, "is_audio")
+        self.check(const.DC_MSG_VIDEO, "is_video")
+        self.check(const.DC_MSG_WEBXDC, "is_webxdc")
+        self.check(const.DC_MSG_FILE, "is_file")
+
+    def test_view_type_needs_a_saved_message(self):
+        lib.dc_msg_get_id.return_value = 0
+        unsaved = Message(self.account, ffi.CData())
+        with self.assertRaises(AssertionError):
+            unsaved.is_text()
+
+    def test_view_type_code_from_name(self):
+        from deltachat.message import get_viewtype_code_from_name
+
+        self.assertEqual(get_viewtype_code_from_name("text"), const.DC_MSG_TEXT)
+        with self.assertRaises(ValueError):
+            get_viewtype_code_from_name("nope")
+
+    def test_mark_seen_goes_through_the_account(self):
+        self.account.mark_seen_messages = mock.Mock()
+        self.message.mark_seen()
+        self.account.mark_seen_messages.assert_called_once_with([7])
+
+    def test_download_state(self):
+        lib.dc_msg_get_download_state.return_value = "done"
+        lib.dc_get_msg.return_value = ffi.CData()
+        self.assertEqual(self.message.download_state, "done")
+        lib.dc_get_msg.return_value = ffi.NULL
+        self.assertEqual(self.message.download_state, "done")
+        self.message.download_full()
+        lib.dc_download_full_msg.assert_called_once()
+
+    def test_download_state_needs_a_saved_message(self):
+        lib.dc_msg_get_id.return_value = 0
+        unsaved = Message(self.account, ffi.CData())
+        with self.assertRaises(AssertionError):
+            unsaved.download_state
+
+
 if __name__ == "__main__":
     unittest.main()
