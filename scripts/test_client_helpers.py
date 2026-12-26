@@ -144,6 +144,9 @@ class Parsers(unittest.TestCase):
         )
         self.assertIsNone(parse_system_add_remove("nothing to parse"))
 
+    def test_a_group_left_notice_without_an_address_is_not_a_removal(self):
+        self.assertIsNone(parse_system_add_remove("group left by "))
+
 
 class AttrDictAccess(unittest.TestCase):
     def test_attribute_access_and_setting(self):
@@ -153,3 +156,8 @@ class AttrDictAccess(unittest.TestCase):
         self.assertEqual(value.b, 2)
         with self.assertRaises(AttributeError):
             value.missing
+
+    def test_setting_a_key_that_exists_is_refused(self):
+        value = AttrDict({"a": 1})
+        with self.assertRaises(AttributeError):
+            value.a = 2

@@ -340,5 +340,52 @@ class AccountObjects(unittest.TestCase):
         self.assertIsInstance(chat, Chat)
 
 
+    def test_device_chat_is_the_device_contacts_chat(self):
+        ac, manager = make_account({"create_chat_by_contact_id": 12})
+        chat = ac.get_device_chat()
+        self.assertIsInstance(chat, Chat)
+        self.assertEqual(chat.id, 12)
+
+    def test_waiting_helpers_ask_for_their_own_event_type(self):
+        ac, manager = make_account()
+        asked = []
+        ac.wait_for_event = lambda kind=None: asked.append(kind) or "event"
+        self.assertEqual(ac.wait_for_incoming_msg_event(), "event")
+        self.assertEqual(asked, [EventType.INCOMING_MSG])
+
+    def test_securejoin_waits_skip_progress_that_is_not_the_end(self):
+        ac, manager = make_account()
+        events = [
+            AttrDict(kind="SecurejoinInviterProgress", progress=10),
+            AttrDict(kind="SecurejoinInviterProgress", progress=1000),
+            AttrDict(kind="SecurejoinJoinerProgress", progress=10),
+            AttrDict(kind="SecurejoinJoinerProgress", progress=1000),
+        ]
+        ac.wait_for_event = lambda kind=None: events.pop(0)
+        ac.wait_for_securejoin_inviter_success()
+        ac.wait_for_securejoin_joiner_success()
+        self.assertEqual(events, [])
+
+    def test_self_keys_ice_servers_and_location_state(self):
+        ac, manager = make_account(
+            {"ice_servers": '["stun:example.org"]', "is_sending_locations": True}
+        )
+        ac.export_self_keys("/tmp/keys")
+        ac.import_self_keys("/tmp/keys")
+        self.assertEqual(ac.ice_servers(), ["stun:example.org"])
+        self.assertTrue(ac.is_sending_locations())
+        self.assertEqual(
+            [call[0] for call in manager.rpc.calls],
+            ["export_self_keys", "import_self_keys", "ice_servers", "is_sending_locations"],
+        )
+        self.assertEqual(manager.rpc.calls[0][1], (1, "/tmp/keys", ""))
+
+    def test_create_contact_from_an_account_can_name_the_contact(self):
+        ac, manager = make_account({"import_vcard_contents": [11], "make_vcard": "BEGIN:VCARD"})
+        contact = ac.create_contact(Account(manager, 2), name="Bob")
+        self.assertEqual(contact.id, 11)
+        self.assertIn(("change_contact_name", (1, 11, "Bob"), {}), manager.rpc.calls)
+
+
 if __name__ == "__main__":
     unittest.main()

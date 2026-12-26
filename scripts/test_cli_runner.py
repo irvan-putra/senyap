@@ -1,5 +1,6 @@
 """Offline tests for the command line runner in _utils."""
 
+import sys
 import time
 import unittest
 
@@ -93,6 +94,15 @@ class CliRunnerTests(unittest.TestCase):
 
         run_bot_cli(hooks=[(seen.append, RawEvent)], argv=["prog"], until=lambda event: True)
         self.assertEqual(len(seen), 1)
+
+    def test_run_bot_cli_reads_the_process_command_line_when_no_argv_is_given(self):
+        previous = sys.argv
+        sys.argv = ["prog"]
+        try:
+            run_bot_cli(hooks=[], until=lambda event: True)
+        finally:
+            sys.argv = previous
+        self.assertIsNone(FakeRpc.instances[0].accounts_dir)
 
     def test_unconfigured_account_requires_credentials(self):
         FakeRpc.default_configured = False

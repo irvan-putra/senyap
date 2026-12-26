@@ -340,6 +340,11 @@ class DataFixturePaths(unittest.TestCase):
             with self.assertRaises(AssertionError):
                 data.get_path("missing.txt")
 
+    def test_read_path_returns_none_when_get_path_finds_nothing(self):
+        data = pytestplugin.rpcdata.__wrapped__()
+        data.get_path = lambda bn: None
+        self.assertIsNone(data.read_path("missing.txt"))
+
 
 class RemoteBobFactory(unittest.TestCase):
     def test_factory_builds_alice_and_eval(self):
@@ -459,6 +464,33 @@ class RemainingPluginPaths(unittest.TestCase):
                 pytestplugin.remote_bob_loop(channel)
         self.assertIsNone(channel.send.call_args_list[-1][0][0])
         self.assertIs(type(channel.send.call_args_list[-2][0][0]), object)
+
+
+class RemoteBobEval(unittest.TestCase):
+    def test_the_eval_function_sends_the_expression_and_returns_the_answer(self):
+        channel = mock.Mock()
+        channel.receive.side_effect = ["v2.70.0", "BEGIN:VCARD", "2"]
+        gateway = mock.Mock()
+        gateway.remote_exec.return_value = channel
+        execnet = types.SimpleNamespace(makegateway=mock.Mock(return_value=gateway))
+        acf = mock.Mock()
+        acf.get_credentials.return_value = ("alice@relay.example", "pw")
+        alice = mock.Mock()
+        alice.import_vcard.return_value = ["bob"]
+        acf.get_online_account.return_value = alice
+        get_env = mock.Mock(return_value=("/venv/python", "/venv/deltachat-rpc-server"))
+        with mock.patch.dict(sys.modules, {"execnet": execnet}), \
+                mock.patch.dict(os.environ, {"CHATMAIL_DOMAIN": "relay.example"}, clear=False):
+            factory = pytestplugin.alice_and_remote_bob.__wrapped__(
+                pathlib.Path("/tmp/remote-bob"), acf, get_env
+            )
+            account, contact, evaluate = factory("2.70.0")
+        self.assertIs(account, alice)
+        self.assertEqual(contact, "bob")
+        self.assertTrue(evaluate.accounts_dir.endswith("account1_venv1"))
+        self.assertEqual(evaluate("1 + 1"), "2")
+        channel.send.assert_called_with("1 + 1")
+        execnet.makegateway.assert_called_once_with("popen//python=/venv/python")
 
 
 if __name__ == "__main__":

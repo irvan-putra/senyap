@@ -1,6 +1,7 @@
 """Offline tests for the client event loop, hooks and command parsing."""
 
 import unittest
+from unittest import mock
 
 from deltachat_rpc_client import client as client_mod
 from deltachat_rpc_client._utils import AttrDict
@@ -189,6 +190,31 @@ class EventLoop(unittest.TestCase):
         self.assertEqual(len(logger.exceptions), 1)
 
 
+    def test_run_forever_uses_the_never_stopping_filter(self):
+        c = Client(FakeAccount(), logger=FakeLogger())
+        with mock.patch.object(c, "run_until", return_value="stopped") as run_until:
+            self.assertIsNone(c.run_forever())
+        never = run_until.call_args.args[0]
+        self.assertFalse(never(AttrDict(kind=EventType.INFO)))
+
+    def test_an_event_that_matches_neither_the_func_nor_the_event_keeps_the_loop_going(self):
+        account = FakeAccount(
+            events=[AttrDict(kind=EventType.INFO), AttrDict(kind=EventType.INCOMING_MSG)]
+        )
+        c = Client(account, logger=FakeLogger())
+        event = c._process_events(until_event=EventType.INCOMING_MSG)
+        self.assertEqual(event.kind, EventType.INCOMING_MSG)
+
+    def test_a_hook_is_removed_with_an_event_instance(self):
+        c = Client(FakeAccount(), logger=FakeLogger())
+        hook = lambda event: None
+        event = RawEvent()
+        c.add_hook(hook, event)
+        self.assertEqual(c._hooks[RawEvent], {(hook, event)})
+        c.remove_hook(hook, event)
+        self.assertEqual(c._hooks[RawEvent], set())
+
+
 class CommandParsing(unittest.TestCase):
     def _client(self, address="bot@example.org"):
         c = Client(FakeAccount(), logger=FakeLogger())
@@ -302,10 +328,20 @@ class MessageProcessing(unittest.TestCase):
             system_message_type=SystemMessageType.WEBXDC_INFO_MESSAGE,
         )
         c = Client(FakeAccount(messages=[FakeMessage(snap)]), logger=FakeLogger())
+        c._should_process_messages = 1
         handled = []
         c._handle_info_msg = handled.append
         c._process_messages()
         self.assertEqual(handled, [])
+
+    def test_an_info_message_that_is_not_webxdc_is_handled(self):
+        snap = message_snapshot(text="notice", is_info=True, system_message_type="OtherMessage")
+        c = Client(FakeAccount(messages=[FakeMessage(snap)]), logger=FakeLogger())
+        c._should_process_messages = 1
+        handled = []
+        c._handle_info_msg = handled.append
+        c._process_messages()
+        self.assertEqual([s.text for s in handled], ["notice"])
 
     def test_no_message_processing_without_hooks(self):
         snap = message_snapshot(text="hi")

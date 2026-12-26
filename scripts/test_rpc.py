@@ -3,12 +3,15 @@
 import itertools
 import json
 import os
+import sys
 import stat
 import tempfile
 import threading
 import unittest
 from queue import Queue
+from unittest import mock
 
+from deltachat_rpc_client import rpc as rpc_module
 from deltachat_rpc_client.rpc import JsonRpcError, Rpc, RpcMethod
 
 
@@ -243,6 +246,28 @@ class RpcStartupFailure(unittest.TestCase):
             with self.assertRaises(JsonRpcError) as ctx:
                 rpc.start()
             self.assertIn("cannot open accounts", str(ctx.exception))
+
+
+    def test_start_without_server_stderr_says_the_check_failed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            script = os.path.join(tmp, "fake-rpc-server")
+            with open(script, "w") as f:
+                f.write("#!/bin/sh\nexit 1\n")
+            os.chmod(script, os.stat(script).st_mode | stat.S_IEXEC)
+            rpc = Rpc(rpc_server_path=script)
+            with self.assertRaises(JsonRpcError) as ctx:
+                rpc.start()
+            self.assertIn("startup check failed", str(ctx.exception))
+
+    def test_before_python_3_11_the_server_gets_its_own_process_group(self):
+        rpc = Rpc(rpc_server_path="/bin/true")
+        with mock.patch.object(sys, "version_info", (3, 10, 0)), \
+                mock.patch("subprocess.Popen") as popen, \
+                mock.patch.object(rpc, "get_system_info", return_value={}), \
+                mock.patch.object(rpc_module, "Thread"):
+            rpc.start()
+        self.assertIs(popen.call_args.kwargs["preexec_fn"], os.setpgrp)
+        self.assertNotIn("process_group", popen.call_args.kwargs)
 
 
 if __name__ == "__main__":
