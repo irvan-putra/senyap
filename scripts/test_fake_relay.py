@@ -98,23 +98,16 @@ class RelayTest(unittest.TestCase):
         sender.bring_online()
         recipient.bring_online()
 
-        # Chatmail is encrypted-only, so the two accounts establish keys over the
-        # relay the way the real clients do: a SecureJoin through the QR code.
-        sender.secure_join(recipient.get_qr_code())
-        contact = sender.create_contact(recipient_address, "Recipient")
-        chat = contact.create_chat()
         # The join is a round trip through the relay: the request goes out, the
-        # recipient answers, and only then does the sender hold a key. So the send
-        # is retried until the join has landed rather than assumed to be instant.
+        # recipient answers, and only then does the sender hold a key. The chat the
+        # join produced is the one to send in, and it says when it can send.
+        chat = sender.secure_join(recipient.get_qr_code())
         deadline_for_join = time.time() + 90
-        while True:
-            try:
-                chat.send_message(text="hello through the fake relay")
-                break
-            except Exception as error:  # noqa: BLE001 - the join is what is awaited
-                if time.time() > deadline_for_join:
-                    raise AssertionError(f"the SecureJoin never completed: {error}") from error
-                time.sleep(2)
+        while not chat.can_send():
+            if time.time() > deadline_for_join:
+                raise AssertionError("the SecureJoin never completed: the chat still cannot send")
+            time.sleep(2)
+        chat.send_message(text="hello through the fake relay")
 
         deadline = time.time() + 60
         while time.time() < deadline:
@@ -125,14 +118,17 @@ class RelayTest(unittest.TestCase):
             self.relay.inbox(recipient_address).messages,
             "the relay never received the message over SMTP",
         )
-        raw = self.relay.inbox(recipient_address).messages[0].raw
-        self.assertIn(b"hello through the fake relay", raw)
+        # The message is end-to-end encrypted, so its text is not in the bytes the
+        # relay holds: what the relay can be held to is that it carried an encrypted
+        # message for this recipient, and the client is what proves the text.
+        raw = self.relay.inbox(recipient_address).messages[-1].raw
+        self.assertIn(b"multipart/encrypted", raw)
 
         received = None
         while time.time() < deadline and received is None:
             for chat in recipient.get_chatlist():
                 for message in chat.get_messages():
-                    if message.text == "hello through the fake relay":
+                    if message.get_snapshot().text == "hello through the fake relay":
                         received = message
                         break
             time.sleep(0.5)

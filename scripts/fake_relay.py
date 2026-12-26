@@ -127,7 +127,10 @@ class Store:
                 if address in self.accounts:
                     mailbox = self.accounts[address].mailbox("INBOX")
                     mailbox.add(raw)
-                    for handler in list(self.watchers.get(address, ())):
+                    handlers = list(self.watchers.get(address, ()))
+                    if os.environ.get("FAKE_RELAY_VERBOSE"):
+                        print("DELIVER", address, "watchers", len(handlers), flush=True)
+                    for handler in handlers:
                         handler.notify_exists(mailbox)
 
 
@@ -138,6 +141,11 @@ class ImapHandler(socketserver.StreamRequestHandler):
         self.account = None
         self.selected = None
         self.idling = False
+        self.idle_tag = ""
+        # One lock per connection: a delivery notifies this connection from the
+        # SMTP thread while the IMAP thread may be writing, and two threads
+        # writing one TLS socket corrupt the stream (bad record mac).
+        self.write_lock = threading.Lock()
         self.send(b"* OK fake relay ready")
         while True:
             line = self.rfile.readline()
@@ -146,7 +154,7 @@ class ImapHandler(socketserver.StreamRequestHandler):
             line = line.rstrip(b"\r\n")
             if self.idling and line.upper() == b"DONE":
                 self.idling = False
-                self.send(b"tag OK IDLE terminated")
+                self.send(f"{self.idle_tag} OK IDLE terminated".encode())
                 continue
             try:
                 tag, command, rest = self.parse(line)
@@ -175,12 +183,14 @@ class ImapHandler(socketserver.StreamRequestHandler):
     def send(self, line: bytes) -> None:
         if os.environ.get("FAKE_RELAY_VERBOSE"):
             print("IMAP >>", line.decode(errors="replace"), flush=True)
-        self.wfile.write(line + CRLF)
-        self.wfile.flush()
+        with self.write_lock:
+            self.wfile.write(line + CRLF)
+            self.wfile.flush()
 
     def send_bytes(self, data: bytes) -> None:
-        self.wfile.write(data)
-        self.wfile.flush()
+        with self.write_lock:
+            self.wfile.write(data)
+            self.wfile.flush()
 
     @property
     def store(self) -> Store:
@@ -569,6 +579,8 @@ class ImapHandler(socketserver.StreamRequestHandler):
         legal IMAP, and a client that is between commands needs it just as much as
         one sitting in IDLE, which is where the join stalled.
         """
+        if os.environ.get("FAKE_RELAY_VERBOSE"):
+            print("NOTIFY", self.account.address if self.account else "?", "selected", bool(self.selected is mailbox), "idling", self.idling, flush=True)
         if self.selected is mailbox:
             try:
                 self.send(f"* {len(mailbox.messages)} EXISTS".encode())
@@ -578,6 +590,10 @@ class ImapHandler(socketserver.StreamRequestHandler):
     def do_idle(self, tag: str, rest: str) -> None:
         if not self.require_selected(tag):
             return
+        # The tag is remembered: the DONE that ends the idle has to be answered
+        # with the IDLE command's own tag, or the client sees a response to a
+        # command it never sent and waits for one it will never get.
+        self.idle_tag = tag
         self.idling = True
         self.send(b"+ idling")
 
