@@ -5,11 +5,9 @@ import types
 import unittest
 from unittest import mock
 
-if "deltachat.capi" not in sys.modules:
-    _capi = types.ModuleType("deltachat.capi")
-    _capi.ffi = mock.MagicMock()
-    _capi.lib = mock.MagicMock()
-    sys.modules["deltachat.capi"] = _capi
+from cffi_stub import install as _install_capi_stub
+
+_install_capi_stub()
 
 from deltachat import events  # noqa: E402
 from deltachat.events import FFIEvent, FFIEventLogger, FFIEventTracker  # noqa: E402
