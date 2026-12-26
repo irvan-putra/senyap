@@ -8,7 +8,7 @@ name: Rust CI
 # when the branch is updated.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 on:
   pull_request:
