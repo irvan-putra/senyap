@@ -128,13 +128,12 @@ class RelayTest(unittest.TestCase):
         raw = self.relay.inbox(recipient_address).messages[0].raw
         self.assertIn(b"hello through the fake relay", raw)
 
-        account = recipient
         received = None
         while time.time() < deadline and received is None:
-            for message_id in account.get_message_ids():
-                message = account.get_message_by_id(message_id)
-                if message.text == "hello through the fake relay":
-                    received = message
-                    break
+            for chat in recipient.get_chatlist():
+                for message in chat.get_messages():
+                    if message.text == "hello through the fake relay":
+                        received = message
+                        break
             time.sleep(0.5)
         self.assertIsNotNone(received, "the recipient never saw the message")

@@ -563,8 +563,13 @@ class ImapHandler(socketserver.StreamRequestHandler):
         self.send(f"{tag} NO METADATA not supported".encode())
 
     def notify_exists(self, mailbox) -> None:
-        """Tell an idling connection that a mailbox grew."""
-        if self.idling and self.selected is mailbox:
+        """Tell a connection that a mailbox grew.
+
+        Sent whether or not the connection is idling: an unsolicited EXISTS is
+        legal IMAP, and a client that is between commands needs it just as much as
+        one sitting in IDLE, which is where the join stalled.
+        """
+        if self.selected is mailbox:
             try:
                 self.send(f"* {len(mailbox.messages)} EXISTS".encode())
             except OSError:
