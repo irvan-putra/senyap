@@ -19,10 +19,16 @@ name: Android arm64 wheel
 # the failure says what it needs; do not paper over it.
 
 on:
+  # Pushing the tag is the dispatch: the build and the release it attaches to are
+  # the same act, so there is no way to publish a wheel whose tag points somewhere
+  # else, and no API call is needed to start it.
+  push:
+    tags:
+      - "android-arm64-*"
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing release tag to attach the wheel to
+        description: Release tag to build and attach the wheel to
         required: true
         type: string
 
@@ -80,7 +86,7 @@ jobs:
       - name: Attach the wheel and its hash to the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           wheel=$(ls deltachat_rpc_server-*.whl)
           sha256sum "$wheel" > "$wheel.sha256"
