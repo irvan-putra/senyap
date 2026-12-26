@@ -1,0 +1,674 @@
+"""A local stand-in for a chatmail relay, so the client can be tested offline.
+
+Upstream's Python suite needs a real relay: it configures accounts on a chatmail
+server and sends mail through it. The fork's rule is that nothing loads someone
+else's infrastructure, so this file is the relay instead: IMAP over TLS, SMTP
+submission over TLS, and an in-memory mail store that both share. Accounts are
+created on first login, the way a chatmail relay creates them, so a test can pick
+any address on the local domain.
+
+It is a test fixture, not a mail server. It speaks the subset of IMAP4rev1 and
+SMTP submission that the client uses, on ports it picks itself, with a
+self-signed certificate it generates, and it holds everything in memory: no
+state outlives the test, and nothing leaves the loopback interface.
+
+    relay = Relay()
+    relay.start()
+    addr, password = relay.new_account()
+    ...
+    relay.stop()
+"""
+
+import base64
+import os
+import re
+import socket
+import socketserver
+import ssl
+import subprocess
+import tempfile
+import threading
+import time
+from email import message_from_bytes
+from email.utils import parsedate_to_datetime
+
+CRLF = b"\r\n"
+SEEN = "\\Seen"
+
+
+class Message:
+    """One message in a mailbox."""
+
+    def __init__(self, uid: int, raw: bytes, flags=None) -> None:
+        self.uid = uid
+        self.raw = raw
+        self.flags = set(flags or ())
+        self.internal_date = time.gmtime()
+
+    def size(self) -> int:
+        return len(self.raw)
+
+
+class Mailbox:
+    """One folder of one account."""
+
+    def __init__(self, name: str) -> None:
+        self.name = name
+        self.messages: list[Message] = []
+        self.uidnext = 1
+        self.uidvalidity = 1
+        self.read_only = False
+
+    def add(self, raw: bytes, flags=None) -> Message:
+        message = Message(self.uidnext, raw, flags)
+        self.uidnext += 1
+        self.messages.append(message)
+        return message
+
+    def find(self, uid: int) -> Message | None:
+        for message in self.messages:
+            if message.uid == uid:
+                return message
+        return None
+
+
+class Account:
+    def __init__(self, address: str, password: str) -> None:
+        self.address = address
+        self.password = password
+        self.mailboxes: dict[str, Mailbox] = {"INBOX": Mailbox("INBOX")}
+
+    def mailbox(self, name: str) -> Mailbox:
+        name = name.strip('"')
+        if name.upper() == "INBOX":
+            name = "INBOX"
+        return self.mailboxes.setdefault(name, Mailbox(name))
+
+
+class Store:
+    """Every account and mailbox the relay holds, shared by IMAP and SMTP."""
+
+    def __init__(self, domain: str = "localhost") -> None:
+        self.domain = domain
+        self.accounts: dict[str, Account] = {}
+        self.lock = threading.RLock()
+        self.conditions: dict[str, threading.Condition] = {}
+
+    def account(self, address: str, password: str = "") -> Account:
+        with self.lock:
+            if address not in self.accounts:
+                self.accounts[address] = Account(address, password)
+            account = self.accounts[address]
+            if password:
+                account.password = password
+            return account
+
+    def deliver(self, raw: bytes) -> None:
+        """Put a submitted message in each recipient's INBOX."""
+        parsed = message_from_bytes(raw)
+        recipients = [parsed.get("To", "")]
+        for header in ("To", "Cc", "Bcc"):
+            for value in parsed.get_all(header) or []:
+                for match in re.findall(r"[^,\s<>]+@[^,\s<>]+", str(value)):
+                    recipients.append(match)
+        recipients = {r.strip().strip("<>") for r in recipients if "@" in str(r)}
+        with self.lock:
+            for address in recipients:
+                if address in self.accounts:
+                    self.accounts[address].mailbox("INBOX").add(raw)
+                    condition = self.conditions.get(address)
+                    if condition:
+                        with condition:
+                            condition.notify_all()
+
+
+class ImapHandler(socketserver.StreamRequestHandler):
+    """One IMAP connection."""
+
+    def handle(self) -> None:
+        self.account = None
+        self.selected = None
+        self.idling = False
+        self.send(b"* OK fake relay ready")
+        while True:
+            line = self.rfile.readline()
+            if not line:
+                return
+            line = line.rstrip(b"\r\n")
+            if self.idling and line.upper() == b"DONE":
+                self.idling = False
+                self.send(b"tag OK IDLE terminated")
+                continue
+            try:
+                tag, command, rest = self.parse(line)
+            except ValueError:
+                self.send(b"* BAD malformed command")
+                continue
+            handler = getattr(self, "do_" + command.lower().replace(".", "_"), None)
+            if handler is None:
+                self.send(f"{tag} BAD unsupported {command}".encode())
+                continue
+            handler(tag, rest)
+
+    # -- plumbing -------------------------------------------------------
+
+    def parse(self, line: bytes):
+        if os.environ.get("FAKE_RELAY_VERBOSE"):
+            print("IMAP <<", line.decode(errors="replace"), flush=True)
+        parts = line.split(b" ", 2)
+        if len(parts) < 2:
+            raise ValueError(line)
+        tag = parts[0].decode()
+        command = parts[1].decode()
+        rest = parts[2].decode() if len(parts) > 2 else ""
+        return tag, command, rest
+
+    def send(self, line: bytes) -> None:
+        if os.environ.get("FAKE_RELAY_VERBOSE"):
+            print("IMAP >>", line.decode(errors="replace"), flush=True)
+        self.wfile.write(line + CRLF)
+        self.wfile.flush()
+
+    def send_bytes(self, data: bytes) -> None:
+        self.wfile.write(data)
+        self.wfile.flush()
+
+    @property
+    def store(self) -> Store:
+        return self.server.store
+
+    def require_account(self, tag: str) -> bool:
+        if self.account is None:
+            self.send(f"{tag} NO not authenticated".encode())
+            return False
+        return True
+
+    def require_selected(self, tag: str) -> bool:
+        if not self.require_account(tag):
+            return False
+        if self.selected is None:
+            self.send(f"{tag} NO no mailbox selected".encode())
+            return False
+        return True
+
+    # -- commands -------------------------------------------------------
+
+    def do_capability(self, tag: str, rest: str) -> None:
+        self.send(
+            b"* CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA "
+            b"BINARY UNSELECT"
+        )
+        self.send(f"{tag} OK CAPABILITY completed".encode())
+
+    def do_noop(self, tag: str, rest: str) -> None:
+        self.send(f"{tag} OK NOOP completed".encode())
+
+    def do_id(self, tag: str, rest: str) -> None:
+        self.send(b"* ID NIL")
+        self.send(f"{tag} OK ID completed".encode())
+
+    def do_namespace(self, tag: str, rest: str) -> None:
+        self.send(b'* NAMESPACE (("" "/")) NIL NIL')
+        self.send(f"{tag} OK NAMESPACE completed".encode())
+
+    def do_login(self, tag: str, rest: str) -> None:
+        try:
+            user, password = re.findall(r'"(?:[^"\\]|\\.)*"|\S+', rest)[:2]
+        except ValueError:
+            self.send(f"{tag} BAD LOGIN needs user and password".encode())
+            return
+        user = user.strip('"')
+        password = password.strip('"')
+        self.account = self.store.account(user, password)
+        self.send(f"{tag} OK LOGIN completed".encode())
+
+    def do_logout(self, tag: str, rest: str) -> None:
+        self.send(b"* BYE fake relay signing off")
+        self.send(f"{tag} OK LOGOUT completed".encode())
+
+    def do_list(self, tag: str, rest: str) -> None:
+        if not self.require_account(tag):
+            return
+        for name in self.account.mailboxes:
+            self.send(f'* LIST (\\HasNoChildren) "/" "{name}"'.encode())
+        self.send(f"{tag} OK LIST completed".encode())
+
+    def do_lsub(self, tag: str, rest: str) -> None:
+        if not self.require_account(tag):
+            return
+        for name in self.account.mailboxes:
+            self.send(f'* LSUB () "/" "{name}"'.encode())
+        self.send(f"{tag} OK LSUB completed".encode())
+
+    def do_status(self, tag: str, rest: str) -> None:
+        if not self.require_account(tag):
+            return
+        match = re.match(r'"?([^"\s]+)"?\s+\(([^)]*)\)', rest)
+        if not match:
+            self.send(f"{tag} BAD STATUS needs a mailbox and items".encode())
+            return
+        mailbox = self.account.mailbox(match.group(1))
+        items = []
+        for item in match.group(2).split():
+            if item.upper() == "MESSAGES":
+                items.append(f"MESSAGES {len(mailbox.messages)}")
+            elif item.upper() == "UIDNEXT":
+                items.append(f"UIDNEXT {mailbox.uidnext}")
+            elif item.upper() == "UIDVALIDITY":
+                items.append(f"UIDVALIDITY {mailbox.uidvalidity}")
+            elif item.upper() == "UNSEEN":
+                unseen = len([message for message in mailbox.messages if SEEN not in message.flags])
+                items.append(f"UNSEEN {unseen}")
+        self.send(f'* STATUS "{mailbox.name}" ({" ".join(items)})'.encode())
+        self.send(f"{tag} OK STATUS completed".encode())
+
+    def do_create(self, tag: str, rest: str) -> None:
+        if not self.require_account(tag):
+            return
+        self.account.mailbox(rest.strip().strip('"'))
+        self.send(f"{tag} OK CREATE completed".encode())
+
+    def do_delete(self, tag: str, rest: str) -> None:
+        if not self.require_account(tag):
+            return
+        self.account.mailboxes.pop(rest.strip().strip('"'), None)
+        self.send(f"{tag} OK DELETE completed".encode())
+
+    def do_subscribe(self, tag: str, rest: str) -> None:
+        self.send(f"{tag} OK SUBSCRIBE completed".encode())
+
+    def do_unsubscribe(self, tag: str, rest: str) -> None:
+        self.send(f"{tag} OK UNSUBSCRIBE completed".encode())
+
+    def do_select(self, tag: str, rest: str, read_only: bool = False) -> None:
+        if not self.require_account(tag):
+            return
+        self.selected = self.account.mailbox(rest.strip().strip('"'))
+        self.selected.read_only = read_only
+        self.send(f"* {len(self.selected.messages)} EXISTS".encode())
+        self.send(f"* {len(self.unseen())} RECENT".encode())
+        self.send(b"* FLAGS (\\Seen \\Answered \\Flagged \\Deleted \\Draft)")
+        self.send(b"* OK [PERMANENTFLAGS (\\Seen \\Answered \\Flagged \\Deleted \\Draft \\*)] writable")
+        self.send(f"* OK [UIDVALIDITY {self.selected.uidvalidity}] UIDs valid".encode())
+        self.send(f"* OK [UIDNEXT {self.selected.uidnext}] next UID".encode())
+        mode = "READ-ONLY" if read_only else "READ-WRITE"
+        self.send(f"{tag} OK [{mode}] SELECT completed".encode())
+
+    def do_examine(self, tag: str, rest: str) -> None:
+        self.do_select(tag, rest, read_only=True)
+
+    def do_unselect(self, tag: str, rest: str) -> None:
+        self.selected = None
+        self.send(f"{tag} OK UNSELECT completed".encode())
+
+    def do_close(self, tag: str, rest: str) -> None:
+        self.selected = None
+        self.send(f"{tag} OK CLOSE completed".encode())
+
+    def unseen(self):
+        return [m for m in (self.selected.messages if self.selected else []) if "\\Seen" not in m.flags]
+
+    def do_fetch(self, tag: str, rest: str) -> None:
+        if not self.require_selected(tag):
+            return
+        match = re.match(r"(\S+)\s+(\S+)\s*(?:\((.*)\))?", rest, re.DOTALL)
+        if not match:
+            self.send(f"{tag} BAD FETCH needs a sequence and items".encode())
+            return
+        sequence, items = match.group(1), (match.group(3) or "FLAGS")
+        for message in self.select_messages(sequence):
+            self.send_fetch(tag, message, items)
+        self.send(f"{tag} OK FETCH completed".encode())
+
+    def do_uid(self, tag: str, rest: str) -> None:
+        if not rest:
+            self.send(f"{tag} BAD UID needs a command".encode())
+            return
+        command, _, tail = rest.partition(" ")
+        handler = getattr(self, "uid_" + command.lower(), None)
+        if handler is None:
+            self.send(f"{tag} BAD unsupported UID {command}".encode())
+            return
+        handler(tag, tail)
+
+    def select_messages(self, sequence: str):
+        if self.selected is None:
+            return []
+        sequence = sequence.strip('"')
+        if sequence in ("1:*", "*"):
+            return list(self.selected.messages)
+        if ":" in sequence:
+            start, _, end = sequence.partition(":")
+            start = 1 if start in ("", "*") else int(start)
+            end = len(self.selected.messages) if end in ("", "*") else int(end)
+            return self.selected.messages[start - 1 : end]
+        if sequence.isdigit():
+            index = int(sequence) - 1
+            return self.selected.messages[index : index + 1]
+        return []
+
+    def uid_messages(self, sequence: str):
+        if self.selected is None:
+            return []
+        sequence = sequence.strip('"')
+        if sequence in ("1:*", "*"):
+            return list(self.selected.messages)
+        if ":" in sequence:
+            start, _, end = sequence.partition(":")
+            start = int(start) if start not in ("", "*") else 0
+            end = int(end) if end not in ("", "*") else 1 << 31
+            return [m for m in self.selected.messages if start <= m.uid <= end]
+        if sequence.isdigit():
+            found = self.selected.find(int(sequence))
+            return [found] if found else []
+        return []
+
+    def send_fetch(self, tag: str, message: Message, items: str) -> None:
+        items_upper = items.upper()
+        pieces = []
+        if "UID" in items_upper:
+            pieces.append(f"UID {message.uid}")
+        if "FLAGS" in items_upper:
+            pieces.append("FLAGS (" + " ".join(sorted(message.flags)) + ")")
+        if "RFC822.SIZE" in items_upper:
+            pieces.append(f"RFC822.SIZE {message.size()}")
+        if "INTERNALDATE" in items_upper:
+            pieces.append('INTERNALDATE "01-Jan-2026 00:00:00 +0000"')
+        literal = None
+        if "BODY.PEEK[]" in items_upper or "BODY[]" in items_upper or "RFC822" in items_upper:
+            literal = message.raw
+            if "BODY.PEEK[]" not in items_upper:
+                message.flags.add("\\Seen")
+            pieces.append("BODY[] {%d}" % len(literal))
+        header = f"* {self.selected.messages.index(message) + 1} FETCH ({' '.join(pieces)}"
+        if literal is not None:
+            self.send_bytes(header.encode() + CRLF + literal + b")" + CRLF)
+        else:
+            self.send((header + ")").encode())
+
+    def uid_fetch(self, tag: str, rest: str) -> None:
+        if not self.require_selected(tag):
+            return
+        match = re.match(r"(\S+)\s+(\S+)\s*(?:\((.*)\))?", rest, re.DOTALL)
+        if not match:
+            self.send(f"{tag} BAD UID FETCH needs a sequence and items".encode())
+            return
+        sequence, items = match.group(1), (match.group(3) or "FLAGS")
+        for message in self.uid_messages(sequence):
+            self.send_fetch(tag, message, items)
+        self.send(f"{tag} OK UID FETCH completed".encode())
+
+    def do_store(self, tag: str, rest: str) -> None:
+        if not self.require_selected(tag):
+            return
+        match = re.match(r"(\S+)\s+([+-]?FLAGS(?:\.SILENT)?)\s*\(([^)]*)\)", rest, re.IGNORECASE)
+        if not match:
+            self.send(f"{tag} BAD STORE needs a sequence, a mode and flags".encode())
+            return
+        sequence, mode, flags = match.group(1), match.group(2).upper(), match.group(3)
+        wanted = {flag for flag in flags.split() if flag}
+        silent = ".SILENT" in mode
+        for message in self.select_messages(sequence):
+            if mode.startswith("+"):
+                message.flags |= wanted
+            elif mode.startswith("-"):
+                message.flags -= wanted
+            else:
+                message.flags = wanted
+            if not silent:
+                self.send_fetch(tag, message, "FLAGS")
+        self.send(f"{tag} OK STORE completed".encode())
+
+    def uid_store(self, tag: str, rest: str) -> None:
+        if not self.require_selected(tag):
+            return
+        match = re.match(r"(\S+)\s+([+-]?FLAGS(?:\.SILENT)?)\s*\(([^)]*)\)", rest, re.IGNORECASE)
+        if not match:
+            self.send(f"{tag} BAD UID STORE needs a sequence, a mode and flags".encode())
+            return
+        sequence, mode, flags = match.group(1), match.group(2).upper(), match.group(3)
+        wanted = {flag for flag in flags.split() if flag}
+        silent = ".SILENT" in mode
+        for message in self.uid_messages(sequence):
+            if mode.startswith("+"):
+                message.flags |= wanted
+            elif mode.startswith("-"):
+                message.flags -= wanted
+            else:
+                message.flags = wanted
+            if not silent:
+                self.send_fetch(tag, message, "FLAGS")
+        self.send(f"{tag} OK UID STORE completed".encode())
+
+    def do_search(self, tag: str, rest: str) -> None:
+        if not self.require_selected(tag):
+            return
+        found = [str(index + 1) for index, message in enumerate(self.selected.messages)
+                 if self.matches(message, rest)]
+        self.send(f"* SEARCH {' '.join(found)}".encode())
+        self.send(f"{tag} OK SEARCH completed".encode())
+
+    def uid_search(self, tag: str, rest: str) -> None:
+        if not self.require_selected(tag):
+            return
+        found = [str(message.uid) for message in self.selected.messages if self.matches(message, rest)]
+        self.send(f"* SEARCH {' '.join(found)}".encode())
+        self.send(f"{tag} OK UID SEARCH completed".encode())
+
+    def do_sort(self, tag: str, rest: str) -> None:
+        if not self.require_selected(tag):
+            return
+        found = [str(index + 1) for index, message in enumerate(self.selected.messages)]
+        self.send(f"* SORT {' '.join(found)}".encode())
+        self.send(f"{tag} OK SORT completed".encode())
+
+    def uid_sort(self, tag: str, rest: str) -> None:
+        if not self.require_selected(tag):
+            return
+        found = [str(message.uid) for message in self.selected.messages]
+        self.send(f"* SORT {' '.join(found)}".encode())
+        self.send(f"{tag} OK UID SORT completed".encode())
+
+    def matches(self, message: Message, criteria: str) -> bool:
+        criteria = criteria.strip()
+        if not criteria or criteria.upper() in ("ALL", "UID 1:*"):
+            return True
+        if "UNSEEN" in criteria.upper():
+            return "\\Seen" not in message.flags
+        if "SEEN" in criteria.upper():
+            return "\\Seen" in message.flags
+        header = re.search(r'HEADER\s+(\S+)\s+"?([^"]*)"?', criteria, re.IGNORECASE)
+        if header:
+            name, value = header.group(1).lower(), header.group(2)
+            parsed = message_from_bytes(message.raw)
+            return value.lower() in str(parsed.get(name, "")).lower()
+        return True
+
+    def do_append(self, tag: str, rest: str) -> None:
+        if not self.require_account(tag):
+            return
+        match = re.match(r'"?([^"\s]+)"?\s+(?:\(([^)]*)\)\s+)?(?:"[^"]*"\s+)?\{(\d+)\}$', rest)
+        if not match:
+            self.send(f"{tag} BAD APPEND needs a mailbox and a literal".encode())
+            return
+        mailbox = self.account.mailbox(match.group(1))
+        flags = set((match.group(2) or "").split())
+        self.send(b"+ go ahead")
+        raw = self.rfile.read(int(match.group(3)))
+        self.rfile.read(2)
+        mailbox.add(raw, flags)
+        self.send(f"{tag} OK APPEND completed".encode())
+
+    def do_move(self, tag: str, rest: str) -> None:
+        self.move(tag, rest, by_uid=False)
+
+    def uid_move(self, tag: str, rest: str) -> None:
+        self.move(tag, rest, by_uid=True)
+
+    def move(self, tag: str, rest: str, by_uid: bool) -> None:
+        if not self.require_selected(tag):
+            return
+        match = re.match(r'(\S+)\s+"?([^"\s]+)"?', rest)
+        if not match:
+            self.send(f"{tag} BAD MOVE needs a sequence and a mailbox".encode())
+            return
+        sequence, name = match.group(1), match.group(2)
+        target = self.account.mailbox(name)
+        messages = self.uid_messages(sequence) if by_uid else self.select_messages(sequence)
+        for message in list(messages):
+            self.selected.messages.remove(message)
+            target.add(message.raw, message.flags)
+        self.send(f"{tag} OK MOVE completed".encode())
+
+    def do_expunge(self, tag: str, rest: str) -> None:
+        if not self.require_selected(tag):
+            return
+        for message in list(self.selected.messages):
+            if "\\Deleted" in message.flags:
+                self.selected.messages.remove(message)
+        self.send(f"{tag} OK EXPUNGE completed".encode())
+
+    def do_getmetadata(self, tag: str, rest: str) -> None:
+        self.send(f"{tag} NO METADATA not supported".encode())
+
+    def do_setmetadata(self, tag: str, rest: str) -> None:
+        self.send(f"{tag} NO METADATA not supported".encode())
+
+    def do_idle(self, tag: str, rest: str) -> None:
+        if not self.require_selected(tag):
+            return
+        self.idling = True
+        self.send(b"+ idling")
+
+
+class SmtpHandler(socketserver.StreamRequestHandler):
+    """One SMTP submission connection."""
+
+    def handle(self) -> None:
+        self.send(b"220 fake relay ESMTP")
+        sender = None
+        recipients: list[str] = []
+        while True:
+            line = self.rfile.readline()
+            if not line:
+                return
+            command = line.strip().decode(errors="replace")
+            upper = command.upper()
+            if upper.startswith(("EHLO", "HELO")):
+                self.send(b"250-fake relay")
+                self.send(b"250-SIZE 52428800")
+                self.send(b"250-8BITMIME")
+                self.send(b"250 AUTH PLAIN LOGIN")
+            elif upper.startswith("AUTH PLAIN"):
+                self.send(b"235 2.7.0 authentication successful")
+            elif upper.startswith("AUTH LOGIN"):
+                self.send(b"334 VXNlcm5hbWU6")
+                self.rfile.readline()
+                self.send(b"334 UGFzc3dvcmQ6")
+                self.rfile.readline()
+                self.send(b"235 2.7.0 authentication successful")
+            elif upper.startswith("MAIL FROM"):
+                sender = command
+                recipients = []
+                self.send(b"250 2.1.0 ok")
+            elif upper.startswith("RCPT TO"):
+                match = re.search(r"<([^>]+)>", command)
+                if match:
+                    recipients.append(match.group(1))
+                self.send(b"250 2.1.5 ok")
+            elif upper == "DATA":
+                self.send(b"354 end with <CRLF>.<CRLF>")
+                lines = []
+                while True:
+                    data = self.rfile.readline()
+                    if not data or data in (b".\r\n", b".\n"):
+                        break
+                    lines.append(data[1:] if data.startswith(b"..") else data)
+                self.server.store.deliver(b"".join(lines))
+                self.send(b"250 2.0.0 queued")
+            elif upper == "QUIT":
+                self.send(b"221 2.0.0 bye")
+                return
+            elif upper == "RSET":
+                self.send(b"250 2.0.0 ok")
+            else:
+                self.send(b"250 2.0.0 ok")
+
+    def send(self, line: bytes) -> None:
+        self.wfile.write(line + CRLF)
+        self.wfile.flush()
+
+
+class Relay:
+    """The fake relay: an IMAP server and an SMTP server over TLS, on loopback."""
+
+    def __init__(self, domain: str = "localhost") -> None:
+        self.domain = domain
+        self.store = Store(domain)
+        self.directory = tempfile.mkdtemp(prefix="fake-relay-")
+        self.certificate = os.path.join(self.directory, "cert.pem")
+        self.key = os.path.join(self.directory, "key.pem")
+        self.context = None
+        self.imap = None
+        self.smtp = None
+
+    def make_certificate(self) -> None:
+        subprocess.run(
+            [
+                "openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes",
+                "-keyout", self.key, "-out", self.certificate,
+                "-days", "2", "-subj", f"/CN={self.domain}",
+                "-addext", f"subjectAltName=DNS:{self.domain},IP:127.0.0.1",
+            ],
+            check=True,
+            capture_output=True,
+        )
+        self.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        self.context.load_cert_chain(self.certificate, self.key)
+
+    def start(self) -> None:
+        if self.context is None:
+            self.make_certificate()
+        self.imap = self.serve(ImapHandler)
+        self.smtp = self.serve(SmtpHandler)
+
+    def serve(self, handler):
+        relay = self
+
+        class Server(socketserver.ThreadingTCPServer):
+            allow_reuse_address = True
+            daemon_threads = True
+
+            def get_request(self):
+                sock, address = self.socket.accept()
+                return relay.context.wrap_socket(sock, server_side=True), address
+
+        server = Server(("127.0.0.1", 0), handler)
+        server.store = self.store
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        return server
+
+    @property
+    def imap_port(self) -> int:
+        return self.imap.server_address[1]
+
+    @property
+    def smtp_port(self) -> int:
+        return self.smtp.server_address[1]
+
+    def new_account(self, name: str | None = None) -> tuple[str, str]:
+        name = name or f"user{len(self.store.accounts) + 1}"
+        address = f"{name}@{self.domain}"
+        password = f"{name}-password"
+        self.store.account(address, password)
+        return address, password
+
+    def inbox(self, address: str) -> Mailbox:
+        return self.store.account(address).mailbox("INBOX")
+
+    def stop(self) -> None:
+        for server in (self.imap, self.smtp):
+            if server is not None:
+                server.shutdown()
+                server.server_close()

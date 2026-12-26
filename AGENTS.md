@@ -80,6 +80,8 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | `.github/workflows/divergence-check.yml` | new workflow | runs `scripts/check-divergences.py` on every push |
 | `scripts/check-divergences.py` | new script | the gate that keeps this table honest: fails on a path that differs from upstream without a row, and reads a top-level file without an extension (`MAINTAINERS`, `CONTRIBUTORS`) by asking the tree |
 | `scripts/test_check_divergences.py` | new script | tests for the divergence check |
+| `scripts/fake_relay.py` | new file | a local fake relay: IMAP over TLS, SMTP submission over TLS and an in-memory store, so the client can be tested without a chatmail server |
+| `scripts/test_fake_relay.py` | new script | drives the client through the fake relay: configure an account, and the message path that is still being made to work |
 | `.github/workflows/identity.yml` | new workflow | checks that every commit a push carries is authored and committed by someone `MAINTAINERS` or `CONTRIBUTORS` records, so a commit under an invented address cannot land |
 | `.github/workflows/contributors.yml` | new workflow | records the commit authors a push to `main` carries into `CONTRIBUTORS` |
 | `ci/record-contributor.py` | new script | what `contributors.yml` runs; refuses the address shapes an agent invents |
