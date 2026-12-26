@@ -448,5 +448,69 @@ class ScannedQrCode(unittest.TestCase):
         self.assertEqual(self.qr.contact_id, 5)
 
 
+class CoreInfo(unittest.TestCase):
+    def setUp(self):
+        lib.reset_mock()
+
+    def test_dc_info_is_parsed_into_a_dict(self):
+        from deltachat.account import get_dc_info_as_dict
+
+        lib.dc_get_info.return_value = ffi.CData()
+        ffi.string.return_value = b"Version=2.70.0\n\nSqlite=3.45\nNoValue=\n"
+        info = get_dc_info_as_dict("context")
+        self.assertEqual(
+            info, {"version": "2.70.0", "sqlite": "3.45", "novalue": ""}
+        )
+
+    def test_get_core_info_creates_and_releases_a_context(self):
+        from deltachat.account import get_core_info
+
+        lib.dc_context_new.return_value = ffi.CData()
+        lib.dc_get_info.return_value = ffi.CData()
+        ffi.string.return_value = b"Version=2.70.0"
+        self.assertEqual(get_core_info(), {"version": "2.70.0"})
+        lib.dc_context_new.assert_called_once()
+
+
+class RunAccount(unittest.TestCase):
+    def setUp(self):
+        self.account = make_account()
+
+    def test_run_account_configures_an_unconfigured_account(self):
+        self.account._configkeys = ["addr", "mail_pw", "bot", "displayname"]
+        self.account.is_configured = mock.Mock(return_value=False)
+        self.account.configure = mock.Mock()
+        self.account.start_io = mock.Mock()
+        self.account.run_account(addr="a@b", password="pw", displayname="Alice")
+        self.account.configure.return_value.wait_finish.assert_called_once()
+        self.account.start_io.assert_called_once()
+        self.assertEqual(
+            [call[0][1] for call in lib.dc_set_config.call_args_list],
+            [b"addr", b"mail_pw", b"bot", b"displayname"],
+        )
+
+    def test_run_account_on_a_configured_account(self):
+        self.account.is_configured = mock.Mock(return_value=True)
+        self.account.configure = mock.Mock()
+        self.account.start_io = mock.Mock()
+        plugin = mock.Mock()
+        self.account.run_account(account_plugins=[plugin], show_ffi=False)
+        self.account.configure.assert_not_called()
+        self.account.add_account_plugin.assert_called_once_with(plugin)
+        self.account.start_io.assert_called_once()
+
+    def test_run_account_with_the_ffi_logger(self):
+        self.account.is_configured = mock.Mock(return_value=True)
+        self.account.start_io = mock.Mock()
+        with mock.patch("deltachat.events.FFIEventLogger") as logger:
+            self.account.run_account(show_ffi=True)
+        self.account.add_account_plugin.assert_called_once_with(logger.return_value)
+
+    def test_run_account_requires_credentials(self):
+        self.account.is_configured = mock.Mock(return_value=False)
+        with self.assertRaises(AssertionError):
+            self.account.run_account()
+
+
 if __name__ == "__main__":
     unittest.main()
