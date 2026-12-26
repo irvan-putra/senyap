@@ -152,6 +152,34 @@ class RelayTest(unittest.TestCase):
         recipient.delete_messages([received])
         self.assertFalse(received.exists())
 
+    def test_the_account_and_chat_surface(self):
+        """The everyday client calls a bot makes, against a joined chat."""
+        sender, sender_address, recipient, _recipient_address, chat = self.joined_pair("surface")
+        self.assertTrue(sender.is_configured())
+        self.assertIn(sender_address, [entry["addr"] for entry in sender.list_transports()])
+        self.assertGreaterEqual(len(sender.get_chatlist()), 1)
+        self.assertTrue(sender.get_info())
+
+        chat.mute()
+        chat.unmute()
+        chat.pin()
+        chat.unpin()
+        chat.archive()
+        chat.unarchive()
+        # A 1:1 chat has no name to set; the group below is where that belongs.
+        self.assertIn("encrypted", chat.get_encryption_info().lower())
+        group = sender.create_group("Surface group")
+        group.set_name("Renamed group")
+        self.assertEqual(group.get_basic_snapshot().name, "Renamed group")
+
+        chat.send_message(text="surface")
+        received = self.wait_for_text(recipient, "surface")
+        self.assertIsNotNone(received, "the recipient never saw the surface message")
+        received.mark_seen()
+        self.assertGreaterEqual(received.get_read_receipt_count(), 0)
+        received.send_reaction("\N{THUMBS UP SIGN}")
+        self.assertIsNotNone(received.get_reactions())
+
     def test_a_message_sent_through_the_relay_arrives(self):
         sender, sender_address, recipient, recipient_address, chat = self.joined_pair("message")
         chat.send_message(text="hello through the fake relay")
