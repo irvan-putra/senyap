@@ -423,5 +423,76 @@ class FactoryTests(unittest.TestCase):
         self.assertEqual(self.factory._accounts, [])
 
 
+class FactoryHelpersTests(unittest.TestCase):
+    def setUp(self):
+        self.factory = testplugin.ACFactory.__new__(testplugin.ACFactory)
+        self.factory._finalizers = []
+        self.factory._accounts = []
+        self.factory.data = mock.Mock()
+        self.factory.tmpdir = mock.Mock()
+        self.factory._acsetup = mock.Mock()
+        self.factory._acsetup._account2state = {}
+        self.factory._acsetup.IDLEREADY = "IDLEREADY"
+
+    def test_accepted_chat(self):
+        ac1, ac2 = mock.Mock(), mock.Mock()
+        self.factory.get_accepted_chat(ac1, ac2)
+        ac2.create_chat.assert_called_once_with(ac1)
+        ac1.create_chat.assert_called_once_with(ac2)
+
+    def test_introduce_each_other(self):
+        ac1, ac2 = mock.Mock(), mock.Mock()
+        chat = mock.Mock()
+        self.factory.get_accepted_chat = mock.Mock(return_value=chat)
+        ac1.create_chat.return_value = chat
+        self.factory.introduce_each_other([ac1, ac2])
+        chat.send_text.assert_called()
+        ac1._evtracker.wait_next_incoming_message.assert_called_once()
+        ac2._evtracker.wait_next_incoming_message.assert_called_once()
+
+    def test_introduce_each_other_without_sending(self):
+        ac1, ac2 = mock.Mock(), mock.Mock()
+        self.factory.get_accepted_chat = mock.Mock(return_value=mock.Mock())
+        self.factory.introduce_each_other([ac1, ac2], sending=False)
+        ac1._evtracker.wait_next_incoming_message.assert_not_called()
+
+    def test_dump_imap_summary(self):
+        account = mock.Mock()
+        account.direct_imap = mock.Mock()
+        self.factory._accounts = [account]
+        logfile = mock.Mock()
+        self.factory.dump_imap_summary(logfile)
+        account.dump_account_info.assert_called_once_with(logfile=logfile)
+        account.direct_imap.dump_imap_structures.assert_called_once()
+
+    def test_dump_imap_summary_without_imap(self):
+        account = mock.Mock(spec=["dump_account_info"])
+        self.factory._accounts = [account]
+        self.factory.dump_imap_summary(mock.Mock())
+        account.dump_account_info.assert_called_once()
+
+    def test_run_bot_process(self):
+        module = mock.Mock()
+        module.__file__ = "/tmp/bot.py"
+        account = mock.Mock()
+        account.db_path = "/tmp/dc.db"
+        account._logid = "ac1"
+        self.factory.get_next_liveconfig = mock.Mock(
+            return_value={"addr": "a@b", "mail_pw": "pw"}
+        )
+        self.factory.prepare_account_from_liveconfig = mock.Mock(return_value=account)
+        self.factory.wait_configured = mock.Mock()
+        self.factory._accounts = [account]
+        with mock.patch.object(testplugin.subprocess, "Popen") as popen, \
+                mock.patch.object(testplugin, "BotProcess") as bot_class:
+            bot = self.factory.run_bot_process(module, ffi=False)
+        args = popen.call_args[1]["args"]
+        self.assertNotIn("--show-ffi", args)
+        self.assertIn("/tmp/bot.py", args)
+        self.assertIs(bot, bot_class.return_value)
+        self.assertEqual(self.factory._accounts, [None])
+        self.assertEqual(self.factory._finalizers, [bot.kill])
+
+
 if __name__ == "__main__":
     unittest.main()
