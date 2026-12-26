@@ -98,6 +98,20 @@ jobs:
           export "CARGO_TARGET_${suffix}_LINKER=$linker"
           export "CC_${TRIPLE//-/_}=$linker"
           export "AR_${TRIPLE//-/_}=$toolchain/llvm-ar"
+          export "RANLIB_${TRIPLE//-/_}=$toolchain/llvm-ranlib"
+
+          # The NDK ships `llvm-ranlib` and no triple-prefixed one, and OpenSSL's
+          # build calls `$TRIPLE-ranlib` by name: the first run with the runner NDK
+          # died there with `/bin/sh: 1: aarch64-linux-android-ranlib: not found`
+          # and `make: *** [Makefile:2539: install_dev] Error 127`. Shims under the
+          # names it asks for, first on PATH, are what make that call resolve.
+          shims="$RUNNER_TEMP/android-toolchain-shims"
+          mkdir -p "$shims"
+          for tool in ranlib ar nm strip objcopy; do
+            ln -sf "$toolchain/llvm-$tool" "$shims/${TRIPLE}-$tool"
+          done
+          export PATH="$shims:$toolchain:$PATH"
+          command -v "${TRIPLE}-ranlib"
           cargo build --release --locked -p deltachat-rpc-server \
             --target "$TARGET" --features vendored
           file "target/$TARGET/release/deltachat-rpc-server"
