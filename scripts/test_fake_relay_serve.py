@@ -70,6 +70,21 @@ class AccountEndpointTest(unittest.TestCase):
         _, second = post(self.relay.https_port)
         self.assertNotEqual(json.loads(first)["email"], json.loads(second)["email"])
 
+    def test_the_autoconfig_document_names_the_relay_and_its_ports(self):
+        status, body = post(
+            self.relay.https_port,
+            "/.well-known/autoconfig/mail/config-v1.1.xml",
+            method="GET",
+        )
+        self.assertEqual(status, 200)
+        text = body.decode()
+        self.assertIn("<domain>_relay.test</domain>", text)
+        self.assertIn("<hostname>_relay.test</hostname>", text)
+        self.assertIn("<port>993</port>", text)
+        self.assertIn("<port>465</port>", text)
+        self.assertIn('type="imap"', text)
+        self.assertIn('type="smtp"', text)
+
     def test_get_answers_a_health_line(self):
         status, body = post(self.relay.https_port, "/", method="GET")
         self.assertEqual(status, 200)
@@ -109,12 +124,14 @@ class RunnerRefusalsTest(unittest.TestCase):
 
     def test_a_hosts_entry_that_is_already_there_is_left_alone(self):
         with tempfile.NamedTemporaryFile("w", suffix="hosts", delete=False) as f:
-            f.write("127.0.0.1 _relay.test imap._relay.test smtp._relay.test\n")
+            f.write(
+                "127.0.0.1 _relay.test imap._relay.test smtp._relay.test autoconfig._relay.test\n"
+            )
             path = f.name
         try:
             with mock.patch.object(fake_relay_serve, "HOSTS_PATH", path):
                 fake_relay_serve.add_hosts_entry("_relay.test")
-            self.assertEqual(pathlib.Path(path).read_text().count("_relay.test"), 3)
+            self.assertEqual(pathlib.Path(path).read_text().count("_relay.test"), 4)
         finally:
             os.unlink(path)
 
@@ -128,7 +145,9 @@ class RunnerRefusalsTest(unittest.TestCase):
             text = pathlib.Path(path).read_text()
         finally:
             os.unlink(path)
-        self.assertIn("127.0.0.1 _relay.test imap._relay.test smtp._relay.test", text)
+        self.assertIn(
+            "127.0.0.1 _relay.test imap._relay.test smtp._relay.test autoconfig._relay.test", text
+        )
 
     def test_a_domain_that_resolves_elsewhere_fails(self):
         with mock.patch.object(

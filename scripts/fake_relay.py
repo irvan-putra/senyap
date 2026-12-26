@@ -734,7 +734,13 @@ class NewAccountHandler(socketserver.BaseRequestHandler):
         parts = request_line.split()
         method = parts[0] if parts else ""
         path = parts[1].split("?")[0] if len(parts) > 1 else ""
-        if method == "POST" and path == "/new":
+        if method == "GET" and path in (
+            "/.well-known/autoconfig/mail/config-v1.1.xml",
+            "/mail/config-v1.1.xml",
+        ):
+            body = self.autoconfig(self.server.relay.domain).encode()
+            self.respond(b"200 OK", b"application/xml", body)
+        elif method == "POST" and path == "/new":
             address, password = self.server.relay.new_account()
             body = json.dumps({"email": address, "password": password}).encode()
             self.respond(b"200 OK", b"application/json", body)
@@ -742,6 +748,35 @@ class NewAccountHandler(socketserver.BaseRequestHandler):
             self.respond(b"200 OK", b"text/plain", b"fake chatmail relay\n")
         else:
             self.respond(b"404 Not Found", b"text/plain", b"not found\n")
+
+    def autoconfig(self, domain: str) -> str:
+        """The settings a client should use for this domain.
+
+        Core asks for these before it guesses hostnames, and without an answer
+        it walks through `autoconfig.`, `mail.`, port 143 and finally
+        `autoconfig.thunderbird.net`, which is somebody else's server. Answering
+        here keeps a configure short and keeps the suite off the network.
+        """
+        server = f"""      <hostname>{domain}</hostname>
+      <port>{{port}}</port>
+      <socketType>SSL</socketType>
+      <authentication>password-cleartext</authentication>
+      <username>%EMAILADDRESS%</username>"""
+        return f"""<?xml version="1.0" encoding="UTF-8"?>
+<clientConfig version="1.1">
+  <emailProvider id="{domain}">
+    <domain>{domain}</domain>
+    <displayName>Fake relay</displayName>
+    <displayShortName>relay</displayShortName>
+    <incomingServer type="imap">
+{server.format(port=993)}
+    </incomingServer>
+    <outgoingServer type="smtp">
+{server.format(port=465)}
+    </outgoingServer>
+  </emailProvider>
+</clientConfig>
+"""
 
     def respond(self, status: bytes, content_type: bytes, body: bytes) -> None:
         head = (

@@ -47,7 +47,7 @@ def fail(reason: str) -> None:
 
 def add_hosts_entry(domain: str) -> None:
     """Point the domain, and imap./smtp. below it, at loopback."""
-    names = [domain, f"imap.{domain}", f"smtp.{domain}"]
+    names = [domain, f"imap.{domain}", f"smtp.{domain}", f"autoconfig.{domain}"]
     try:
         with open(HOSTS_PATH, encoding="utf-8") as f:
             existing = f.read()
