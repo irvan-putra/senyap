@@ -109,6 +109,16 @@ jobs:
           site=$(python3 -c "import sysconfig; print(sysconfig.get_paths()['purelib'])")
           cp -v "$site"/deltachat/capi*.so python/src/deltachat/
 
+      # The pytest plugin the suites load arrives through a package entry
+      # point, and the released `deltachat-rpc-client` that the pinned server
+      # pulls in registers the older fixture names: `acfactory` where every
+      # test in this tree asks for `acf`, which is why the first run errored
+      # with "fixture 'acf' not found" instead of testing anything. Installing
+      # this tree's client over it puts the entry point on this tree's plugin;
+      # PYTHONPATH below keeps the code measured the code in the checkout.
+      - name: Install this tree's client for its pytest plugin
+        run: pip install --no-deps ./deltachat-rpc-client
+
       # The client under test is this repository's package, not a published one,
       # so it goes on the path rather than being installed over the server's own
       # dependency: `deltachat-rpc-client` pins a released client and would
