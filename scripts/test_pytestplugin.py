@@ -212,5 +212,88 @@ class FixtureTests(unittest.TestCase):
         self.assertIn("text", joined)
 
 
+class CoreEnvTests(unittest.TestCase):
+    def test_creates_the_venv_once_and_reuses_it(self):
+        created = []
+        factory_calls = []
+
+        class Factory:
+            def mktemp(self, name):
+                created.append(name)
+                return pathlib.Path("/tmp") / name
+
+        with mock.patch.object(
+            pytestplugin.subprocess, "check_call", side_effect=factory_calls.append
+        ), mock.patch.object(
+            pytestplugin,
+            "find_path",
+            side_effect=lambda venv, name: f"{venv}/{name}",
+        ):
+            factory = pytestplugin.get_core_python_env.__wrapped__(Factory())
+            first = factory("2.69.0")
+            second = factory("2.69.0")
+
+        self.assertEqual(first, second)
+        self.assertEqual(created, ["temp-2.69.0"])
+        self.assertEqual(len(factory_calls), 2)
+        self.assertIn("deltachat-rpc-server==2.69.0", factory_calls[1])
+
+    def test_a_second_version_gets_its_own_venv(self):
+        created = []
+
+        class Factory:
+            def mktemp(self, name):
+                created.append(name)
+                return pathlib.Path("/tmp") / name
+
+        with mock.patch.object(pytestplugin.subprocess, "check_call"), mock.patch.object(
+            pytestplugin, "find_path", side_effect=lambda venv, name: f"{venv}/{name}"
+        ):
+            factory = pytestplugin.get_core_python_env.__wrapped__(Factory())
+            factory("2.69.0")
+            factory("2.70.0")
+        self.assertEqual(created, ["temp-2.69.0", "temp-2.70.0"])
+
+
+class RemoteBobTests(unittest.TestCase):
+    class Channel:
+        def __init__(self, replies):
+            self.replies = list(replies)
+            self.sent = []
+
+        def send(self, value):
+            self.sent.append(value)
+
+        def receive(self):
+            return self.replies.pop(0)
+
+    def test_remote_loop_configures_bob_and_answers_eval(self):
+        channel = self.Channel(["2.69.0", ["bob-vcard"]])
+        rpc = mock.MagicMock()
+        bob = mock.Mock()
+        bob.import_vcard.return_value = ["alice-contact"]
+        bob.self_contact.make_vcard.return_value = "bob-vcard"
+        dc = mock.Mock()
+        dc.add_account.return_value = bob
+        dc.rpc.get_system_info.return_value = {"deltachat_core_version": "2.69.0"}
+
+        module = mock.Mock()
+        module.Rpc = mock.Mock(return_value=rpc)
+        module.DeltaChat = mock.Mock(return_value=dc)
+
+        channel.replies = [
+            ("/tmp/accounts", "/tmp/venv/bin/deltachat-rpc-server", "dclogin://x"),
+            "alice-vcard",
+            "1 + 1",
+            "unserializable",
+            None,
+        ]
+        with mock.patch.dict(sys.modules, {"deltachat_rpc_client": module}):
+            with self.assertRaises(NameError):
+                pytestplugin.remote_bob_loop(channel)
+        bob.add_transport_from_qr.assert_called_once()
+        bob.bring_online.assert_called_once()
+
+
 if __name__ == "__main__":
     unittest.main()
