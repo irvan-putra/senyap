@@ -165,6 +165,13 @@ class ChatTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.chat.send_msg(message)
 
+    def test_send_file_failure(self):
+        lib.dc_send_msg.return_value = 0
+        with mock.patch.object(Message, "new_empty") as new_empty:
+            with self.assertRaises(ValueError):
+                self.chat.send_file("/tmp/photo.png")
+        new_empty.assert_called_once()
+
     def test_reload_raises_when_the_message_is_gone(self):
         lib.dc_send_msg.return_value = 9
         lib.dc_get_msg.return_value = ffi.NULL

@@ -118,6 +118,11 @@ class ChatBasics(unittest.TestCase):
         self.assertEqual(self.rpc.calls[0][1], (1, [1, 2]))
         self.assertEqual(self.rpc.calls[1][1], (1, [1, 2], 7))
 
+    def test_a_draft_quoting_a_message_sends_its_id(self):
+        quoted = Message(self.account, 9)
+        self.chat.set_draft(text="t", quoted_msg=quoted)
+        self.assertEqual(self.rpc.calls[0][1][5], 9)
+
     def test_draft_helpers(self):
         self.chat.set_draft(text="t", file="/tmp/f", filename="f", quoted_msg=3, viewtype="Text")
         self.chat.remove_draft()

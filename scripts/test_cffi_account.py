@@ -439,6 +439,15 @@ class AccountEdges(unittest.TestCase):
         self.assertIsNone(self.account._dc_context)
 
 
+class ConstModule(unittest.TestCase):
+    def test_a_name_the_module_does_not_hold_is_a_key_error(self):
+        with self.assertRaises(KeyError):
+            const.__getattr__("no_such_name")
+
+    def test_a_constant_is_read_from_the_library(self):
+        self.assertIs(const.__getattr__("DC_CONTACT_ID_SELF"), lib.DC_CONTACT_ID_SELF)
+
+
 class Qr(unittest.TestCase):
     def setUp(self):
         self.account = make_account()
