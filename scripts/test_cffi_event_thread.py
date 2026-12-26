@@ -99,6 +99,10 @@ class ThreadTests(unittest.TestCase):
         kwargs = self.account._pm.hook.ac_process_ffi_event.call_args[1]
         self.assertEqual(kwargs["ffi_event"].data2, 7)
 
+    def test_run_returns_at_once_when_shutdown_is_already_marked(self):
+        self.thread._marked_for_shutdown = True
+        self.assertIsNone(self.thread.run())
+
     def test_process_event_swallows_hook_errors(self):
         events.get_dc_event_name.__defaults__[0][44] = "DC_EVENT_INFO"
         lib.dc_event_get_id.return_value = 44
@@ -124,6 +128,22 @@ class MappingTests(unittest.TestCase):
             [("ac_configure_completed", {"success": False, "comment": "failed"})],
         )
         self.assertEqual(self.mapped(FFIEvent("DC_EVENT_CONFIGURE_PROGRESS", 500, "")), [])
+
+    def test_events_about_a_message_that_is_gone_report_nothing(self):
+        for name, data1, data2 in (
+            ("DC_EVENT_MSGS_CHANGED", 0, 99),
+            ("DC_EVENT_REACTIONS_CHANGED", 1, 99),
+            ("DC_EVENT_MSG_DELIVERED", 0, 99),
+        ):
+            with self.subTest(name=name):
+                self.assertEqual(self.mapped(FFIEvent(name, data1, data2)), [])
+
+    def test_a_changed_message_that_is_neither_outgoing_nor_fresh_is_not_reported(self):
+        message = mock.Mock()
+        message.is_outgoing.return_value = False
+        message.is_in_fresh.return_value = False
+        self.account.messages[5] = message
+        self.assertEqual(self.mapped(FFIEvent("DC_EVENT_MSGS_CHANGED", 0, 5)), [])
 
     def test_incoming_message(self):
         message = mock.Mock()

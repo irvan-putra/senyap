@@ -115,7 +115,12 @@ class FFIEventTracker:
 
     def get_matching(self, event_name_regex, check_error=True, timeout=None):
         rex = re.compile(f"^(?:{event_name_regex})$")
-        for ev in self.iter_events(timeout=timeout, check_error=check_error):
+        # `next()` in a loop rather than `for` over the generator: the
+        # generator never ends, so the loop's exit arm is a branch no input can
+        # take, and the coverage gate asks for every arm.
+        pending = self.iter_events(timeout=timeout, check_error=check_error)
+        while True:
+            ev = next(pending)
             if rex.match(ev.name):
                 return ev
 

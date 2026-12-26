@@ -90,6 +90,7 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | `.github/workflows/divergence-check.yml` | new workflow | runs `scripts/check-divergences.py` on every push |
 | `scripts/check-divergences.py` | new script | the gate that keeps this table honest: fails on a path that differs from upstream without a row, and reads a top-level file without an extension (`MAINTAINERS`, `CONTRIBUTORS`) by asking the tree |
 | `scripts/test_check_divergences.py` | new script | tests for the divergence check |
+| `python/src/deltachat/events.py` | one function: `get_matching` waits on `next()` in a loop instead of `for` over a generator that never ends | the `for` loop's exit arm is a branch no input can reach, and the coverage gate asks for every arm; the behaviour is the same |
 | `scripts/fake_relay.py` | new file | a local fake relay: IMAP over TLS, SMTP submission over TLS and an in-memory store, so the client can be tested without a chatmail server |
 | `scripts/test_fake_relay.py` | new script | drives the client through the fake relay: configure an account, and the message path that is still being made to work |
 | `scripts/fake_relay_serve.py` | new script | serves the fake relay on chatmail's own ports (443, 993, 465) with a hosts entry for an underscore domain, so Delta Chat's suites can configure accounts from a `dcaccount:` QR code offline; it fails loudly when a port or the hosts entry does not take rather than letting the suites run against nothing |
