@@ -148,6 +148,18 @@ class AccountBasics(unittest.TestCase):
             self.account.dump_account_info(out)
             self.assertIn("A=b", out.getvalue())
 
+    def test_dump_wraps_a_long_entry(self):
+        import io
+
+        with mock.patch(
+            "deltachat.account.get_dc_info_as_dict", return_value={"k": "v" * 100}
+        ):
+            self.account._configkeys = ["displayname"]
+            ffi.string.return_value = b"name"
+            out = io.StringIO()
+            self.account.dump_account_info(out)
+        self.assertIn("K=", out.getvalue())
+
 
 class Contacts(unittest.TestCase):
     def setUp(self):
@@ -334,6 +346,97 @@ class Imex(unittest.TestCase):
         lib.dc_is_configured.return_value = 1
         with self.assertRaises(AssertionError):
             self.account.import_all("/tmp")
+
+
+class AccountEdges(unittest.TestCase):
+    def setUp(self):
+        self.account = make_account()
+
+    def test_a_context_that_cannot_be_created_is_an_error(self):
+        lib.reset_mock()
+        lib.dc_context_new.return_value = ffi.NULL
+        with mock.patch("deltachat.events.EventThread"):
+            with self.assertRaises(ValueError) as raised:
+                Account("db.sqlite", logging=False)
+        self.assertIn("Could not dc_context_new", str(raised.exception))
+
+    def test_preconfigure_keypair_reports_a_refusal(self):
+        lib.dc_preconfigure_keypair.return_value = 1
+        self.assertIsNone(self.account._preconfigure_keypair("secret"))
+        lib.dc_preconfigure_keypair.return_value = 0
+        with self.assertRaises(Exception):
+            self.account._preconfigure_keypair("secret")
+
+    def test_get_contact_from_a_configured_account(self):
+        other = make_account()
+        other.get_config = mock.Mock(return_value="value")
+        lib.dc_create_contact.return_value = 5
+        with mock.patch.object(lib, "dc_is_configured", return_value=1):
+            self.assertIsInstance(self.account.get_contact(other), Contact)
+
+    def test_contact_addr_and_name_from_a_configured_account(self):
+        other = make_account()
+        other.get_config = mock.Mock(side_effect=["a@b", "Bob"])
+        with mock.patch.object(lib, "dc_is_configured", return_value=1):
+            self.assertEqual(
+                self.account.get_contact_addr_and_name(other), ("Bob", "a@b")
+            )
+
+    def test_a_contact_of_another_account_is_refused(self):
+        other = make_account()
+        with self.assertRaises(ValueError):
+            self.account.get_contact_addr_and_name(Contact(other, 6))
+
+    def test_export_and_import_wait_for_the_tracker(self):
+        tracker = mock.Mock()
+        tracker.wait_finish.return_value = ["/tmp/backup"]
+        plugin = mock.MagicMock()
+        plugin.__enter__.return_value = tracker
+        with mock.patch.object(self.account, "temp_plugin", return_value=plugin), \
+                mock.patch.object(self.account, "imex") as imex:
+            exported = self.account._export("/tmp", const.DC_IMEX_EXPORT_BACKUP, "pw")
+            self.account._import("/tmp", const.DC_IMEX_IMPORT_BACKUP, "pw")
+        self.assertEqual(exported, ["/tmp/backup"])
+        self.assertEqual(tracker.wait_finish.call_count, 2)
+        imex.assert_any_call("/tmp", const.DC_IMEX_IMPORT_BACKUP, "pw")
+
+    def test_a_bytes_database_path_is_passed_through(self):
+        lib.reset_mock()
+        lib.dc_context_new.return_value = ffi.CData()
+        lib.dc_get_config.return_value = ffi.CData()
+        ffi.string.return_value = b"sys.config_keys"
+        with mock.patch("deltachat.events.EventThread"):
+            account = Account(b"db.sqlite", logging=False)
+        self.assertIsNotNone(account._dc_context)
+
+    def test_check_is_configured_accepts_a_configured_account(self):
+        with mock.patch.object(self.account, "is_configured", return_value=True):
+            self.assertIsNone(self.account.check_is_configured())
+
+    def test_contacts_without_self_do_not_ask_for_it(self):
+        with mock.patch.object(self.account, "get_contacts", wraps=self.account.get_contacts):
+            self.account.get_contacts("query")
+        flags = lib.dc_get_contacts.call_args[0][1]
+        self.assertEqual(flags, 0)
+
+    def test_shutdown_is_quiet_when_the_event_thread_has_gone(self):
+        thread = mock.Mock()
+        thread.is_alive.return_value = False
+        self.account._event_thread = thread
+        with mock.patch.object(self.account, "stop_io"), \
+                mock.patch.object(self.account, "log") as log:
+            self.account.shutdown()
+        self.assertFalse(any("did not terminate" in str(call) for call in log.call_args_list))
+
+    def test_shutdown_warns_when_the_event_thread_is_still_alive(self):
+        thread = mock.Mock()
+        thread.is_alive.return_value = True
+        self.account._event_thread = thread
+        with mock.patch.object(self.account, "stop_io"):
+            self.account.shutdown()
+        thread.mark_shutdown.assert_called_once()
+        thread.wait.assert_called_once_with(timeout=5)
+        self.assertIsNone(self.account._dc_context)
 
 
 class Qr(unittest.TestCase):
