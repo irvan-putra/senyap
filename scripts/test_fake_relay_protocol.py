@@ -261,6 +261,140 @@ class RelayTest(unittest.TestCase):
         self.conn.send("DONE")
         self.assertTrue(self.conn.read().startswith("i1 OK"))
 
+    def test_login_needs_two_arguments(self):
+        conn = Connection(self.relay.imap_port)
+        try:
+            lines = conn.command("w1", "LOGIN onlyone")
+            self.assertIn("BAD LOGIN needs user and password", lines[0])
+        finally:
+            conn.close()
+
+    def test_status_needs_items(self):
+        lines = self.conn.command("w2", "STATUS INBOX")
+        self.assertIn("BAD STATUS needs a mailbox and items", lines[0])
+
+    def test_mailbox_commands_need_a_login_first(self):
+        conn = Connection(self.relay.imap_port)
+        try:
+            for tag, command in (
+                ("w3", "CREATE Drafts"),
+                ("w4", "DELETE Drafts"),
+                ("w5", "SELECT INBOX"),
+                ("w6", "EXAMINE INBOX"),
+                ("w7", "STATUS INBOX (MESSAGES)"),
+            ):
+                lines = conn.command(tag, command)
+                self.assertIn("NO not authenticated", lines[0], command)
+        finally:
+            conn.close()
+
+    def test_fetch_needs_a_sequence_and_items(self):
+        self.conn.command("w8", "SELECT INBOX")
+        self.assertIn("BAD FETCH needs a sequence and items", self.conn.command("w9", "FETCH")[0])
+
+    def test_uid_needs_a_command(self):
+        self.conn.command("wa", "SELECT INBOX")
+        self.assertIn("BAD UID needs a command", self.conn.command("wb", "UID")[0])
+
+    def test_uid_with_an_unsupported_command_is_refused(self):
+        self.conn.command("wc", "SELECT INBOX")
+        self.assertIn("BAD unsupported UID", self.conn.command("wd", "UID BOGUS 1")[0])
+
+    def test_fetch_without_parentheses_is_accepted(self):
+        self.deliver("bare")
+        self.conn.command("we", "SELECT INBOX")
+        lines = self.conn.command("wf", "FETCH 1 BODY[]")
+        self.assertTrue(lines[-1].startswith("wf OK"))
+
+    def test_fetch_understands_star_and_ranges(self):
+        self.deliver("one")
+        self.deliver("two")
+        self.conn.command("wg", "SELECT INBOX")
+        for sequence in ("*", "1:*", "1:2", ":"):
+            lines = self.conn.command("wh", f"FETCH {sequence} (FLAGS)")
+            self.assertTrue(lines[-1].startswith("wh OK"), sequence)
+
+    def test_uid_fetch_understands_star_and_ranges(self):
+        self.deliver("one")
+        self.deliver("two")
+        self.conn.command("wi", "SELECT INBOX")
+        for sequence in ("*", "1:*", "1:2", "2"):
+            lines = self.conn.command("wj", f"UID FETCH {sequence} (FLAGS)")
+            self.assertTrue(lines[-1].startswith("wj OK"), sequence)
+
+    def test_fetch_reports_an_internal_date(self):
+        self.deliver("dated")
+        self.conn.command("wk", "SELECT INBOX")
+        lines = self.conn.command("wl", "FETCH 1 (INTERNALDATE)")
+        self.assertTrue(any("INTERNALDATE" in line for line in lines))
+
+    def test_uid_fetch_needs_a_sequence_and_items(self):
+        self.conn.command("x1", "SELECT INBOX")
+        self.assertIn("BAD UID FETCH needs a sequence and items", self.conn.command("x2", "UID FETCH")[0])
+
+    def test_store_needs_a_sequence_a_mode_and_flags(self):
+        self.conn.command("x3", "SELECT INBOX")
+        self.assertIn("BAD STORE needs", self.conn.command("x4", "STORE 1 FLAGS")[0])
+
+    def test_uid_store_needs_a_sequence_a_mode_and_flags(self):
+        self.conn.command("x5", "SELECT INBOX")
+        self.assertIn("BAD UID STORE needs", self.conn.command("x6", "UID STORE 1 FLAGS")[0])
+
+    def test_uid_store_sets_and_clears_flags(self):
+        self.deliver()
+        self.conn.command("x7", "SELECT INBOX")
+        self.assertTrue(self.conn.command("x8", "UID STORE 1 +FLAGS.SILENT (\\Seen)")[-1].startswith("x8 OK"))
+        self.assertEqual(self.relay.inbox(self.address).messages[0].flags, {"\\Seen"})
+        self.assertTrue(self.conn.command("x9", "UID STORE 1 -FLAGS (\\Seen)")[-1].startswith("x9 OK"))
+        self.assertTrue(self.conn.command("xa", "UID STORE 1 FLAGS (\\Deleted)")[-1].startswith("xa OK"))
+        self.assertEqual(self.relay.inbox(self.address).messages[0].flags, {"\\Deleted"})
+
+    def test_store_silent_sends_no_untagged_response(self):
+        self.deliver()
+        self.conn.command("xb", "SELECT INBOX")
+        lines = self.conn.command("xc", "STORE 1 +FLAGS.SILENT (\\Seen)")
+        self.assertFalse(any("FETCH" in line for line in lines))
+
+    def test_uid_search_and_uid_sort_answer(self):
+        self.deliver("searchme")
+        self.conn.command("xd", "SELECT INBOX")
+        self.assertIn("* SEARCH", self.conn.command("xe", "UID SEARCH ALL")[0])
+        self.assertIn("* SORT", self.conn.command("xf", "UID SORT (DATE) UTF-8 ALL")[0])
+
+    def test_search_understands_seen_and_unseen(self):
+        self.deliver()
+        self.conn.command("xg", "SELECT INBOX")
+        self.assertIn("* SEARCH 1", self.conn.command("xh", "SEARCH UNSEEN")[0])
+        self.assertIn("* SEARCH", self.conn.command("xi", "SEARCH SEEN")[0])
+
+    def test_search_understands_a_header(self):
+        self.deliver("subject line")
+        self.conn.command("xj", "SELECT INBOX")
+        self.assertIn("* SEARCH 1", self.conn.command("xk", 'SEARCH HEADER SUBJECT "subject"')[0])
+        self.assertIn("* SEARCH", self.conn.command("xl", 'SEARCH HEADER SUBJECT "nothing"')[0])
+
+    def test_append_without_a_literal_is_refused(self):
+        self.assertIn("BAD APPEND needs", self.conn.command("xm", "APPEND INBOX")[0])
+
+    def test_a_command_needing_a_selection_is_refused_before_one(self):
+        conn = Connection(self.relay.imap_port)
+        try:
+            conn.command("y1", f'LOGIN "{self.address}" "{self.password}"')
+            for tag, command in (
+                ("y2", "UID FETCH 1 (FLAGS)"),
+                ("y3", "STORE 1 +FLAGS (\\Seen)"),
+                ("y4", "UID STORE 1 +FLAGS (\\Seen)"),
+                ("y5", "SEARCH ALL"),
+                ("y6", "UID SEARCH ALL"),
+                ("y7", "SORT (DATE) UTF-8 ALL"),
+                ("y8", "UID SORT (DATE) UTF-8 ALL"),
+                ("y9", "IDLE"),
+            ):
+                lines = conn.command(tag, command)
+                self.assertIn("NO", lines[0], command)
+        finally:
+            conn.close()
+
 
 class VerboseLogTest(unittest.TestCase):
     def test_the_log_tags_each_connection_with_its_account(self):
