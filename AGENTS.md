@@ -29,9 +29,12 @@ is not upstream, and it must not behave like it. Read this file before you chang
 - `python3 scripts/check-event-types.py` - the Python client's `EventType` against the server's
   event definitions. CI runs it on every push and pull request
   (`.github/workflows/event-types.yml`). It needs nothing but the source tree.
-- `.github/workflows/coverage.yml` - the workspace tests under `cargo-llvm-cov`, with line and
-  branch coverage. It reports and does not gate: upstream's code is not ours to rewrite, so a
-  threshold there would go red for things only upstream can fix.
+- `.github/workflows/coverage.yml` - the workspace tests under `cargo-llvm-cov`, with line,
+  branch, function and region coverage, reported through the same gate as the Python one:
+  `scripts/check-coverage.py` reads cargo-llvm-cov's summary and names each Rust figure that is
+  short, and a measure the run did not collect fails rather than dropping out of the list. The
+  workspace is upstream's code and nowhere near 100, so this job is red on purpose. Whether the
+  Rust workspace should be gated at 100 at all is the owner's call; this file does not settle it.
 - `.github/workflows/fork-coverage.yml` - every Python file in the repository under
   `coverage.py`, gated at 100. `scripts/check-coverage.py` is the gate: it takes its file list
   from `git ls-files '*.py'`, so Delta Chat's client files are in scope beside the fork's own
@@ -73,14 +76,14 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | Path | Change | Why |
 | --- | --- | --- |
 | `.github/workflows/build-rpc-server.yml` | new workflow | builds a static musl `deltachat-rpc-server` for linux x64 on demand and attaches it to a release |
-| `.github/workflows/coverage.yml` | new workflow | line and branch coverage for the workspace, reported rather than gated because the code is upstream's |
+| `.github/workflows/coverage.yml` | new workflow | the workspace's own coverage run, reported through the fork's gate: `scripts/check-coverage.py` reads cargo-llvm-cov's summary and fails naming each Rust figure that is short of 100, so the job goes red on the figures rather than on a report the gate cannot parse |
 | `.gitignore` | two lines | the fork coverage run's `.coverage` data file and its JSON report are build output, not source |
 | `.github/workflows/deltachat-rpc-server.yml` | one line: the publish job's `if:` also requires the build to have succeeded | the publish workflow is disabled as a repository setting; the condition keeps a cancelled run from reporting a silent pass |
 | `scripts/wheel-rpc-server.py` | one line: the `x86_64-android` tag (`android_21_x86_64`) | saku builds the server for x86_64-android, so the release carries that wheel beside the arm64 one |
 | `.github/workflows/android-wheel.yml` | new workflow | builds `deltachat-rpc-server` for `aarch64-linux-android` with the NDK and attaches the wheel and its sha256 to a hand-made release, so a consumer can pin the URL and the hash without a PyPI project of the fork's own |
 | `ci/requirements.txt` | new file | pins the `deltachat-rpc-server` binary the relay test drives, by hash, so a changed wheel cannot arrive unnoticed |
 | `.github/workflows/fork-coverage.yml` | new workflow | runs the fork's tests under `coverage.py` and gates every Python file at 100 on statements, branches, functions and lines, for the total and the product-only figure |
-| `scripts/check-coverage.py` | new script | the gate: every tracked Python file at 100 on all four measures for both figures, naming each figure, file and measure that is short, and failing on a tracked file the run did not measure |
+| `scripts/check-coverage.py` | new script | the gate: every tracked Python file at 100 on all four measures for both figures, naming each figure, file and measure that is short, and failing on a tracked file the run did not measure; it also reads cargo-llvm-cov's summary for the Rust workspace, naming lines, branches, functions and regions, and failing when the report did not collect one of them |
 | `scripts/test_check_coverage.py` | new script | tests for the coverage gate |
 | `.github/workflows/event-types.yml` | new workflow | runs `scripts/check-event-types.py` on every push |
 | `scripts/check-event-types.py` | new script | the event-type gate |

@@ -241,6 +241,134 @@ class Gate(unittest.TestCase):
         self.assertEqual(out.getvalue().split("\n")[:2], ["scripts/a.py", "scripts/test_a.py"])
 
 
+def rust_measure(covered: int, total: int) -> dict:
+    return {"count": total, "covered": covered}
+
+
+def rust_path(name: str) -> str:
+    return str(check_coverage.REPO / name)
+
+
+def rust_entry(name: str, **measures) -> dict:
+    """One llvm-cov file entry; each measure is (covered, total)."""
+    return {
+        "filename": rust_path(name),
+        "summary": {measure: rust_measure(*value) for measure, value in measures.items()},
+    }
+
+
+COMPLETE_RUST = {"lines": (10, 10), "branches": (4, 4), "functions": (3, 3), "regions": (8, 8)}
+
+
+def rust_document(files=None, **totals) -> dict:
+    """cargo-llvm-cov's summary: one `data` entry with files and totals."""
+    if not totals:
+        totals = COMPLETE_RUST
+    return {
+        "data": [
+            {
+                "files": files or [],
+                "totals": {measure: rust_measure(*value) for measure, value in totals.items()},
+            }
+        ]
+    }
+
+
+class RustGate(unittest.TestCase):
+    """cargo-llvm-cov's summary, which the Rust coverage workflow hands the gate.
+
+    The Rust job must fail on the figures it reports, not on a format the gate
+    cannot read: a report of the wrong shape has to be named as such, and a
+    figure that is short has to arrive with its number.
+    """
+
+    def run_gate(self, report):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "coverage-summary.json"
+            path.write_text(json.dumps(report))
+            out, err = io.StringIO(), io.StringIO()
+            with redirect_stdout(out), redirect_stderr(err):
+                status = check_coverage.main(["check-coverage.py", str(path)])
+        return status, out.getvalue(), err.getvalue()
+
+    def short_document(self, files=None, **short):
+        totals = dict(COMPLETE_RUST)
+        totals.update(short)
+        return rust_document(files, **totals)
+
+    def test_every_figure_at_100_passes(self):
+        report = rust_document([rust_entry("src/a.rs", **COMPLETE_RUST)])
+        status, out, err = self.run_gate(report)
+        self.assertEqual(status, 0, err)
+        self.assertIn("rust         lines", out)
+        self.assertIn("rust         regions", out)
+        self.assertIn("every Rust figure llvm-cov reports is 100", out)
+
+    def test_a_short_figure_fails_and_is_named(self):
+        report = self.short_document([rust_entry("src/a.rs", lines=(9, 10))], lines=(9, 10))
+        status, _, err = self.run_gate(report)
+        self.assertEqual(status, 1)
+        self.assertIn("1 of 4 Rust figures are below 100", err)
+        self.assertIn("rust         lines", err)
+        self.assertIn("1 of 10 uncovered", err)
+        self.assertIn("src/a.rs", err)
+
+    def test_a_measure_the_run_did_not_collect_fails(self):
+        report = rust_document(lines=(10, 10), branches=(0, 0), functions=(3, 3), regions=(8, 8))
+        status, _, err = self.run_gate(report)
+        self.assertEqual(status, 2)
+        self.assertIn("does not measure branches", err)
+
+    def test_a_report_with_no_data_fails(self):
+        status, _, err = self.run_gate({"data": []})
+        self.assertEqual(status, 2)
+        self.assertIn("carries no Rust coverage data", err)
+
+    def test_a_report_with_no_figures_fails(self):
+        status, _, err = self.run_gate({"data": [{"files": [], "totals": {}}]})
+        self.assertEqual(status, 2)
+        self.assertIn("reports no Rust figures", err)
+
+    def test_a_json_document_of_neither_shape_fails(self):
+        status, _, err = self.run_gate({"foo": 1})
+        self.assertEqual(status, 2)
+        self.assertIn("not a coverage.py JSON report", err)
+
+    def test_a_json_array_is_not_a_report(self):
+        status, _, err = self.run_gate([])
+        self.assertEqual(status, 2)
+        self.assertIn("not a coverage.py JSON report", err)
+
+    def test_the_files_below_100_are_capped(self):
+        files = [rust_entry(f"src/f{index}.rs", lines=(0, 1)) for index in range(25)]
+        report = self.short_document(files, lines=(0, 25))
+        status, _, err = self.run_gate(report)
+        self.assertEqual(status, 1)
+        self.assertIn("and 5 more files below 100", err)
+        self.assertIn("src/f0.rs", err)
+
+    def test_a_short_list_of_files_names_them_all(self):
+        report = self.short_document([rust_entry("src/a.rs", lines=(0, 1))], lines=(0, 1))
+        status, _, err = self.run_gate(report)
+        self.assertEqual(status, 1)
+        self.assertNotIn("more files below 100", err)
+
+    def test_a_file_without_a_summary_is_not_a_short_file(self):
+        report = self.short_document([{"filename": rust_path("src/a.rs")}], lines=(0, 1))
+        status, _, err = self.run_gate(report)
+        self.assertEqual(status, 1)
+        self.assertNotIn("src/a.rs", err)
+
+    def test_a_path_outside_the_repository_keeps_its_tree(self):
+        self.assertEqual(check_coverage.rust_name("/elsewhere/src/imap/a.rs"), "src/imap/a.rs")
+
+    def test_a_path_with_no_tree_keeps_its_name(self):
+        self.assertEqual(check_coverage.rust_name("/elsewhere/other/a.rs"), "a.rs")
+
+    def test_a_path_inside_the_repository_is_relative(self):
+        self.assertEqual(check_coverage.rust_name(rust_path("src/a.rs")), "src/a.rs")
+
+
 class CommandLine(unittest.TestCase):
     """Run the gate the way the workflow runs it, so its exit status is tested too."""
 

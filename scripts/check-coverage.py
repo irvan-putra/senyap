@@ -8,9 +8,13 @@ file that no test can reach is a gap to report, not a file to leave out, so the
 gate fails when a tracked file was not measured at all as well as when it is
 short.
 
-The Rust library is not measured here. It is upstream's and its coverage is
-reported by the coverage workflow without a threshold; `coverage.py` cannot see
-Rust in any case.
+The Rust workspace is read from a different report. `coverage.py` cannot see
+Rust, so the `Rust coverage` workflow hands this script cargo-llvm-cov's summary
+instead, and it names each figure llvm-cov reports there: lines, branches,
+functions and regions. There is one figure on that side, not two, because
+upstream's Rust tests sit inside the files they test and no split can separate
+them; and a measure the report did not collect is a failure rather than a
+figure that is absent from the list, since its coverage is then unknown.
 
 The four measures are the ones the other repositories gate on: statements,
 branches, functions and lines. `coverage.py` reports all four per file, so none
@@ -38,9 +42,9 @@ Usage:
     # The gate itself.
     python3 scripts/check-coverage.py [fork-coverage.json]
 
-Exit status: 0 when all eight figures are 100, 1 when any is below 100, 2 when
-the report is missing, unreadable, or does not measure a file the repository
-tracks.
+Exit status: 0 when every figure is 100, 1 when any is below 100, 2 when the
+report is missing, unreadable, of neither shape, or does not measure a file the
+repository tracks.
 """
 
 import argparse
@@ -58,6 +62,8 @@ LABELS = {
     "lines": "lines",
 }
 FIGURES = ("total", "product-only")
+RUST_MEASURES = ("lines", "branches", "functions", "regions")
+RUST_FILE_ROWS = 20
 DEFAULT_REPORT = "fork-coverage.json"
 TEST_NAMES = ("conftest.py",)
 
@@ -169,6 +175,122 @@ def per_file_rows(files: dict[str, dict]) -> list[str]:
     return lines
 
 
+def is_rust_report(report: object) -> bool:
+    """Whether a parsed report is cargo-llvm-cov's summary rather than coverage.py's."""
+    return isinstance(report, dict) and "data" in report
+
+
+def rust_measures(summary: dict) -> dict[str, tuple[int, int]]:
+    """The measures one llvm-cov summary block reports, as (covered, total).
+
+    A measure with no entries is left out: llvm-cov writes a zero count for a
+    measure the run did not collect, and a measure nobody collected is not a
+    figure that is short, it is one whose coverage is unknown.
+    """
+    measured = {}
+    for measure in RUST_MEASURES:
+        part = summary.get(measure) or {}
+        if part.get("count"):
+            measured[measure] = (part["covered"], part["count"])
+    return measured
+
+
+def rust_rows(totals: dict) -> tuple[list[str], list[tuple]]:
+    """The Rust table rows, and the figures below 100."""
+    lines = []
+    short = []
+    for measure, (covered, total) in rust_measures(totals).items():
+        value = percent(covered, total)
+        lines.append(f"  rust         {measure:<12} {value:7.2f}%  {covered}/{total}")
+        if covered != total:
+            short.append((measure, value, covered, total))
+    return lines, short
+
+
+def rust_name(filename: str) -> str:
+    """A Rust file's path from the repository root.
+
+    llvm-cov writes the path it built in, which is the checkout root on a runner
+    and the same repository here. When it is a path this checkout cannot place,
+    the part from `src` is kept, because two Rust files named `session.rs` in
+    different trees are not the same file to whoever reads the failure.
+    """
+    path = Path(filename)
+    try:
+        return str(path.relative_to(REPO))
+    except ValueError:
+        parts = path.parts
+        if "src" in parts:
+            return "/".join(parts[parts.index("src"):])
+        return path.name
+
+
+def rust_file_rows(files: list[dict]) -> list[str]:
+    """The Rust files below 100, lowest coverage first, capped so the log stays readable."""
+    short = []
+    for entry in files:
+        measured = rust_measures(entry.get("summary") or {})
+        if not any(covered != total for covered, total in measured.values()):
+            continue
+        lowest = min(percent(covered, total) for covered, total in measured.values())
+        parts = "  ".join(f"{measure} {covered}/{total}" for measure, (covered, total) in measured.items())
+        short.append((lowest, f"  {rust_name(entry.get('filename', '?')):<52} {parts}"))
+    short.sort(key=lambda row: row[0])
+    rows = [row for _, row in short[:RUST_FILE_ROWS]]
+    if len(short) > RUST_FILE_ROWS:
+        rows.append(f"  ... and {len(short) - RUST_FILE_ROWS} more files below 100")
+    return rows
+
+
+def gate_rust(report: dict, path: Path) -> int:
+    """Gate cargo-llvm-cov's summary, naming each Rust figure it reports."""
+    data = report["data"]
+    if not data:
+        print(f"fork coverage gate: {path} carries no Rust coverage data", file=sys.stderr)
+        return 2
+    files = data[0].get("files") or []
+    totals = data[0].get("totals") or {}
+    measured = rust_measures(totals)
+    lines, short = rust_rows(totals)
+    if not lines:
+        print(f"fork coverage gate: {path} reports no Rust figures", file=sys.stderr)
+        return 2
+
+    print(f"fork coverage gate: {len(files)} Rust files, {path}")
+    print("\n".join(lines))
+    absent = [measure for measure in RUST_MEASURES if measure not in measured]
+    if absent:
+        print(
+            "fork coverage gate: the report does not measure "
+            f"{', '.join(absent)}, so their coverage is unknown. Run llvm-cov with "
+            "`--branch` so every figure is collected:",
+            file=sys.stderr,
+        )
+        return 2
+
+    if not short:
+        print("fork coverage gate: every Rust figure llvm-cov reports is 100")
+        return 0
+
+    print(
+        f"fork coverage gate: {len(short)} of {len(measured)} Rust figures are below 100",
+        file=sys.stderr,
+    )
+    for measure, value, covered, total in short:
+        print(
+            f"  rust         {measure:<12} {value:7.2f}%  {total - covered} of {total} uncovered",
+            file=sys.stderr,
+        )
+    print("\nRust files below 100:", file=sys.stderr)
+    print("\n".join(rust_file_rows(files)), file=sys.stderr)
+    print(
+        "\nEvery figure must be 100. Cover the code, or delete it when it is dead; do not "
+        "lower the gate.",
+        file=sys.stderr,
+    )
+    return 1
+
+
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("report", nargs="?", default=DEFAULT_REPORT)
@@ -205,8 +327,15 @@ def main(argv: list[str]) -> int:
         )
         return 2
     try:
-        files = json.loads(path.read_text())["files"]
-    except (json.JSONDecodeError, KeyError, TypeError) as error:
+        report = json.loads(path.read_text())
+    except json.JSONDecodeError as error:
+        print(f"fork coverage gate: {path} is not a coverage.py JSON report: {error}", file=sys.stderr)
+        return 2
+    if is_rust_report(report):
+        return gate_rust(report, path)
+    try:
+        files = report["files"]
+    except (KeyError, TypeError) as error:
         print(f"fork coverage gate: {path} is not a coverage.py JSON report: {error}", file=sys.stderr)
         return 2
 
