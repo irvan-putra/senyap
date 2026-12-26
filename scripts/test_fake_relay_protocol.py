@@ -194,6 +194,14 @@ class RelayTest(unittest.TestCase):
         lines = self.conn.command("v2", "UID MOVE 1 Archive")
         self.assertTrue(lines[-1].startswith("v2 OK"))
 
+    def test_close_expunges_the_deleted_message(self):
+        self.deliver()
+        self.conn.command("z0", "SELECT INBOX")
+        self.conn.command("z1", "STORE 1 FLAGS (\\Deleted)")
+        self.assertTrue(self.conn.command("z2", "CLOSE")[-1].startswith("z2 OK"))
+        lines = self.conn.command("z3", "SELECT INBOX")
+        self.assertIn("* 0 EXISTS", lines[0])
+
     def test_expunge_removes_a_deleted_message(self):
         self.deliver()
         self.conn.command("e0", "SELECT INBOX")
@@ -228,6 +236,8 @@ class VerboseLogTest(unittest.TestCase):
                 with mock.patch("builtins.print") as printed:
                     conn.command("a1", f'LOGIN "{address}" "{password}"')
                     conn.command("a2", "CAPABILITY")
+                second = Connection(relay.imap_port)
+                second.close()
                 conn.close()
         finally:
             relay.stop()
@@ -235,6 +245,8 @@ class VerboseLogTest(unittest.TestCase):
         self.assertTrue(any("LOGIN" in line for line in lines))
         self.assertTrue(any(address in line for line in lines))
         self.assertTrue(any(line.startswith("IMAP[") for line in lines))
+        tags = {line.split("]")[0] for line in lines if line.startswith("IMAP[")}
+        self.assertGreaterEqual(len(tags), 2, "two connections must have two tags")
 
 
 class SmtpTest(unittest.TestCase):

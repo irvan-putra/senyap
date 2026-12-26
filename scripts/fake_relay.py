@@ -158,7 +158,7 @@ class ImapHandler(socketserver.StreamRequestHandler):
         # SMTP thread while the IMAP thread may be writing, and two threads
         # writing one TLS socket corrupt the stream (bad record mac).
         self.write_lock = threading.Lock()
-        self.tag = f"{threading.get_ident() % 1000:03d}"
+        self.tag = f"{self.server.next_connection():03d}"
         self.send(b"* OK fake relay ready")
         while True:
             line = self.rfile.readline()
@@ -333,6 +333,17 @@ class ImapHandler(socketserver.StreamRequestHandler):
         self.send(f"{tag} OK UNSELECT completed".encode())
 
     def do_close(self, tag: str, rest: str) -> None:
+        """Close the mailbox, removing the messages marked for deletion.
+
+        RFC 3501 makes CLOSE an expunge, and a client relies on it: a message it
+        marked `\\Deleted` and closed is gone. Leaving it in the mailbox means
+        the next SELECT reports it again, and a client that keeps a UID map
+        reads the same message twice.
+        """
+        if self.selected is not None:
+            self.selected.messages = [
+                m for m in self.selected.messages if "\\Deleted" not in m.flags
+            ]
         self.selected = None
         self.send(f"{tag} OK CLOSE completed".encode())
 
@@ -864,6 +875,15 @@ class Relay:
         class Server(socketserver.ThreadingTCPServer):
             allow_reuse_address = True
             daemon_threads = True
+
+            # A counter, not the thread id: the server reuses threads, so two
+            # connections can share one, and a log that cannot tell them apart
+            # cannot show which device did what.
+            connections = 0
+
+            def next_connection(self):
+                self.connections += 1
+                return self.connections
 
             def get_request(self):
                 sock, address = self.socket.accept()
