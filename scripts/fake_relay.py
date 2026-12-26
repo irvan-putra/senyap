@@ -770,7 +770,23 @@ class Relay:
                 "openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes",
                 "-keyout", self.key, "-out", self.certificate,
                 "-days", "2", "-subj", f"/CN={self.domain}",
-                "-addext", f"subjectAltName=DNS:{self.domain},IP:127.0.0.1",
+                # A certificate made with `req -x509` and no extensions is a CA
+                # certificate, and a TLS client refuses a CA as the server's own
+                # certificate: rustls answers `CaUsedAsEndEntity` before it looks
+                # at the hostname. So the extensions say what this certificate
+                # is: a leaf, for these names, for server authentication.
+                "-addext", "basicConstraints=critical,CA:FALSE",
+                "-addext", "keyUsage=critical,digitalSignature,keyEncipherment",
+                "-addext", "extendedKeyUsage=serverAuth",
+                "-addext", "subjectAltName=" + ",".join(
+                    f"DNS:{name}"
+                    for name in (
+                        self.domain,
+                        f"imap.{self.domain}",
+                        f"smtp.{self.domain}",
+                        f"mail.{self.domain}",
+                    )
+                ) + ",IP:127.0.0.1",
             ],
             check=True,
             capture_output=True,
