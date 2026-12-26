@@ -24,6 +24,13 @@ from deltachat_rpc_client import DeltaChat, Rpc
 DOMAIN = os.environ.get("CHATMAIL_DOMAIN")
 
 
+def address_of(account):
+    """The account's own address: in this fork it is on the transport, not in `addr`."""
+    transports = account.list_transports()
+    assert transports, "the account has no transport, so it was never configured"
+    return transports[0]["addr"]
+
+
 def delivered_to(address):
     """Ask the relay how many messages it has delivered to an address."""
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
@@ -53,6 +60,7 @@ class SecondDeviceTest(unittest.TestCase):
         account = self.dc.add_account()
         account.add_transport_from_qr(f"dcaccount:{DOMAIN}")
         account.bring_online()
+        self.assertTrue(account.is_configured(), "the QR did not configure the account")
         return account
 
     def test_a_second_device_gets_device_sync_enabled(self):
@@ -80,7 +88,7 @@ class SecondDeviceTest(unittest.TestCase):
         second = first.clone()
         second.start_io()
 
-        before = delivered_to(first.get_config("addr"))
+        before = delivered_to(address_of(first))
         first.set_config("displayname", "renamed on the first device")
         deadline = time.time() + 120
         seen = None
@@ -89,7 +97,7 @@ class SecondDeviceTest(unittest.TestCase):
             if seen == "renamed on the first device":
                 break
             time.sleep(2)
-        after = delivered_to(first.get_config("addr"))
+        after = delivered_to(address_of(first))
         self.assertGreater(
             after,
             before,
