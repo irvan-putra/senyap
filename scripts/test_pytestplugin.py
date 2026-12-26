@@ -4,6 +4,7 @@ import os
 import pathlib
 import stat
 import sys
+import types
 import unittest
 from unittest import mock
 
@@ -293,6 +294,103 @@ class RemoteBobTests(unittest.TestCase):
                 pytestplugin.remote_bob_loop(channel)
         bob.add_transport_from_qr.assert_called_once()
         bob.bring_online.assert_called_once()
+
+
+class FactoryFixtures(unittest.TestCase):
+    def test_new_configured_account(self):
+        factory = pytestplugin.RPCAccountFactory(mock.Mock())
+        account = mock.Mock()
+        account.add_transport_from_qr.future.return_value = lambda: None
+        account.is_configured.return_value = True
+        factory.get_unconfigured_account = mock.Mock(return_value=account)
+        with mock.patch.dict(os.environ, {"CHATMAIL_DOMAIN": "relay.example"}, clear=False):
+            self.assertIs(factory.new_configured_account(), account)
+        account.add_transport_from_qr.future.assert_called_once_with("dcaccount:relay.example")
+
+    def test_rpc_fixture(self):
+        tmp_path = pathlib.Path("/tmp/acfactory-test")
+        with mock.patch.object(pytestplugin, "Rpc") as rpc_class:
+            generator = pytestplugin.rpc.__wrapped__(tmp_path)
+            server = next(generator)
+            with self.assertRaises(StopIteration):
+                next(generator)
+        rpc_class.assert_called_once_with(accounts_dir=str(tmp_path / "accounts"))
+        self.assertIs(server, rpc_class.return_value)
+
+    def test_dc_and_acf_fixtures(self):
+        rpc = mock.Mock()
+        with mock.patch.object(pytestplugin, "DeltaChat") as manager:
+            self.assertIs(pytestplugin.dc.__wrapped__(rpc), manager.return_value)
+        manager.assert_called_once_with(rpc)
+        factory = pytestplugin.acf.__wrapped__(rpc)
+        self.assertIsInstance(factory, pytestplugin.RPCAccountFactory)
+        self.assertIs(factory.deltachat, rpc)
+
+
+class DataFixturePaths(unittest.TestCase):
+    def test_get_path_and_read_path(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            pathlib.Path(tmp, "file.txt").write_text("content")
+            data = pytestplugin.rpcdata.__wrapped__()
+            data.path = tmp
+            self.assertTrue(data.get_path("file.txt").endswith("file.txt"))
+            self.assertEqual(data.read_path("file.txt"), "content")
+            with self.assertRaises(AssertionError):
+                data.get_path("missing.txt")
+
+
+class RemoteBobFactory(unittest.TestCase):
+    def test_factory_builds_alice_and_eval(self):
+        channel = mock.Mock()
+        channel.receive.side_effect = ["v2.69.0", "bob-vcard"]
+        gateway = mock.Mock()
+        gateway.remote_exec.return_value = channel
+        execnet = types.ModuleType("execnet")
+        execnet.makegateway = mock.Mock(return_value=gateway)
+        acf = mock.Mock()
+        acf.get_credentials.return_value = ("alice@relay.example", "pw")
+        alice = mock.Mock()
+        alice.self_contact.make_vcard.return_value = "alice-vcard"
+        acf.get_online_account.return_value = alice
+        contact = mock.Mock()
+        alice.import_vcard.return_value = [contact]
+        tmp_path = pathlib.Path("/tmp/remote-bob")
+        get_env = mock.Mock(return_value=("/usr/bin/python", "/usr/bin/deltachat-rpc-server"))
+        with mock.patch.dict(sys.modules, {"execnet": execnet}), \
+                mock.patch.dict(os.environ, {"CHATMAIL_DOMAIN": "relay.example"}, clear=False):
+            factory = pytestplugin.alice_and_remote_bob.__wrapped__(
+                tmp_path, acf, get_env
+            )
+            result = factory("2.69.0")
+        self.assertEqual(result[0], alice)
+        self.assertEqual(result[1], contact)
+        self.assertTrue(callable(result[2]))
+        sent = channel.send.call_args_list[0][0][0]
+        self.assertIn("dclogin://", sent[2])
+
+    def test_factory_adds_the_certificate_override_for_underscore_domains(self):
+        channel = mock.Mock()
+        channel.receive.side_effect = ["v2.69.0", "bob-vcard"]
+        gateway = mock.Mock()
+        gateway.remote_exec.return_value = channel
+        execnet = types.ModuleType("execnet")
+        execnet.makegateway = mock.Mock(return_value=gateway)
+        acf = mock.Mock()
+        acf.get_credentials.return_value = ("alice@_test.example", "pw")
+        alice = mock.Mock()
+        alice.import_vcard.return_value = [mock.Mock()]
+        acf.get_online_account.return_value = alice
+        with mock.patch.dict(sys.modules, {"execnet": execnet}), \
+                mock.patch.dict(os.environ, {"CHATMAIL_DOMAIN": "_test.example"}, clear=False):
+            factory = pytestplugin.alice_and_remote_bob.__wrapped__(
+                pathlib.Path("/tmp/remote-bob"),
+                acf,
+                mock.Mock(return_value=("/usr/bin/python", "/usr/bin/server")),
+            )
+            factory("2.69.0")
+        self.assertIn("ic=3", channel.send.call_args_list[0][0][0][2])
 
 
 if __name__ == "__main__":
