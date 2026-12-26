@@ -92,7 +92,12 @@ class Store:
         self.domain = domain
         self.accounts: dict[str, Account] = {}
         self.lock = threading.RLock()
-        self.conditions: dict[str, threading.Condition] = {}
+        self.watchers: dict[str, list] = {}
+
+    def watch(self, address: str, handler) -> None:
+        """Register a connection that wants to hear about new mail."""
+        with self.lock:
+            self.watchers.setdefault(address, []).append(handler)
 
     def account(self, address: str, password: str = "") -> Account:
         with self.lock:
@@ -103,23 +108,27 @@ class Store:
                 account.password = password
             return account
 
-    def deliver(self, raw: bytes) -> None:
-        """Put a submitted message in each recipient's INBOX."""
-        parsed = message_from_bytes(raw)
-        recipients = [parsed.get("To", "")]
-        for header in ("To", "Cc", "Bcc"):
-            for value in parsed.get_all(header) or []:
-                for match in re.findall(r"[^,\s<>]+@[^,\s<>]+", str(value)):
-                    recipients.append(match)
-        recipients = {r.strip().strip("<>") for r in recipients if "@" in str(r)}
+    def deliver(self, raw: bytes, recipients=()) -> None:
+        """Put a submitted message in each recipient's INBOX.
+
+        The SMTP envelope decides where it goes. Chatmail messages need not carry
+        a `To` header the relay could read (the subject and recipients can both be
+        encrypted), so the `RCPT TO` list is the address, and headers are only a
+        fallback for a submission that arrives without one.
+        """
+        addresses = {address.strip().strip("<>") for address in recipients if "@" in address}
+        if not addresses:
+            parsed = message_from_bytes(raw)
+            for header in ("To", "Cc", "Bcc"):
+                for value in parsed.get_all(header) or []:
+                    addresses.update(re.findall(r"[^,\s<>]+@[^,\s<>]+", str(value)))
         with self.lock:
-            for address in recipients:
+            for address in addresses:
                 if address in self.accounts:
-                    self.accounts[address].mailbox("INBOX").add(raw)
-                    condition = self.conditions.get(address)
-                    if condition:
-                        with condition:
-                            condition.notify_all()
+                    mailbox = self.accounts[address].mailbox("INBOX")
+                    mailbox.add(raw)
+                    for handler in list(self.watchers.get(address, ())):
+                        handler.notify_exists(mailbox)
 
 
 class ImapHandler(socketserver.StreamRequestHandler):
@@ -220,6 +229,7 @@ class ImapHandler(socketserver.StreamRequestHandler):
         user = user.strip('"')
         password = password.strip('"')
         self.account = self.store.account(user, password)
+        self.store.watch(self.account.address, self)
         self.send(f"{tag} OK LOGIN completed".encode())
 
     def do_logout(self, tag: str, rest: str) -> None:
@@ -308,14 +318,23 @@ class ImapHandler(socketserver.StreamRequestHandler):
     def unseen(self):
         return [m for m in (self.selected.messages if self.selected else []) if "\\Seen" not in m.flags]
 
+    def fetch_arguments(self, rest: str):
+        """The sequence and the items of a FETCH command."""
+        parenthesised = re.match(r"(\S+)\s+\((.*)\)\s*$", rest, re.DOTALL)
+        if parenthesised:
+            return parenthesised.group(1), parenthesised.group(2)
+        bare = re.match(r"(\S+)\s+(\S+)", rest, re.DOTALL)
+        if bare:
+            return bare.group(1), bare.group(2)
+        return None, None
+
     def do_fetch(self, tag: str, rest: str) -> None:
         if not self.require_selected(tag):
             return
-        match = re.match(r"(\S+)\s+(\S+)\s*(?:\((.*)\))?", rest, re.DOTALL)
-        if not match:
+        sequence, items = self.fetch_arguments(rest)
+        if sequence is None:
             self.send(f"{tag} BAD FETCH needs a sequence and items".encode())
             return
-        sequence, items = match.group(1), (match.group(3) or "FLAGS")
         for message in self.select_messages(sequence):
             self.send_fetch(tag, message, items)
         self.send(f"{tag} OK FETCH completed".encode())
@@ -375,7 +394,17 @@ class ImapHandler(socketserver.StreamRequestHandler):
         if "INTERNALDATE" in items_upper:
             pieces.append('INTERNALDATE "01-Jan-2026 00:00:00 +0000"')
         literal = None
-        if "BODY.PEEK[]" in items_upper or "BODY[]" in items_upper or "RFC822" in items_upper:
+        if "HEADER.FIELDS" in items_upper:
+            wanted = re.search(r"HEADER\.FIELDS\s*\(([^)]*)\)", items, re.IGNORECASE)
+            names = [name.strip() for name in (wanted.group(1).split() if wanted else [])]
+            parsed = message_from_bytes(message.raw)
+            header_lines = []
+            for name in names:
+                for value in parsed.get_all(name) or []:
+                    header_lines.append(f"{name}: {value}")
+            literal = ("\r\n".join(header_lines) + "\r\n\r\n").encode()
+            pieces.append("BODY[HEADER.FIELDS (%s)] {%d}" % (" ".join(names), len(literal)))
+        elif "BODY.PEEK[]" in items_upper or "BODY[]" in items_upper or re.search(r"RFC822(?!\.)", items_upper):
             literal = message.raw
             if "BODY.PEEK[]" not in items_upper:
                 message.flags.add("\\Seen")
@@ -389,11 +418,10 @@ class ImapHandler(socketserver.StreamRequestHandler):
     def uid_fetch(self, tag: str, rest: str) -> None:
         if not self.require_selected(tag):
             return
-        match = re.match(r"(\S+)\s+(\S+)\s*(?:\((.*)\))?", rest, re.DOTALL)
-        if not match:
+        sequence, items = self.fetch_arguments(rest)
+        if sequence is None:
             self.send(f"{tag} BAD UID FETCH needs a sequence and items".encode())
             return
-        sequence, items = match.group(1), (match.group(3) or "FLAGS")
         for message in self.uid_messages(sequence):
             self.send_fetch(tag, message, items)
         self.send(f"{tag} OK UID FETCH completed".encode())
@@ -534,6 +562,14 @@ class ImapHandler(socketserver.StreamRequestHandler):
     def do_setmetadata(self, tag: str, rest: str) -> None:
         self.send(f"{tag} NO METADATA not supported".encode())
 
+    def notify_exists(self, mailbox) -> None:
+        """Tell an idling connection that a mailbox grew."""
+        if self.idling and self.selected is mailbox:
+            try:
+                self.send(f"* {len(mailbox.messages)} EXISTS".encode())
+            except OSError:
+                pass
+
     def do_idle(self, tag: str, rest: str) -> None:
         if not self.require_selected(tag):
             return
@@ -545,6 +581,8 @@ class SmtpHandler(socketserver.StreamRequestHandler):
     """One SMTP submission connection."""
 
     def handle(self) -> None:
+        if os.environ.get("FAKE_RELAY_VERBOSE"):
+            print("SMTP connection", flush=True)
         self.send(b"220 fake relay ESMTP")
         sender = None
         recipients: list[str] = []
@@ -554,6 +592,8 @@ class SmtpHandler(socketserver.StreamRequestHandler):
                 return
             command = line.strip().decode(errors="replace")
             upper = command.upper()
+            if os.environ.get("FAKE_RELAY_VERBOSE"):
+                print("SMTP <<", command[:80], flush=True)
             if upper.startswith(("EHLO", "HELO")):
                 self.send(b"250-fake relay")
                 self.send(b"250-SIZE 52428800")
@@ -584,7 +624,7 @@ class SmtpHandler(socketserver.StreamRequestHandler):
                     if not data or data in (b".\r\n", b".\n"):
                         break
                     lines.append(data[1:] if data.startswith(b"..") else data)
-                self.server.store.deliver(b"".join(lines))
+                self.server.store.deliver(b"".join(lines), recipients)
                 self.send(b"250 2.0.0 queued")
             elif upper == "QUIT":
                 self.send(b"221 2.0.0 bye")
