@@ -374,5 +374,79 @@ class Qr(unittest.TestCase):
             self.account.set_location()
 
 
+class Lifecycle(unittest.TestCase):
+    def setUp(self):
+        self.account = make_account()
+
+    def test_start_io_requires_configuration(self):
+        lib.dc_is_configured.return_value = 0
+        with self.assertRaises(ValueError):
+            self.account.start_io()
+        lib.dc_is_configured.return_value = 1
+        self.account.start_io()
+        lib.dc_start_io.assert_called_once()
+
+    def test_maybe_network(self):
+        self.account.maybe_network()
+        lib.dc_maybe_network.assert_called_once()
+
+    def test_configure_needs_credentials(self):
+        self.account._configkeys = ["addr", "mail_pw"]
+        ffi.string.return_value = b""
+        with self.assertRaises(Exception):
+            self.account.configure()
+        ffi.string.return_value = b"value"
+        import deltachat.account as account_module
+
+        with mock.patch.object(account_module, "ConfigureTracker") as tracker:
+            result = self.account.configure()
+        self.assertIs(result, tracker.return_value)
+        lib.dc_configure.assert_called_once()
+
+    def test_stop_io(self):
+        self.account.stop_io()
+        lib.dc_stop_io.assert_called_once()
+        lib.dc_stop_ongoing_process.assert_called_once()
+
+    def test_shutdown(self):
+        self.account._event_thread = mock.Mock()
+        self.account._shutdown_event = mock.Mock()
+        self.account.shutdown()
+        self.account._event_thread.mark_shutdown.assert_called_once()
+        self.assertIsNone(self.account._dc_context)
+        self.account._shutdown_event.set.assert_called_once()
+        self.account.shutdown()
+
+    def test_shutdown_survives_a_thread_error(self):
+        self.account._event_thread = mock.Mock()
+        self.account._event_thread.wait.side_effect = RuntimeError("no")
+        self.account._event_thread.is_alive.return_value = True
+        self.account._shutdown_event = mock.Mock()
+        self.account.shutdown()
+        self.assertIsNone(self.account._dc_context)
+
+    def test_wait_shutdown(self):
+        self.account._shutdown_event = mock.Mock()
+        self.assertIsNone(self.account.wait_shutdown())
+        self.account._shutdown_event.wait.assert_called_once()
+
+
+class ScannedQrCode(unittest.TestCase):
+    def setUp(self):
+        from deltachat.account import ScannedQRCode
+        from deltachat.cutil import DCLot
+
+        self.lot = mock.Mock(spec=DCLot)
+        self.qr = ScannedQRCode(self.lot)
+
+    def test_predicates(self):
+        self.lot.state.return_value = const.DC_QR_ASK_VERIFYCONTACT
+        self.assertTrue(self.qr.is_ask_verifycontact())
+        self.lot.state.return_value = const.DC_QR_ASK_VERIFYGROUP
+        self.assertTrue(self.qr.is_ask_verifygroup())
+        self.lot.id.return_value = 5
+        self.assertEqual(self.qr.contact_id, 5)
+
+
 if __name__ == "__main__":
     unittest.main()
