@@ -11,6 +11,15 @@ name: Fork coverage
 # The Rust library is not gated here. It is upstream's, `coverage.py` cannot see
 # it, and `coverage.yml` reports it without a threshold.
 #
+# Delta Chat's own suites need a chatmail relay. They configure accounts from a
+# `dcaccount:` QR code, so core posts to `https://<domain>/new` and then speaks
+# IMAP and SMTP on the domain's standard ports. `scripts/fake_relay_serve.py`
+# serves that on 443, 993 and 465 with a self-signed certificate and a hosts
+# entry for an underscore domain, which is the one kind of hostname core skips
+# certificate verification for (`src/net/tls/danger.rs`). The relay is started
+# before the suites and checked before they run: a relay that did not come up
+# fails the job with that reason rather than letting the suites skip.
+#
 # The tests need a `deltachat-rpc-server` binary, because the fork's own test drives
 # the real client against the fake relay rather than mocking the client too. It is
 # pinned by hash in ci/requirements.txt; the client it drives is this repository's
@@ -107,6 +116,40 @@ jobs:
           python3 -m coverage run --branch --source="$sources" \
             -m unittest discover -s scripts -p 'test_*.py'
           python3 -m coverage json -o fork-coverage.json
+
+      # Core derives IMAP and SMTP ports from the address, so the relay has to
+      # hold the standard ones, which are privileged. The hosts entry is what
+      # lets core's own resolver find the domain.
+      - name: Start the fake relay on chatmail's ports
+        run: |
+          sudo python3 scripts/fake_relay_serve.py --domain _relay.test \
+            > "$RUNNER_TEMP/fake-relay.log" 2>&1 &
+          for i in $(seq 1 30); do
+            if sudo python3 scripts/fake_relay_serve.py --domain _relay.test --check-only; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/fake-relay.log"
+          echo "the fake relay did not come up; see the log above" >&2
+          exit 1
+
+      # Delta Chat's own suites, as they are written: they configure accounts
+      # from a `dcaccount:` QR code against the relay above. No expectation is
+      # edited and no test is skipped; the numbers they report are the count of
+      # functions that actually ran.
+      - name: Run Delta Chat's own suites against the fake relay
+        env:
+          CHATMAIL_DOMAIN: _relay.test
+          PYTHONPATH: ${{ github.workspace }}/python/src:${{ github.workspace }}/deltachat-rpc-client/src
+        run: |
+          sources=$(python3 scripts/check-coverage.py --list-source-dirs)
+          python3 -m coverage run --append --branch --source="$sources" \
+            -m pytest -p no:cacheprovider deltachat-rpc-client/tests python/tests
+
+      - name: Stop the fake relay
+        if: always()
+        run: sudo pkill -f fake_relay_serve.py || true
 
       # Runs even when the tests failed: a report that is missing or partial is
       # itself a failed gate, and the message says which figure and which file.

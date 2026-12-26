@@ -20,6 +20,7 @@ state outlives the test, and nothing leaves the loopback interface.
 """
 
 import base64
+import json
 import os
 import re
 import socket
@@ -660,6 +661,50 @@ class SmtpHandler(socketserver.StreamRequestHandler):
         self.wfile.flush()
 
 
+class NewAccountHandler(socketserver.BaseRequestHandler):
+    """One HTTPS connection to the account endpoint.
+
+    A chatmail relay hands out accounts at `POST /new`: the client sends an
+    empty body and gets an address and password back. Core posts there when it
+    configures from a `dcaccount:` QR code, and that is the path upstream's
+    suite uses, so the relay answers it the same way.
+    """
+
+    def handle(self) -> None:
+        data = b""
+        while b"\r\n\r\n" not in data:
+            chunk = self.request.recv(4096)
+            if not chunk:
+                return
+            data += chunk
+            if len(data) > 65536:
+                return
+        request_line = data.split(b"\r\n", 1)[0].decode(errors="replace")
+        if os.environ.get("FAKE_RELAY_VERBOSE"):
+            print("HTTPS <<", request_line, flush=True)
+        parts = request_line.split()
+        method = parts[0] if parts else ""
+        path = parts[1].split("?")[0] if len(parts) > 1 else ""
+        if method == "POST" and path == "/new":
+            address, password = self.server.relay.new_account()
+            body = json.dumps({"email": address, "password": password}).encode()
+            self.respond(b"200 OK", b"application/json", body)
+        elif method == "GET" and path in ("/", "/new"):
+            self.respond(b"200 OK", b"text/plain", b"fake chatmail relay\n")
+        else:
+            self.respond(b"404 Not Found", b"text/plain", b"not found\n")
+
+    def respond(self, status: bytes, content_type: bytes, body: bytes) -> None:
+        head = (
+            b"HTTP/1.1 " + status + CRLF
+            + b"Content-Type: " + content_type + CRLF
+            + b"Content-Length: " + str(len(body)).encode() + CRLF
+            + b"Connection: close" + CRLF
+            + CRLF
+        )
+        self.request.sendall(head + body)
+
+
 class Relay:
     """The fake relay: an IMAP server and an SMTP server over TLS, on loopback."""
 
@@ -672,6 +717,7 @@ class Relay:
         self.context = None
         self.imap = None
         self.smtp = None
+        self.https = None
 
     def make_certificate(self) -> None:
         subprocess.run(
@@ -687,13 +733,22 @@ class Relay:
         self.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         self.context.load_cert_chain(self.certificate, self.key)
 
-    def start(self) -> None:
+    def start(self, imap_port: int = 0, smtp_port: int = 0, https_port=None) -> None:
+        """Start the servers.
+
+        Ports default to zero, which lets the kernel pick them, so a test can
+        run the relay without privileges. The account endpoint only starts when
+        `https_port` is given, because the client only needs it for a
+        `dcaccount:` QR code, and that QR code needs the standard ports anyway.
+        """
         if self.context is None:
             self.make_certificate()
-        self.imap = self.serve(ImapHandler)
-        self.smtp = self.serve(SmtpHandler)
+        self.imap = self.serve(ImapHandler, imap_port)
+        self.smtp = self.serve(SmtpHandler, smtp_port)
+        if https_port is not None:
+            self.https = self.serve(NewAccountHandler, https_port)
 
-    def serve(self, handler):
+    def serve(self, handler, port: int = 0):
         relay = self
 
         class Server(socketserver.ThreadingTCPServer):
@@ -704,8 +759,9 @@ class Relay:
                 sock, address = self.socket.accept()
                 return relay.context.wrap_socket(sock, server_side=True), address
 
-        server = Server(("127.0.0.1", 0), handler)
+        server = Server(("127.0.0.1", port), handler)
         server.store = self.store
+        server.relay = relay
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         return server
@@ -718,6 +774,10 @@ class Relay:
     def smtp_port(self) -> int:
         return self.smtp.server_address[1]
 
+    @property
+    def https_port(self) -> int:
+        return self.https.server_address[1]
+
     def new_account(self, name: str | None = None) -> tuple[str, str]:
         name = name or f"user{len(self.store.accounts) + 1}"
         address = f"{name}@{self.domain}"
@@ -729,7 +789,7 @@ class Relay:
         return self.store.account(address).mailbox("INBOX")
 
     def stop(self) -> None:
-        for server in (self.imap, self.smtp):
+        for server in (self.imap, self.smtp, self.https):
             if server is not None:
                 server.shutdown()
                 server.server_close()
