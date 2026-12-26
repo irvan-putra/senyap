@@ -97,6 +97,16 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | `MAINTAINERS` | new file | the maintainer entry the identity files read |
 | `CONTRIBUTORS` | new file | the addresses allowed besides the maintainer's |
 | `AGENTS.md` | new file | the rules above and this table |
+| `ci/requirements-python-tests.txt` | new file | pins `pytest` and its dependencies by hash, so the coverage job can import Delta Chat's own pytest suites and the pytest plugin they load instead of leaving them at 0% for a tooling reason |
+| `.github/workflows/jsonrpc-client-release.yml` | new workflow | packs the TypeScript client and attaches the tarball and its sha256 to a release, because the fork publishes nothing to npm |
+| `scripts/test_client.py` | new script | drives the client event loop, hooks and command parsing with a fake account, so those files are measured without a relay |
+| `scripts/test_client_helpers.py` | new script | tests for the client's event filters and system-message parsers |
+| `scripts/test_account.py` | new script | drives the `Account` wrapper through a fake RPC client |
+| `scripts/test_chat_message.py` | new script | tests for `Chat`, `Message`, `Contact` and the account manager |
+| `scripts/test_rpc.py` | new script | tests for the JSON-RPC plumbing, driven with fake streams instead of a server |
+| `scripts/test_cli_runner.py` | new script | tests for the command line runner in `_utils` |
+| `scripts/test_events_extra.py` | new script | tests for the remaining event filters and `HookCollection` |
+| `scripts/test_check_event_types.py` | new script | tests for the event-type gate |
 | `.github/workflows/ci.yml` | four lines: a comment and `if: vars.CHATMAIL_DOMAIN != ''` on `rpc_python_tests` | those tests create real accounts on a chatmail relay, and the fork has none |
 | `deltachat-rpc-client/src/deltachat_rpc_client/const.py` | three `EventType` members: `PinnedMessagesChanged`, `EventChannelOverflow`, `IncomingWebxdcNotify` | the server sends these events and the client raised `ValueError` on each |
 | `README.md` | fork header above upstream's text | says what this fork is |

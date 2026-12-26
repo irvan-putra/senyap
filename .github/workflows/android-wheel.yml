@@ -37,7 +37,6 @@ permissions:
 
 env:
   RUST_VERSION: 1.99.0
-  NDK_VERSION: 27.0.12077973
   ANDROID_API: "21"
 
 jobs:
@@ -69,14 +68,25 @@ jobs:
           rustup override set "$RUST_VERSION"
           rustup target add "${{ matrix.triple }}"
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Install NDK ${{ env.NDK_VERSION }}
-        run: yes | sdkmanager "ndk;$NDK_VERSION" > /dev/null
+      # The runner image already carries an Android NDK. The setup action is not
+      # used: on 2026-12-26 it failed before any build ran, with
+      # `Warning: Failed to find package 'tools'` and
+      # `sdkmanager` exiting 1, so the NDK it would have installed never arrived.
+      # Taking the installed one keeps the build independent of that lookup.
+      - name: Use the runner's Android NDK
+        id: ndk
+        run: |
+          ndk="${ANDROID_NDK_LATEST_HOME:-}"
+          if [ -z "$ndk" ]; then
+            ndk=$(ls -d "$ANDROID_HOME"/ndk/* | sort -V | tail -1)
+          fi
+          test -d "$ndk"
+          echo "path=$ndk" >> "$GITHUB_OUTPUT"
+          grep -E 'Pkg.Revision' "$ndk/source.properties" || true
 
       - name: Build deltachat-rpc-server for ${{ matrix.target }}
         env:
-          NDK: ${{ env.ANDROID_HOME }}/ndk/${{ env.NDK_VERSION }}
+          NDK: ${{ steps.ndk.outputs.path }}
           TARGET: ${{ matrix.target }}
           TRIPLE: ${{ matrix.triple }}
         run: |
