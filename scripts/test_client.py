@@ -108,6 +108,7 @@ class HookRegistration(unittest.TestCase):
             pass
 
         c.add_hook(hook, NewMessage)
+        hook(NewMessage())
         self.assertEqual(c._should_process_messages, 1)
         c.remove_hook(hook, NewMessage)
         self.assertEqual(c._should_process_messages, 0)
@@ -119,6 +120,7 @@ class HookRegistration(unittest.TestCase):
             pass
 
         c.add_hook(hook, RawEvent)
+        hook(RawEvent())
         self.assertEqual(c._should_process_messages, 0)
 
     def test_add_hooks_iterable(self):

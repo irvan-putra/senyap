@@ -54,6 +54,13 @@ class FakeManager:
         return Account(self, 100 + self.added)
 
 
+class FakeRpcPrivateNames(unittest.TestCase):
+    def test_a_private_name_is_not_a_call(self):
+        rpc = FakeRpc()
+        with self.assertRaises(AttributeError):
+            rpc._not_a_method
+
+
 def make_account(results=None):
     manager = FakeManager(FakeRpc(results))
     return Account(manager, 1), manager

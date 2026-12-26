@@ -8,6 +8,7 @@ would: one TLS connection, tagged commands, and the replies read back.
 
 import importlib.util
 import pathlib
+import io
 import os
 import socket
 import ssl
@@ -103,6 +104,25 @@ class RelayTest(unittest.TestCase):
         self.assertIn("BYE", self.conn.read())
         self.assertIn("l1 OK", self.conn.read())
 
+    def test_a_command_before_login_is_refused(self):
+        conn = Connection(self.relay.imap_port)
+        try:
+            lines = conn.command("q1", 'LIST "" "*"')
+            self.assertIn("NO not authenticated", lines[0])
+        finally:
+            conn.close()
+
+    def test_a_connection_at_end_of_stream_raises_on_read(self):
+        conn = Connection(self.relay.imap_port)
+        real_reader = conn.reader
+        conn.reader = io.BytesIO(b"")
+        try:
+            with self.assertRaises(EOFError):
+                conn.read()
+        finally:
+            real_reader.close()
+            conn.socket.close()
+
     def test_a_malformed_command_is_refused(self):
         self.conn.send("nonsense")
         self.assertIn("BAD", self.conn.read())
@@ -186,6 +206,23 @@ class RelayTest(unittest.TestCase):
         self.assertTrue(self.conn.read().startswith("s1 OK"))
         lines = self.conn.command("s2", "STATUS INBOX (MESSAGES)")
         self.assertIn("* STATUS", lines[0])
+
+    def test_a_missing_uid_is_not_found(self):
+        mailbox = self.relay.inbox(self.address)
+        self.assertIsNone(mailbox.find(99))
+
+    def test_a_delivery_without_envelope_uses_the_headers(self):
+        self.relay.store.deliver(
+            f"To: {self.address}\r\nSubject: header only\r\n\r\nbody\r\n".encode()
+        )
+        self.assertEqual(len(self.relay.inbox(self.address).messages), 1)
+
+    def test_a_verbose_delivery_names_the_watchers(self):
+        with mock.patch.dict(os.environ, {"FAKE_RELAY_VERBOSE": "1"}):
+            with mock.patch("builtins.print") as printed:
+                self.relay.store.deliver(b"Subject: x\r\n\r\nx\r\n", [self.address])
+        lines = [call.args for call in printed.call_args_list if call.args]
+        self.assertTrue(any(line[0] == "DELIVER" for line in lines))
 
     def test_move_moves_a_message_between_mailboxes(self):
         self.deliver()

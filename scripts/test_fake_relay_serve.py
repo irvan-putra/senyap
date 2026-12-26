@@ -103,12 +103,6 @@ class AccountEndpointTest(unittest.TestCase):
 
 
 class RunnerRefusalsTest(unittest.TestCase):
-    def fail_message(self, *args, **kwargs):
-        with self.assertRaises(SystemExit) as caught:
-            fake_relay_serve.main(*args, **kwargs)
-        self.assertNotEqual(caught.exception.code, 0)
-        return caught.exception.code
-
     def test_a_domain_core_would_reject_fails(self):
         with mock.patch.object(sys, "argv", ["fake_relay_serve.py", "--domain", "relay.test"]):
             with self.assertRaises(SystemExit):

@@ -11,10 +11,7 @@ from deltachat_rpc_client.contact import Contact
 from deltachat_rpc_client.deltachat import DeltaChat
 from deltachat_rpc_client.message import Message
 
-try:  # imported as a module by `python -m unittest discover -s scripts`
-    from test_account import FakeRpc, make_account
-except ImportError:  # imported as scripts.test_chat_message
-    from scripts.test_account import FakeRpc, make_account
+from test_account import FakeRpc, make_account
 
 
 class ChatBasics(unittest.TestCase):

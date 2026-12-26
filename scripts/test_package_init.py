@@ -26,6 +26,7 @@ class GlobalPluginTest(unittest.TestCase):
                 pass
 
         plugin = Plugin()
+        plugin.dc_account_init(None)
         deltachat.register_global_plugin(plugin)
         manager = hookspec.Global._get_plugin_manager()
         self.assertIn(plugin, manager.get_plugins())
@@ -77,6 +78,8 @@ class VersionFallbackTest(unittest.TestCase):
             if name == "deltachat":
                 raise importlib.metadata.PackageNotFoundError(name)
             return real_version(name)
+
+        self.assertTrue(version("pytest"))
 
         # Reloading runs the module body again, which registers the events
         # plugin a second time unless it is taken out first.

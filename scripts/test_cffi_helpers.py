@@ -55,6 +55,7 @@ class CachedProperty(unittest.TestCase):
                 return 1
 
         self.assertEqual(Thing.value.__doc__, "the docs")
+        self.assertEqual(Thing().value, 1)
 
 
 class CharPointers(unittest.TestCase):

@@ -96,6 +96,7 @@ class Hooks(unittest.TestCase):
         def handler(event):
             return event
 
+        self.assertIsInstance(handler(RawEvent()), RawEvent)
         self.assertEqual(list(hooks), [(handler, RawEvent())])
 
     def test_on_accepts_filter_instance(self):
@@ -106,6 +107,7 @@ class Hooks(unittest.TestCase):
         def handler(event):
             return event
 
+        self.assertIsInstance(handler(RawEvent()), RawEvent)
         self.assertIn((handler, event_filter), list(hooks))
 
     def test_on_rejects_invalid_filter(self):
