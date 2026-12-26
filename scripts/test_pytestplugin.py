@@ -393,5 +393,73 @@ class RemoteBobFactory(unittest.TestCase):
         self.assertIn("ic=3", channel.send.call_args_list[0][0][0][2])
 
 
+class RemainingPluginPaths(unittest.TestCase):
+    def test_get_online_account_brings_it_online(self):
+        factory = pytestplugin.RPCAccountFactory(mock.Mock())
+        account = mock.Mock()
+        factory.new_configured_account = mock.Mock()
+        factory.new_configured_account.future = mock.Mock(
+            return_value=lambda: account
+        )
+        self.assertIs(factory.get_online_account(), account)
+        account.bring_online.assert_called_once()
+
+    def test_data_fixture_raises_when_no_directory_exists(self):
+        with mock.patch.object(pytestplugin.pathlib.Path, "parents", new=[]):
+            with self.assertRaisesRegex(Exception, "Data path cannot be found"):
+                pytestplugin.rpcdata.__wrapped__()
+
+    def test_find_path_on_windows(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            venv = pathlib.Path(tmp)
+            scripts = venv / "Scripts"
+            scripts.mkdir()
+            (scripts / "python.EXE").write_text("")
+            with mock.patch.object(pytestplugin.platform, "system", return_value="Windows"), \
+                    mock.patch.dict(os.environ, {"PATHEXT": ".EXE"}, clear=False):
+                found = pytestplugin.find_path(venv, "python")
+        self.assertTrue(found.endswith("python.EXE"))
+
+    def test_find_path_returns_none_when_nothing_matches(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            venv = pathlib.Path(tmp)
+            (venv / "bin").mkdir()
+            self.assertIsNone(pytestplugin.find_path(venv, "deltachat-rpc-server"))
+
+    def test_remote_bob_loop_sends_none_for_an_unserializable_result(self):
+        channel = mock.Mock()
+        channel.receive.side_effect = [
+            ("/tmp/accounts", "/tmp/venv/bin/deltachat-rpc-server", "dclogin://x"),
+            "alice-vcard",
+            "object()",
+        ]
+
+        def send(value):
+            if not isinstance(value, (str, type(None))):
+                raise TypeError("cannot serialize")
+            return None
+
+        channel.send.side_effect = send
+        rpc = mock.MagicMock()
+        bob = mock.Mock()
+        bob.import_vcard.return_value = ["alice"]
+        bob.self_contact.make_vcard.return_value = "bob-vcard"
+        dc = mock.Mock()
+        dc.add_account.return_value = bob
+        dc.rpc.get_system_info.return_value = {"deltachat_core_version": "2.69.0"}
+        module = mock.Mock()
+        module.Rpc = mock.Mock(return_value=rpc)
+        module.DeltaChat = mock.Mock(return_value=dc)
+        with mock.patch.dict(sys.modules, {"deltachat_rpc_client": module}):
+            with self.assertRaises(StopIteration):
+                pytestplugin.remote_bob_loop(channel)
+        self.assertIsNone(channel.send.call_args_list[-1][0][0])
+        self.assertIs(type(channel.send.call_args_list[-2][0][0]), object)
+
+
 if __name__ == "__main__":
     unittest.main()
