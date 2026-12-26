@@ -27,5 +27,12 @@ def install():
     ffi.NULL = CData()
     module.ffi = ffi
     module.lib = mock.MagicMock()
+    # The constants module reads `lib.DC_*` straight through, and a few of them
+    # are used in arithmetic (`flags |= ...`) or comparisons, where a mock will
+    # not do. These are the ones the tests need as numbers.
+    module.lib.DC_GCL_ADD_SELF = 1
+    module.lib.DC_QR_ERROR = 0
+    module.lib.DC_QR_ASK_VERIFYCONTACT = 1
+    module.lib.DC_QR_ASK_VERIFYGROUP = 2
     sys.modules["deltachat.capi"] = module
     return module
