@@ -162,6 +162,9 @@ jobs:
       - name: Run Delta Chat's own suites against the fake relay
         env:
           CHATMAIL_DOMAIN: _relay.test
+          # The backup transfer between two devices runs over iroh, and its
+          # own logs are the only place that says why it does not finish.
+          RUST_LOG: iroh=debug,dc_imex=debug
           PYTHONPATH: ${{ github.workspace }}/python/src:${{ github.workspace }}/deltachat-rpc-client/src
         run: |
           sources=$(python3 scripts/check-coverage.py --list-source-dirs)
