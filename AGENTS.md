@@ -26,12 +26,17 @@ is not upstream, and it must not behave like it. Read this file before you chang
 - `python3 scripts/check-event-types.py` - the Python client's `EventType` against the server's
   event definitions. CI runs it on every push and pull request
   (`.github/workflows/event-types.yml`). It needs nothing but the source tree.
-- `.github/workflows/coverage.yml` - the workspace tests under `cargo-llvm-cov`, gated at 100.
-  `scripts/check-coverage.py` is the gate: it fails unless lines, branches, functions and
-  regions (instructions) are all 100, for the total and for the product-only figure (test
-  files removed), and its failure names each figure that is short. `scripts/test_check_coverage.py`
-  tests the gate itself and runs first in that workflow, because a gate that silently passes
-  is worse than no gate.
+- `.github/workflows/coverage.yml` - the workspace tests under `cargo-llvm-cov`, with line and
+  branch coverage. It reports and does not gate: upstream's code is not ours to rewrite, so a
+  threshold there would go red for things only upstream can fix.
+- `.github/workflows/fork-coverage.yml` - every Python file in the repository under
+  `coverage.py`, gated at 100. `scripts/check-coverage.py` is the gate: it takes its file list
+  from `git ls-files '*.py'`, so Delta Chat's client files are in scope beside the fork's own
+  scripts, and fails unless statements, branches, functions and lines are all 100 for the total
+  and for the product-only figure (test files removed), naming each figure, file and measure that
+  is short. A tracked file the run did not measure at all fails it too: a gap is reported, not
+  exempted. `scripts/test_check_coverage.py` tests the gate itself, because a gate that silently
+  passes is worse than no gate.
 - upstream's `.github/workflows/ci.yml` - format, clippy, docs, typos and the test suites.
 
 ## Do not add load to anyone else's infrastructure
@@ -65,13 +70,16 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | Path | Change | Why |
 | --- | --- | --- |
 | `.github/workflows/build-rpc-server.yml` | new workflow | builds a static musl `deltachat-rpc-server` for linux x64 on demand and attaches it to a release |
-| `.github/workflows/coverage.yml` | new workflow | line, branch, function and region coverage for the workspace, gated at 100 for the total and the product-only figure |
-| `scripts/check-coverage.py` | new script | the coverage gate: fails unless all four measures are 100 for both figures, naming each figure that is short |
+| `.github/workflows/coverage.yml` | new workflow | line and branch coverage for the workspace, reported rather than gated because the code is upstream's |
+| `.gitignore` | two lines | the fork coverage run's `.coverage` data file and its JSON report are build output, not source |
+| `.github/workflows/fork-coverage.yml` | new workflow | runs the fork's tests under `coverage.py` and gates every Python file at 100 on statements, branches, functions and lines, for the total and the product-only figure |
+| `scripts/check-coverage.py` | new script | the gate: every tracked Python file at 100 on all four measures for both figures, naming each figure, file and measure that is short, and failing on a tracked file the run did not measure |
 | `scripts/test_check_coverage.py` | new script | tests for the coverage gate |
 | `.github/workflows/event-types.yml` | new workflow | runs `scripts/check-event-types.py` on every push |
 | `scripts/check-event-types.py` | new script | the event-type gate |
 | `.github/workflows/divergence-check.yml` | new workflow | runs `scripts/check-divergences.py` on every push |
-| `scripts/check-divergences.py` | new script | the gate that keeps this table honest |
+| `scripts/check-divergences.py` | new script | the gate that keeps this table honest: fails on a path that differs from upstream without a row, and reads a top-level file without an extension (`MAINTAINERS`, `CONTRIBUTORS`) by asking the tree |
+| `scripts/test_check_divergences.py` | new script | tests for the divergence check |
 | `.github/workflows/identity.yml` | new workflow | checks that every commit a push carries is authored and committed by someone `MAINTAINERS` or `CONTRIBUTORS` records, so a commit under an invented address cannot land |
 | `.github/workflows/contributors.yml` | new workflow | records the commit authors a push to `main` carries into `CONTRIBUTORS` |
 | `ci/record-contributor.py` | new script | what `contributors.yml` runs; refuses the address shapes an agent invents |

@@ -26,11 +26,26 @@ AGENTS = REPO / "AGENTS.md"
 HEADING = "## Divergences from upstream"
 
 
+def is_path_token(token: str) -> bool:
+    """Whether a backticked word in the table's first column names a path.
+
+    A path normally has a slash or a dot. A top-level file can have neither,
+    which is why `MAINTAINERS` and `CONTRIBUTORS` could not be listed at all: the
+    check only looked at the token's shape, so both files sat red from the day
+    they landed. Asking the tree settles it for the shapes the shape cannot.
+    """
+    return "/" in token or "." in token or (REPO / token).is_file()
+
+
 def listed_paths(text: str) -> list[str]:
     """Paths named in the first column of the divergence table."""
     if HEADING not in text:
         sys.exit(f"no '{HEADING}' section in {AGENTS}")
     section = text.split(HEADING, 1)[1]
+    # Only the table under this heading: a later section's tables are not the
+    # divergence table, and reading them would let a row that is not a path
+    # silence a path that is.
+    section = section.split("\n## ", 1)[0]
     paths = []
     for line in section.splitlines():
         stripped = line.strip()
@@ -40,7 +55,7 @@ def listed_paths(text: str) -> list[str]:
         if first.lower() == "path" or set(first) <= set("-: "):
             continue
         for token in re.findall(r"`([^`]+)`", first):
-            if "/" in token or "." in token:
+            if is_path_token(token):
                 paths.append(token)
     return paths
 

@@ -1,0 +1,65 @@
+name: Fork coverage
+
+# Every Python file in the repository, gated at 100 on statements, branches,
+# functions and lines, for the total and for the product-only figure.
+#
+# Delta Chat's own client files are in scope, not only the fork's scripts: the
+# fork's test drives the client through a fake relay instead of a real one, so
+# those files are exercised here. A file no test reaches is reported as a gap in
+# the failure, not left out of the measurement.
+#
+# The Rust library is not gated here. It is upstream's, `coverage.py` cannot see
+# it, and `coverage.yml` reports it without a threshold.
+#
+# Red from the first run on purpose. Most of this repository has no Python test
+# yet, and a gate added only once it can pass hides the gap for exactly as long as
+# the work takes; the failure names each figure, each file and each measure that is
+# short, so the red run says what to write.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    name: Every Python file at 100
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The gate tells the fork's own files from upstream's by asking git what
+          # upstream has, which needs history and needs upstream's main.
+          fetch-depth: 0
+          persist-credentials: false
+
+      # A read of a public repository, the same fetch divergence-check.yml makes.
+      # Nothing is sent upstream.
+      - name: Fetch upstream main
+        run: git fetch --no-tags --quiet https://github.com/chatmail/core main:refs/remotes/upstream/main
+
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install coverage
+        run: pip install coverage==7.16.2
+
+      - name: Run the fork's own tests under coverage
+        run: |
+          sources=$(python3 scripts/check-coverage.py --list-source-dirs)
+          python3 -m coverage run --branch --source="$sources" \
+            -m unittest discover -s scripts -p 'test_*.py'
+          python3 -m coverage json -o fork-coverage.json
+
+      # Runs even when the tests failed: a report that is missing or partial is
+      # itself a failed gate, and the message says which figure and which file.
+      - name: Gate the fork's own code at 100
+        if: always()
+        run: python3 scripts/check-coverage.py fork-coverage.json

@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Tests for scripts/check-coverage.py.
 
-The coverage gate is the thing that decides whether every other check is enough,
-so it carries its own check: a gate that silently passes is worse than no gate.
-The file name has a dash and cannot be imported as a module, so it is loaded by
-path.
+The gate is the thing that decides whether the repository's Python is checked
+enough, so it carries its own check: a gate that silently passes is worse than no
+gate. The file name has a dash and cannot be imported as a module, so it is loaded
+by path.
 
-    python3 scripts/test_check_coverage.py
+    python3 -m unittest discover -s scripts -p 'test_*.py'
+
+No `if __name__ == "__main__"` guard: the gate counts this file in its total
+figure, and a guard is a branch only one of whose arms can run.
 """
 
 import importlib.util
@@ -26,155 +29,186 @@ check_coverage = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(check_coverage)
 
 
-def entry(filename, **measures):
-    """One llvm-cov file entry; measures are (covered, count) pairs."""
-    summary = {}
-    for measure in check_coverage.MEASURES:
-        covered, count = measures.get(measure, (0, 0))
-        summary[measure] = {
-            "count": count,
-            "covered": covered,
-            "percent": 100.0 if count == 0 else covered * 100 / count,
-        }
-    return {"filename": filename, "summary": summary}
+def function(covered: int, total: int) -> dict:
+    return {"summary": {"covered_lines": covered, "num_statements": total}}
 
 
-def full(filename, n=10):
-    """An entry that is fully covered on every measure."""
-    return entry(filename, **{measure: (n, n) for measure in check_coverage.MEASURES})
+def entry(statements=(10, 10), branches=(4, 4), functions=(3, 3), lines=(12, 12)) -> dict:
+    """One coverage.py file entry; each measure is (covered, total)."""
+    covered_statements, total_statements = statements
+    covered_lines, _total_lines = lines
+    covered_branches, total_branches = branches
+    covered_functions, total_functions = functions
+    return {
+        "summary": {
+            "num_statements": total_statements,
+            "missing_lines": total_statements - covered_statements,
+            "covered_lines": covered_lines,
+            "num_branches": total_branches,
+            "covered_branches": covered_branches,
+        },
+        "functions": {
+            f"f{index}": function(1 if index < covered_functions else 0, 1)
+            for index in range(total_functions)
+        },
+    }
 
 
-def document(files):
-    return {"data": [{"files": files, "totals": {}}]}
+def document(files: dict) -> dict:
+    return {"files": files}
+
+
+def complete() -> dict:
+    return entry()
+
+
+class Scope(unittest.TestCase):
+    def test_every_tracked_python_file_is_in_scope(self):
+        tracked = check_coverage.tracked_python()
+        self.assertIn("scripts/check-coverage.py", tracked)
+        self.assertIn("deltachat-rpc-client/src/deltachat_rpc_client/account.py", tracked)
+        self.assertIn("deltachat-rpc-client/tests/conftest.py", tracked)
+        self.assertFalse(any(path.endswith(".rs") for path in tracked))
+
+    def test_source_dirs_cover_the_trees_that_hold_python(self):
+        sources = check_coverage.source_dirs().split(",")
+        self.assertIn("scripts", sources)
+        self.assertIn("deltachat-rpc-client/src", sources)
+        self.assertIn("python/src", sources)
+        self.assertEqual(sources, sorted(sources))
+        self.assertFalse(any(source.startswith("/") or source == "" for source in sources))
+
+    def test_a_missing_git_says_so(self):
+        saved = check_coverage.subprocess.run
+        check_coverage.subprocess.run = lambda *a, **k: subprocess.CompletedProcess(a, 128, "", "not a repo")
+        try:
+            with self.assertRaises(SystemExit) as raised:
+                check_coverage.tracked_python()
+        finally:
+            check_coverage.subprocess.run = saved
+        self.assertIn("cannot list the repository's Python files", str(raised.exception))
 
 
 class Paths(unittest.TestCase):
-    def test_test_directories(self):
-        for filename in [
-            "/repo/src/tests/mod.rs",
-            "/repo/src/receive_imf/tests/helpers.rs",
-            "/repo/deltachat-jsonrpc/tests/test_api.rs",
-            "/repo/benches/bench.rs",
-            "/repo/examples/example.rs",
-            "/repo/fuzz/fuzz_targets/target.rs",
+    def test_test_files(self):
+        for path in [
+            "scripts/test_check_coverage.py",
+            "deltachat-rpc-client/tests/conftest.py",
+            "deltachat-rpc-client/tests/test_calls.py",
+            "python/tests/test_1_online.py",
         ]:
-            self.assertTrue(check_coverage.is_test_file(filename), filename)
-
-    def test_test_file_names(self):
-        for filename in [
-            "/repo/src/imap/imap_tests.rs",
-            "/repo/src/smtp/smtp_tests.rs",
-            "/repo/src/tests.rs",
-        ]:
-            self.assertTrue(check_coverage.is_test_file(filename), filename)
+            self.assertTrue(check_coverage.is_test_file(path), path)
 
     def test_product_files(self):
-        for filename in [
-            "/repo/src/imap.rs",
-            "/repo/src/receive_imf/receive_imf.rs",
-            "/repo/src/chat/test_utils.rs",
-            "/repo/src/configure.rs",
+        for path in [
+            "scripts/check-coverage.py",
+            "ci/record-contributor.py",
+            "deltachat-rpc-client/src/deltachat_rpc_client/pytestplugin.py",
+            "python/src/deltachat/account.py",
         ]:
-            self.assertFalse(check_coverage.is_test_file(filename), filename)
-
-    def test_a_directory_named_like_a_test_file_is_not_a_test_file(self):
-        self.assertFalse(check_coverage.is_test_file("/repo/src/_tests/real.rs"))
+            self.assertFalse(check_coverage.is_test_file(path), path)
 
 
-class Figures(unittest.TestCase):
-    def test_total_and_product_only_differ_by_test_files(self):
-        files = [
-            full("/repo/src/lib.rs", 10),
-            full("/repo/src/imap/imap_tests.rs", 90),
-        ]
-        measured = check_coverage.figures(files)
-        self.assertEqual(measured["total"]["lines"], (100, 100))
-        self.assertEqual(measured["product-only"]["lines"], (10, 10))
-
-    def test_measures_are_summed_separately(self):
-        files = [
-            entry("/repo/src/a.rs", lines=(3, 4), branches=(1, 2), functions=(2, 2), regions=(5, 8)),
-            entry("/repo/src/b.rs", lines=(4, 4), branches=(2, 2), functions=(0, 1), regions=(3, 3)),
-        ]
-        measured = check_coverage.figures(files)["total"]
-        self.assertEqual(measured["lines"], (7, 8))
+class Measures(unittest.TestCase):
+    def test_the_four_measures_are_counted_apart(self):
+        measured = check_coverage.measures(
+            entry(statements=(6, 9), branches=(3, 4), functions=(2, 5), lines=(11, 14))
+        )
+        self.assertEqual(measured["statements"], (6, 9))
         self.assertEqual(measured["branches"], (3, 4))
-        self.assertEqual(measured["functions"], (2, 3))
-        self.assertEqual(measured["regions"], (8, 11))
+        self.assertEqual(measured["functions"], (2, 5))
+        self.assertEqual(measured["lines"], (11, 14))
 
-    def test_missing_measure_is_an_error_not_a_pass(self):
-        broken = {"filename": "/repo/src/a.rs", "summary": {"lines": {"count": 1, "covered": 1}}}
-        with self.assertRaises(KeyError):
-            check_coverage.summarise([broken])
+    def test_a_def_that_ran_without_its_body_is_not_a_covered_function(self):
+        measured = check_coverage.measures(entry(functions=(0, 2), lines=(10, 12)))
+        self.assertEqual(measured["functions"], (0, 2))
 
-    def test_empty_counts_are_complete(self):
+    def test_a_file_with_no_functions_is_complete_on_functions(self):
+        self.assertEqual(check_coverage.measures(entry(functions=(0, 0)))["functions"], (0, 0))
+
+    def test_percent(self):
         self.assertEqual(check_coverage.percent(0, 0), 100.0)
         self.assertEqual(check_coverage.percent(1, 4), 25.0)
 
+    def test_figures_are_summed_and_split(self):
+        files = {
+            "scripts/a.py": entry(statements=(4, 8)),
+            "scripts/test_a.py": entry(statements=(8, 8)),
+        }
+        measured = check_coverage.figures(files)
+        self.assertEqual(measured["total"]["statements"], (12, 16))
+        self.assertEqual(measured["product-only"]["statements"], (4, 8))
 
-class Report(unittest.TestCase):
+
+class Rows(unittest.TestCase):
     def test_every_figure_is_listed(self):
-        rows, short = check_coverage.report(check_coverage.figures([full("/repo/src/a.rs")]))
-        self.assertEqual(len(rows), 8)
+        lines, short = check_coverage.rows(check_coverage.figures({"scripts/a.py": complete()}))
+        self.assertEqual(len(lines), 8)
         self.assertEqual(short, [])
-        self.assertIn("total        lines", rows[0])
-        self.assertIn("product-only regions (instructions)", rows[7])
+        self.assertIn("total        statements", lines[0])
+        self.assertIn("product-only lines", lines[7])
 
-    def test_a_short_product_figure_is_named(self):
-        files = [entry("/repo/src/a.rs", lines=(9, 10))]
-        _, short = check_coverage.report(check_coverage.figures(files))
-        named = {(figure, measure) for figure, measure, *_ in short}
-        self.assertIn(("total", "lines"), named)
-        self.assertIn(("product-only", "lines"), named)
+    def test_per_file_rows_only_name_files_below_100(self):
+        files = {
+            "scripts/a.py": entry(statements=(1, 2)),
+            "scripts/b.py": complete(),
+            "scripts/test_a.py": entry(statements=(0, 2)),
+        }
+        detail = check_coverage.per_file_rows(files)
+        self.assertEqual(len(detail), 2)
+        self.assertIn("scripts/a.py", detail[0])
+        self.assertIn("statements 1/2", detail[0])
 
 
 class Gate(unittest.TestCase):
-    def run_gate(self, content, name="coverage-summary.json"):
+    def setUp(self):
+        self.saved = check_coverage.tracked_python
+        check_coverage.tracked_python = lambda: ["scripts/a.py", "scripts/test_a.py"]
+
+    def tearDown(self):
+        check_coverage.tracked_python = self.saved
+
+    def run_gate(self, content, extra=()):
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / name
+            path = Path(directory) / "fork-coverage.json"
             if content is not None:
                 path.write_text(content if isinstance(content, str) else json.dumps(content))
             out, err = io.StringIO(), io.StringIO()
             with redirect_stdout(out), redirect_stderr(err):
-                status = check_coverage.main(["check-coverage.py", str(path)])
+                status = check_coverage.main(["check-coverage.py", str(path), *extra])
         return status, out.getvalue(), err.getvalue()
 
     def test_all_eight_at_100_passes(self):
-        status, out, err = self.run_gate(document([full("/repo/src/a.rs"), full("/repo/src/a_tests.rs")]))
+        status, out, err = self.run_gate(
+            document({"scripts/a.py": complete(), "scripts/test_a.py": complete()})
+        )
         self.assertEqual(status, 0, err)
         self.assertIn("all eight figures are 100", out)
 
-    def test_one_uncovered_line_fails_and_names_the_figure(self):
-        status, _, err = self.run_gate(document([entry("/repo/src/a.rs", lines=(9, 10))]))
+    def test_a_short_measure_fails_and_is_named(self):
+        status, _, err = self.run_gate(
+            document({"scripts/a.py": entry(statements=(9, 10)), "scripts/test_a.py": complete()})
+        )
         self.assertEqual(status, 1)
-        self.assertIn("2 of 8 figures are below 100", err)
-        self.assertIn("product-only", err)
+        self.assertIn("4 of 8 figures are below 100", err)
+        self.assertIn("product-only statements", err)
         self.assertIn("1 of 10 uncovered", err)
 
     def test_the_product_figure_is_judged_apart_from_the_total(self):
         # Test files are covered by definition, so a gap in one product file
-        # shows up smaller in the total than in the product-only figure. Both
-        # are below 100 here, and the failure has to name both: a gate that
-        # only looked at the total would pass long after the product rotted.
-        files = [
-            entry("/repo/src/a.rs", branches=(7, 8)),
-            full("/repo/src/a_tests.rs", 100),
-        ]
+        # shows up smaller in the total than in the product-only figure, and the
+        # failure names both.
+        files = {"scripts/a.py": entry(branches=(7, 8)), "scripts/test_a.py": complete()}
         status, _, err = self.run_gate(document(files))
         self.assertEqual(status, 1)
-        self.assertIn("total        branches                 99.07%", err)
-        self.assertIn("product-only branches                 87.50%", err)
+        self.assertIn("total        branches", err)
+        self.assertIn("product-only branches", err)
 
-    def test_a_test_file_alone_does_not_make_a_product_gap_pass(self):
-        # Every measure of the product file is short; the test file is
-        # complete. The gate must still fail, and name every figure.
-        files = [
-            entry("/repo/src/a.rs", lines=(1, 2), branches=(0, 2), functions=(1, 3), regions=(2, 9)),
-            full("/repo/src/a_tests.rs", 500),
-        ]
-        status, _, err = self.run_gate(document(files))
-        self.assertEqual(status, 1)
-        self.assertIn("8 of 8 figures are below 100", err)
+    def test_a_file_the_run_did_not_measure_fails(self):
+        status, _, err = self.run_gate(document({"scripts/a.py": complete()}))
+        self.assertEqual(status, 2)
+        self.assertIn("did not measure them", err)
+        self.assertIn("scripts/test_a.py", err)
 
     def test_a_missing_report_fails_loudly(self):
         status, _, err = self.run_gate(None)
@@ -184,79 +218,66 @@ class Gate(unittest.TestCase):
     def test_a_broken_report_fails_loudly(self):
         status, _, err = self.run_gate("{not json")
         self.assertEqual(status, 2)
-        self.assertIn("not an llvm-cov summary", err)
+        self.assertIn("not a coverage.py JSON report", err)
 
-    def test_a_report_that_measures_nothing_fails_loudly(self):
-        status, _, err = self.run_gate(document([]))
+    def test_no_tracked_python_fails_loudly(self):
+        check_coverage.tracked_python = lambda: []
+        status, _, err = self.run_gate(document({}))
         self.assertEqual(status, 2)
-        self.assertIn("measures no files", err)
+        self.assertIn("tracks no Python", err)
 
-    def test_a_report_without_a_measure_fails_loudly(self):
-        files = [{"filename": "/repo/src/a.rs", "summary": {"lines": {"count": 1, "covered": 1}}}]
-        status, _, err = self.run_gate(document(files))
-        self.assertEqual(status, 2)
-        self.assertIn("no 'branches' in its summary", err)
+    def test_listing_the_source_dirs_prints_the_coverage_argument(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            status = check_coverage.main(["check-coverage.py", "--list-source-dirs"])
+        self.assertEqual(status, 0)
+        self.assertIn("scripts", out.getvalue().strip().split(","))
 
-    def test_the_report_path_defaults_to_the_working_directory(self):
-        self.assertEqual(check_coverage.DEFAULT_REPORT, "coverage-summary.json")
+    def test_listing_the_files_prints_one_per_line(self):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            status = check_coverage.main(["check-coverage.py", "--list-files"])
+        self.assertEqual(status, 0)
+        self.assertEqual(out.getvalue().split("\n")[:2], ["scripts/a.py", "scripts/test_a.py"])
 
 
 class CommandLine(unittest.TestCase):
     """Run the gate the way the workflow runs it, so its exit status is tested too."""
 
-    def run_script(self, *args):
+    def run_script(self, *args, cwd=None):
         return subprocess.run(
             [sys.executable, str(HERE / "check-coverage.py"), *args],
             capture_output=True,
             text=True,
+            cwd=cwd,
         )
 
-    def test_a_complete_report_exits_zero(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "coverage-summary.json"
-            path.write_text(json.dumps(document([full("/repo/src/a.rs")])))
-            result = self.run_script(str(path))
+    def test_listing_files_works_against_the_real_repository(self):
+        result = self.run_script("--list-files")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("all eight figures are 100", result.stdout)
+        self.assertIn("scripts/check-coverage.py", result.stdout.split("\n"))
 
-    def test_a_short_report_exits_one(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "coverage-summary.json"
-            path.write_text(json.dumps(document([entry("/repo/src/a.rs", lines=(1, 2))])))
-            result = self.run_script(str(path))
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("figures are below 100", result.stderr)
+    def test_listing_source_dirs_works_against_the_real_repository(self):
+        result = self.run_script("--list-source-dirs")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("scripts", result.stdout.strip().split(","))
 
     def test_a_missing_report_exits_two(self):
-        result = self.run_script("/nonexistent/coverage-summary.json")
+        result = self.run_script("/nonexistent/fork-coverage.json")
         self.assertEqual(result.returncode, 2)
         self.assertIn("does not exist", result.stderr)
 
     def test_running_the_file_as_a_program_exits_with_the_gate_status(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "coverage-summary.json"
-            path.write_text(json.dumps(document([entry("/repo/src/a.rs", lines=(1, 2))])))
-            argv = sys.argv
-            sys.argv = ["check-coverage.py", str(path)]
-            try:
-                with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as raised:
-                    runpy.run_path(str(HERE / "check-coverage.py"), run_name="__main__")
-            finally:
-                sys.argv = argv
-        self.assertEqual(raised.exception.code, 1)
+        argv = sys.argv
+        sys.argv = ["check-coverage.py", "/nonexistent/fork-coverage.json"]
+        try:
+            with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as raised:
+                runpy.run_path(str(HERE / "check-coverage.py"), run_name="__main__")
+        finally:
+            sys.argv = argv
+        self.assertEqual(raised.exception.code, 2)
 
     def test_the_default_report_name_is_used_without_an_argument(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "coverage-summary.json"
-            path.write_text(json.dumps(document([full("/repo/src/a.rs")])))
-            result = subprocess.run(
-                [sys.executable, str(HERE / "check-coverage.py")],
-                capture_output=True,
-                text=True,
-                cwd=directory,
-            )
-        self.assertEqual(result.returncode, 0, result.stderr)
-
-
-if __name__ == "__main__":
-    unittest.main()
+        result = self.run_script(cwd=str(HERE.parent))
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("fork-coverage.json", result.stderr)
