@@ -608,6 +608,7 @@ class SmtpHandler(socketserver.StreamRequestHandler):
         self.send(b"220 fake relay ESMTP")
         sender = None
         recipients: list[str] = []
+        self.account = None
         while True:
             line = self.rfile.readline()
             if not line:
@@ -622,14 +623,28 @@ class SmtpHandler(socketserver.StreamRequestHandler):
                 self.send(b"250-8BITMIME")
                 self.send(b"250 AUTH PLAIN LOGIN")
             elif upper.startswith("AUTH PLAIN"):
-                self.send(b"235 2.7.0 authentication successful")
+                parts = command.split(" ", 2)
+                if len(parts) > 2:
+                    self.authenticate_plain(parts[2])
+                else:
+                    self.send(b"334 ")
+                    self.authenticate_plain(self.rfile.readline().strip().decode())
             elif upper.startswith("AUTH LOGIN"):
                 self.send(b"334 VXNlcm5hbWU6")
-                self.rfile.readline()
+                user = self.decode(self.rfile.readline())
                 self.send(b"334 UGFzc3dvcmQ6")
-                self.rfile.readline()
-                self.send(b"235 2.7.0 authentication successful")
+                password = self.decode(self.rfile.readline())
+                self.accept_credentials(user, password)
             elif upper.startswith("MAIL FROM"):
+                match = re.search(r"<([^>]+)>", command)
+                address = match.group(1) if match else ""
+                # A chatmail relay only accepts mail from the account that
+                # authenticated: sending as somebody else is what it refuses.
+                # The tests rely on that, and so does anyone reading the relay
+                # as a stand-in for a real one.
+                if self.account and address and address.lower() != self.account.address.lower():
+                    self.send(b"550 5.7.1 sender address rejected")
+                    continue
                 sender = command
                 recipients = []
                 self.send(b"250 2.1.0 ok")
@@ -655,6 +670,36 @@ class SmtpHandler(socketserver.StreamRequestHandler):
                 self.send(b"250 2.0.0 ok")
             else:
                 self.send(b"250 2.0.0 ok")
+
+
+    def decode(self, line: bytes) -> str:
+        """Decode one base64 field of an AUTH exchange."""
+        try:
+            return base64.b64decode(line.strip() + b"===").decode(errors="replace")
+        except Exception:
+            return ""
+
+    def authenticate_plain(self, argument: str) -> None:
+        """Check AUTH PLAIN credentials against the accounts the relay holds."""
+        decoded = self.decode(argument.encode())
+        parts = decoded.split("\0")
+        if len(parts) < 3:
+            self.send(b"535 5.7.8 authentication failed")
+            return
+        self.accept_credentials(parts[1], parts[2])
+
+    def accept_credentials(self, user: str, password: str) -> None:
+        """Accept a login only when the account exists and the password matches.
+
+        A relay that accepts anything cannot be used to test what happens when a
+        send fails: the client would be told the message went out.
+        """
+        account = self.server.store.accounts.get(user)
+        if account is None or (account.password and account.password != password):
+            self.send(b"535 5.7.8 authentication failed")
+            return
+        self.account = account
+        self.send(b"235 2.7.0 authentication successful")
 
     def send(self, line: bytes) -> None:
         self.wfile.write(line + CRLF)

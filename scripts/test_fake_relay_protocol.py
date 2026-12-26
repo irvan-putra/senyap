@@ -230,7 +230,15 @@ class SmtpTest(unittest.TestCase):
         self.assertIn("220", conn.greeting)
         return conn
 
+    def authenticate(self, conn, address, password):
+        import base64
+
+        token = base64.b64encode(f"\0{address}\0{password}".encode()).decode()
+        conn.send(f"AUTH PLAIN {token}")
+        return conn.read()
+
     def test_a_message_is_accepted_and_delivered(self):
+        sender, sender_password = self.relay.new_account()
         address, _ = self.relay.new_account()
         conn = self.connect()
         conn.send("EHLO test")
@@ -238,9 +246,8 @@ class SmtpTest(unittest.TestCase):
         conn.read()
         conn.read()
         conn.read()
-        conn.send("AUTH PLAIN AGZvbwBiYXI=")
-        self.assertIn("235", conn.read())
-        conn.send("MAIL FROM:<sender@relay.test>")
+        self.assertIn("235", self.authenticate(conn, sender, sender_password))
+        conn.send(f"MAIL FROM:<{sender}>")
         self.assertIn("250", conn.read())
         conn.send(f"RCPT TO:<{address}>")
         self.assertIn("250", conn.read())
@@ -254,13 +261,35 @@ class SmtpTest(unittest.TestCase):
         self.assertEqual(len(self.relay.inbox(address).messages), 1)
 
     def test_auth_login_asks_for_both_parts(self):
+        import base64
+
+        address, password = self.relay.new_account()
         conn = self.connect()
         conn.send("AUTH LOGIN")
         self.assertIn("334", conn.read())
-        conn.send("Zm9v")
+        conn.send(base64.b64encode(address.encode()).decode())
         self.assertIn("334", conn.read())
-        conn.send("YmFy")
+        conn.send(base64.b64encode(password.encode()).decode())
         self.assertIn("235", conn.read())
+        conn.close()
+
+    def test_wrong_credentials_are_refused(self):
+        import base64
+
+        address, _ = self.relay.new_account()
+        conn = self.connect()
+        token = base64.b64encode(f"\0{address}\0wrong".encode()).decode()
+        conn.send(f"AUTH PLAIN {token}")
+        self.assertIn("535", conn.read())
+        conn.close()
+
+    def test_sending_as_another_account_is_refused(self):
+        sender, sender_password = self.relay.new_account()
+        other, _ = self.relay.new_account()
+        conn = self.connect()
+        self.authenticate(conn, sender, sender_password)
+        conn.send(f"MAIL FROM:<{other}>")
+        self.assertIn("550", conn.read())
         conn.close()
 
     def test_reset_and_an_unknown_command_are_accepted(self):
@@ -272,9 +301,11 @@ class SmtpTest(unittest.TestCase):
         conn.close()
 
     def test_a_dot_stuffed_line_is_unescaped(self):
+        sender, sender_password = self.relay.new_account()
         address, _ = self.relay.new_account()
         conn = self.connect()
-        conn.send("MAIL FROM:<sender@relay.test>")
+        self.authenticate(conn, sender, sender_password)
+        conn.send(f"MAIL FROM:<{sender}>")
         conn.read()
         conn.send(f"RCPT TO:<{address}>")
         conn.read()
