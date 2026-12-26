@@ -92,21 +92,68 @@ class RelayTest(unittest.TestCase):
         self.assertEqual(transports[0]["imapPort"], self.relay.imap_port)
         self.assertEqual(transports[0]["smtpPort"], self.relay.smtp_port)
 
-    def test_a_message_sent_through_the_relay_arrives(self):
-        sender, sender_address = self.new_account("sender")
-        recipient, recipient_address = self.new_account("recipient")
+    def joined_pair(self, prefix):
+        """Two accounts that have completed a SecureJoin over the relay."""
+        sender, sender_address = self.new_account(f"{prefix}-sender")
+        recipient, recipient_address = self.new_account(f"{prefix}-recipient")
         sender.bring_online()
         recipient.bring_online()
-
         # The join is a round trip through the relay: the request goes out, the
         # recipient answers, and only then does the sender hold a key. The chat the
         # join produced is the one to send in, and it says when it can send.
         chat = sender.secure_join(recipient.get_qr_code())
-        deadline_for_join = time.time() + 90
+        deadline = time.time() + 90
         while not chat.can_send():
-            if time.time() > deadline_for_join:
+            if time.time() > deadline:
                 raise AssertionError("the SecureJoin never completed: the chat still cannot send")
             time.sleep(2)
+        return sender, sender_address, recipient, recipient_address, chat
+
+    def wait_for_text(self, account, text, deadline=60):
+        """The message with this text, once the client has received it."""
+        end = time.time() + deadline
+        while time.time() < end:
+            for chat in account.get_chatlist():
+                for message in chat.get_messages():
+                    if message.get_snapshot().text == text:
+                        return message
+            time.sleep(0.5)
+        return None
+
+    def test_a_contact_and_a_chat_are_created_and_listed(self):
+        account, address = self.new_account("contacts")
+        other, other_address = self.new_account("other")
+        contact = account.create_contact(other_address, "Other Person")
+        chat = contact.create_chat()
+        self.assertEqual(contact.get_snapshot().address, other_address)
+        self.assertIn(chat.id, [entry.id for entry in account.get_chatlist()])
+        self.assertEqual(chat.get_basic_snapshot().name, "Other Person")
+
+    def test_config_round_trip(self):
+        account, _address = self.new_account("config")
+        account.set_config("displayname", "Fake Relay Tester")
+        self.assertEqual(account.get_config("displayname"), "Fake Relay Tester")
+
+    def test_a_file_message_is_sent_and_received(self):
+        sender, _sender_address, recipient, _recipient_address, chat = self.joined_pair("files")
+        path = Path(self.directory) / "note.txt"
+        path.write_text("a file through the fake relay\n")
+        chat.send_message(text="here is a file", file=str(path))
+        received = self.wait_for_text(recipient, "here is a file")
+        self.assertIsNotNone(received, "the recipient never saw the file message")
+        snapshot = received.get_snapshot()
+        self.assertEqual(snapshot.file_name, "note.txt")
+
+    def test_a_deleted_message_is_gone(self):
+        sender, _sender_address, recipient, _recipient_address, chat = self.joined_pair("deleted")
+        chat.send_message(text="this one is deleted")
+        received = self.wait_for_text(recipient, "this one is deleted")
+        self.assertIsNotNone(received)
+        recipient.delete_messages([received])
+        self.assertFalse(received.exists())
+
+    def test_a_message_sent_through_the_relay_arrives(self):
+        sender, sender_address, recipient, recipient_address, chat = self.joined_pair("message")
         chat.send_message(text="hello through the fake relay")
 
         deadline = time.time() + 60
