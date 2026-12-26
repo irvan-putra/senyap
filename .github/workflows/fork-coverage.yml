@@ -143,7 +143,7 @@ jobs:
       # lets core's own resolver find the domain.
       - name: Start the fake relay on chatmail's ports
         run: |
-          sudo python3 scripts/fake_relay_serve.py --domain _relay.test \
+          sudo FAKE_RELAY_VERBOSE=1 python3 scripts/fake_relay_serve.py --domain _relay.test \
             > "$RUNNER_TEMP/fake-relay.log" 2>&1 &
           for i in $(seq 1 30); do
             if sudo python3 scripts/fake_relay_serve.py --domain _relay.test --check-only; then
@@ -171,7 +171,11 @@ jobs:
           # on the relay cannot hold the job to its own limit.
           python3 -m coverage run --append --branch --source="$sources" \
             -m pytest -p no:cacheprovider -x -q --timeout=120 \
-            deltachat-rpc-client/tests python/tests
+            deltachat-rpc-client/tests python/tests || {
+              echo "---- the relay's last words ----"
+              tail -n 400 "$RUNNER_TEMP/fake-relay.log"
+              exit 1
+            }
 
       - name: Stop the fake relay
         if: always()
