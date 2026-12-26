@@ -44,7 +44,7 @@ jobs:
   coverage:
     name: Every Python file at 100
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
         with:
@@ -155,8 +155,13 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/python/src:${{ github.workspace }}/deltachat-rpc-client/src
         run: |
           sources=$(python3 scripts/check-coverage.py --list-source-dirs)
+          # -x for now: the first failure is what has to be read, and a suite
+          # that errors everywhere would otherwise spend the job's whole
+          # budget before printing one traceback. --timeout so a test waiting
+          # on the relay cannot hold the job to its own limit.
           python3 -m coverage run --append --branch --source="$sources" \
-            -m pytest -p no:cacheprovider deltachat-rpc-client/tests python/tests
+            -m pytest -p no:cacheprovider -x -q --timeout=120 \
+            deltachat-rpc-client/tests python/tests
 
       - name: Stop the fake relay
         if: always()

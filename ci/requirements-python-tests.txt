@@ -46,3 +46,10 @@ pkgconfig==1.6.0 \
 # WheelFile, so the test that drives it needs the package that writes wheels.
 wheel==0.48.0 \
     --hash=sha256:3217dcc807155e45db462d7ef2431f5ddda0d7273b700d05a67b271ceb1287ab
+
+# Delta Chat's own suites wait on a relay. A test that waits on something that
+# never comes would otherwise hold the job until its own timeout, which is what
+# happened: the run was cancelled at sixty minutes with the suite still going.
+# pytest-timeout turns that into a failing test with a traceback.
+pytest-timeout==2.4.0 \
+    --hash=sha256:c42667e5cdadb151aeb5b26d114aff6bdf5a907f176a007a30b940d3d865b5c2
