@@ -118,6 +118,7 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | `scripts/test_cffi_message.py` | new script | tests for the CFFI package's `Message` |
 | `scripts/test_cffi_chat.py` | new script | tests for the CFFI package's `Chat` |
 | `scripts/test_cffi_account.py` | new script | tests for the CFFI package's `Account` |
+| `scripts/test_cffi_event_thread.py` | new script | tests for the CFFI package's event thread and its event-to-hook mapping |
 | `scripts/cffi_stub.py` | new file | the one stand-in for `deltachat.capi` the CFFI helper tests share, so the package can be imported without a build of libdeltachat |
 | `.github/workflows/ci.yml` | four lines: a comment and `if: vars.CHATMAIL_DOMAIN != ''` on `rpc_python_tests` | those tests create real accounts on a chatmail relay, and the fork has none |
 | `deltachat-rpc-client/src/deltachat_rpc_client/const.py` | three `EventType` members: `PinnedMessagesChanged`, `EventChannelOverflow`, `IncomingWebxdcNotify` | the server sends these events and the client raised `ValueError` on each |
