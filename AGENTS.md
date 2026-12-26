@@ -95,6 +95,7 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | `scripts/test_package_init.py` | new script | tests for the package's own entry points: the global plugin registry, the command-line runner and the version fallback |
 | `scripts/test_build.py` | new script | tests for `python/src/deltachat/_build.py`: the build flags for a checkout and for an installed library, the header preprocess, and the CFFI builder |
 | `scripts/test_test_modules.py` | new script | runs every test module as a script, the way its own `__main__` guard allows, so that guard is measured rather than counted as a gap |
+| `scripts/test_release_scripts.py` | new script | tests for `check-dev-version.py` and `set_core_version.py`, each run against a throwaway tree so the checkout is never touched |
 | `.github/workflows/identity.yml` | new workflow | checks that every commit a push carries is authored and committed by someone `MAINTAINERS` or `CONTRIBUTORS` records, so a commit under an invented address cannot land |
 | `.github/workflows/contributors.yml` | new workflow | records the commit authors a push to `main` carries into `CONTRIBUTORS` |
 | `ci/record-contributor.py` | new script | what `contributors.yml` runs; refuses the address shapes an agent invents |
