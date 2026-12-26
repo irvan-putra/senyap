@@ -98,6 +98,17 @@ jobs:
           DCC_RS_TARGET: debug
         run: pip install ./python
 
+      # The bindings above land in site-packages, but both suites import the
+      # package from the tree, because the point of the gate is this checkout.
+      # The compiled extension has to sit beside the tree's Python sources for
+      # that import to work at all: without it `import deltachat` fails with
+      # "No module named 'deltachat.capi'" before a single test runs.
+      # `.gitignore` already covers the copy as build output.
+      - name: Put the compiled bindings beside the tree's sources
+        run: |
+          site=$(python3 -c "import sysconfig; print(sysconfig.get_paths()['purelib'])")
+          cp -v "$site"/deltachat/capi*.so python/src/deltachat/
+
       # The client under test is this repository's package, not a published one,
       # so it goes on the path rather than being installed over the server's own
       # dependency: `deltachat-rpc-client` pins a released client and would
