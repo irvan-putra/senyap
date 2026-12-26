@@ -17,6 +17,9 @@ is not upstream, and it must not behave like it. Read this file before you chang
 3. **Keep it easy to maintain.** Take upstream's code as it is. Add a file rather than edit
    theirs, and one line rather than a block. Every divergence goes in the table below, in the same
    commit that adds it.
+4. **Every commit and pull request names its issue.** Irvan's rule, set 2026-12-26: the title
+   carries the issue number it belongs to, short, like `Fix the empty navigation stack (#6)`.
+   When the title does not name it, the body links to the issue comment that explains the change.
 
 ## The checks
 
