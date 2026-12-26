@@ -53,6 +53,24 @@ class Documentation(unittest.TestCase):
         self.assertEqual(module.project, "Delta Chat")
 
 
+    def test_the_sphinx_callbacks_are_wired(self):
+        module = load("doc_conf", "python/doc/conf.py")
+        app = mock.Mock()
+        module.setup(app)
+        app.connect.assert_called_once_with("autodoc-skip-member", module.skip)
+        self.assertTrue(module.skip(app, "class", "name", object, True, mock.Mock()))
+
+
+    def test_the_guard_runs_main(self):
+        path = REPO / "python" / "examples" / "echo_and_quit.py"
+        source = path.read_text()
+        start = source.index('if __name__ == "__main__":')
+        guard = "\n" * source[:start].count("\n") + source[start:]
+        main = mock.Mock()
+        exec(compile(guard, str(path), "exec"), {"__name__": "__main__", "main": main})
+        main.assert_called_once_with()
+
+
 class BenchSetup(unittest.TestCase):
     """The setup bench is a pytest module, so its cases are called directly."""
 

@@ -148,6 +148,24 @@ class MessageTests(unittest.TestCase):
         lib.dc_msg_get_state.return_value = const.DC_STATE_OUT_FAILED
         self.assertTrue(self.message.is_out_failed())
 
+    def test_seen_and_mdn_received_states(self):
+        lib.dc_msg_get_id.return_value = 0
+        lib.dc_msg_get_state.return_value = const.DC_STATE_IN_SEEN
+        self.assertTrue(self.message.is_in_seen())
+        lib.dc_msg_get_state.return_value = const.DC_STATE_OUT_MDN_RCVD
+        self.assertTrue(self.message.is_out_mdn_received())
+
+    def test_state_is_read_from_a_fresh_copy_of_a_saved_message(self):
+        lib.dc_msg_get_id.return_value = 7
+        lib.dc_get_msg.return_value = ffi.CData()
+        lib.dc_msg_get_state.return_value = const.DC_STATE_IN_SEEN
+        self.assertTrue(self.message.is_in_seen())
+
+    def test_sender_chat_comes_from_the_sender_contact(self):
+        chat = mock.Mock()
+        self.message.get_sender_contact = mock.Mock(return_value=mock.Mock(get_chat=mock.Mock(return_value=chat)))
+        self.assertIs(self.message.get_sender_chat(), chat)
+
     def test_webxdc(self):
         lib.dc_get_webxdc_status_updates.return_value = b'{"serial": 1}'
         ffi.string.return_value = b'{"serial": 1}'
