@@ -624,8 +624,9 @@ class SmtpHandler(socketserver.StreamRequestHandler):
     """One SMTP submission connection."""
 
     def handle(self) -> None:
+        self.tag = f"s{self.server.next_connection():03d}"
         if os.environ.get("FAKE_RELAY_VERBOSE"):
-            print("SMTP connection", flush=True)
+            print(f"SMTP[{self.tag}] connection", flush=True)
         self.send(b"220 fake relay ESMTP")
         sender = None
         recipients: list[str] = []

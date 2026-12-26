@@ -173,7 +173,7 @@ jobs:
             -m pytest -p no:cacheprovider -x -q --timeout=120 \
             deltachat-rpc-client/tests python/tests || {
               echo "---- the relay's last words ----"
-              tail -n 1200 "$RUNNER_TEMP/fake-relay.log"
+              tail -n 3000 "$RUNNER_TEMP/fake-relay.log"
               exit 1
             }
 
