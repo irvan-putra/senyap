@@ -87,6 +87,7 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | `ci/push.sh` | new script | the push guard: makes a commit with the recorded identity and refuses to push one that carries any other |
 | `ci/install-hooks.sh` | new script | installs the pinned pre-commit and pre-push hooks from cetakan, and fails rather than exit 0 having installed nothing |
 | `ci/hooks.pin` | new file | the pinned cetakan hook revision and the sha256 digests the installer checks |
+| `ci/guards.pin` | new file | the guard digests the checks compare against, written by patuh's tools/sync_push_guard.py so a check reads this file and never the network |
 | `MAINTAINERS` | new file | the maintainer entry the identity files read |
 | `CONTRIBUTORS` | new file | the addresses allowed besides the maintainer's |
 | `AGENTS.md` | new file | the rules above and this table |
