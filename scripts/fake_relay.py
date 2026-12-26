@@ -382,10 +382,10 @@ class ImapHandler(socketserver.StreamRequestHandler):
             return [found] if found else []
         return []
 
-    def send_fetch(self, tag: str, message: Message, items: str) -> None:
+    def send_fetch(self, tag: str, message: Message, items: str, by_uid: bool = False) -> None:
         items_upper = items.upper()
         pieces = []
-        if "UID" in items_upper:
+        if "UID" in items_upper or by_uid:
             pieces.append(f"UID {message.uid}")
         if "FLAGS" in items_upper:
             pieces.append("FLAGS (" + " ".join(sorted(message.flags)) + ")")
@@ -423,7 +423,7 @@ class ImapHandler(socketserver.StreamRequestHandler):
             self.send(f"{tag} BAD UID FETCH needs a sequence and items".encode())
             return
         for message in self.uid_messages(sequence):
-            self.send_fetch(tag, message, items)
+            self.send_fetch(tag, message, items, by_uid=True)
         self.send(f"{tag} OK UID FETCH completed".encode())
 
     def do_store(self, tag: str, rest: str) -> None:

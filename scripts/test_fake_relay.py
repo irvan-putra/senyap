@@ -103,7 +103,18 @@ class RelayTest(unittest.TestCase):
         sender.secure_join(recipient.get_qr_code())
         contact = sender.create_contact(recipient_address, "Recipient")
         chat = contact.create_chat()
-        chat.send_message(text="hello through the fake relay")
+        # The join is a round trip through the relay: the request goes out, the
+        # recipient answers, and only then does the sender hold a key. So the send
+        # is retried until the join has landed rather than assumed to be instant.
+        deadline_for_join = time.time() + 90
+        while True:
+            try:
+                chat.send_message(text="hello through the fake relay")
+                break
+            except Exception as error:  # noqa: BLE001 - the join is what is awaited
+                if time.time() > deadline_for_join:
+                    raise AssertionError(f"the SecureJoin never completed: {error}") from error
+                time.sleep(2)
 
         deadline = time.time() + 60
         while time.time() < deadline:
