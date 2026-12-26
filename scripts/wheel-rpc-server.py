@@ -86,6 +86,7 @@ arch2tags = {
     "i686-linux": "manylinux_2_12_i686.manylinux2010_i686.musllinux_1_1_i686",
     "arm64-v8a-android": "android_21_arm64_v8a",
     "armeabi-v7a-android": "android_21_armeabi_v7a",
+    "x86_64-android": "android_21_x86_64",
     "win64": "win_amd64",
     "win32": "win32",
     # macOS versions for platform compatibility tags are taken from https://doc.rust-lang.org/rustc/platform-support.html

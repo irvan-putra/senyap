@@ -24,7 +24,7 @@ on:
   # else, and no API call is needed to start it.
   push:
     tags:
-      - "android-arm64-*"
+      - "android-*"
   workflow_dispatch:
     inputs:
       tag:
@@ -42,9 +42,21 @@ env:
 
 jobs:
   wheel:
-    name: aarch64-linux-android
+    name: ${{ matrix.target }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The two ABIs a consumer needs: arm64-v8a for phones, x86_64 for the
+          # emulator and for the x86_64 Android builds saku produces.
+          - target: aarch64-linux-android
+            arch: arm64-v8a-android
+            triple: aarch64-linux-android
+          - target: x86_64-linux-android
+            arch: x86_64-android
+            triple: x86_64-linux-android
     steps:
       - uses: actions/checkout@v7
         with:
@@ -55,32 +67,36 @@ jobs:
         run: |
           rustup toolchain install "$RUST_VERSION" --profile minimal
           rustup override set "$RUST_VERSION"
-          rustup target add aarch64-linux-android
+          rustup target add "${{ matrix.triple }}"
 
       - uses: android-actions/setup-android@v3
 
       - name: Install NDK ${{ env.NDK_VERSION }}
         run: yes | sdkmanager "ndk;$NDK_VERSION" > /dev/null
 
-      - name: Build deltachat-rpc-server for aarch64-linux-android
+      - name: Build deltachat-rpc-server for ${{ matrix.target }}
         env:
           NDK: ${{ env.ANDROID_HOME }}/ndk/${{ env.NDK_VERSION }}
+          TARGET: ${{ matrix.target }}
+          TRIPLE: ${{ matrix.triple }}
         run: |
           toolchain="$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin"
-          linker="$toolchain/aarch64-linux-android${ANDROID_API}-clang"
+          linker="$toolchain/${TRIPLE}${ANDROID_API}-clang"
           test -x "$linker"
-          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$linker"
-          export CC_aarch64_linux_android="$linker"
-          export AR_aarch64_linux_android="$toolchain/llvm-ar"
+          # Cargo's environment variable names uppercase the target with underscores.
+          suffix=$(echo "$TRIPLE" | tr '-' '_' | tr '[:lower:]' '[:upper:]')
+          export "CARGO_TARGET_${suffix}_LINKER=$linker"
+          export "CC_${TRIPLE//-/_}=$linker"
+          export "AR_${TRIPLE//-/_}=$toolchain/llvm-ar"
           cargo build --release --locked -p deltachat-rpc-server \
-            --target aarch64-linux-android --features vendored
-          file target/aarch64-linux-android/release/deltachat-rpc-server
+            --target "$TARGET" --features vendored
+          file "target/$TARGET/release/deltachat-rpc-server"
 
       - name: Pack the wheel
         run: |
           pip install wheel==0.48.0
-          python3 scripts/wheel-rpc-server.py arm64-v8a-android \
-            target/aarch64-linux-android/release/deltachat-rpc-server
+          python3 scripts/wheel-rpc-server.py "${{ matrix.arch }}" \
+            "target/${{ matrix.target }}/release/deltachat-rpc-server"
           ls -l ./*.whl
 
       - name: Attach the wheel and its hash to the release
