@@ -98,6 +98,11 @@ class AccountEndpointTest(unittest.TestCase):
         )
         self.assertEqual(json.loads(body)["delivered"], 1)
 
+    def test_a_query_without_an_address_names_nobody(self):
+        status, body = post(self.relay.https_port, "/idling", method="GET")
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(body), {"address": "", "idling": 0})
+
     def test_get_answers_a_health_line(self):
         status, body = post(self.relay.https_port, "/", method="GET")
         self.assertEqual(status, 200)

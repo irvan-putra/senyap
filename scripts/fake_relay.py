@@ -102,6 +102,11 @@ class Store:
         with self.lock:
             self.watchers.setdefault(address, []).append(handler)
 
+    def idling(self, address: str) -> int:
+        """How many of an address's connections are sitting in IDLE right now."""
+        with self.lock:
+            return sum(1 for handler in self.watchers.get(address, ()) if handler.idling)
+
     def account(self, address: str, password: str = "") -> Account:
         with self.lock:
             if address not in self.accounts:
@@ -597,6 +602,12 @@ class ImapHandler(socketserver.StreamRequestHandler):
     def do_setmetadata(self, tag: str, rest: str) -> None:
         self.send(f"{tag} NO METADATA not supported".encode())
 
+    def finish(self) -> None:
+        # A closed session must stop counting as idling: the store keeps the
+        # handler, so the flag is what says whether the connection is still there.
+        self.idling = False
+        super().finish()
+
     def notify_exists(self, mailbox) -> None:
         """Tell a connection that a mailbox grew.
 
@@ -770,19 +781,27 @@ class NewAccountHandler(socketserver.BaseRequestHandler):
             body = json.dumps({"email": address, "password": password}).encode()
             self.respond(b"200 OK", b"application/json", body)
         elif method == "GET" and path == "/deliveries":
-            query = parts[1].partition("?")[2]
-            address = ""
-            for pair in query.split("&"):
-                key, _, value = pair.partition("=")
-                if key == "address":
-                    address = urllib.parse.unquote(value)
+            address = self.address_in(parts[1])
             count = self.server.relay.store.deliveries.get(address, 0)
             body = json.dumps({"address": address, "delivered": count}).encode()
+            self.respond(b"200 OK", b"application/json", body)
+        elif method == "GET" and path == "/idling":
+            address = self.address_in(parts[1])
+            count = self.server.relay.store.idling(address)
+            body = json.dumps({"address": address, "idling": count}).encode()
             self.respond(b"200 OK", b"application/json", body)
         elif method == "GET" and path in ("/", "/new"):
             self.respond(b"200 OK", b"text/plain", b"fake chatmail relay\n")
         else:
             self.respond(b"404 Not Found", b"text/plain", b"not found\n")
+
+    def address_in(self, target: str) -> str:
+        """The address a request target names, or an empty string."""
+        for pair in target.partition("?")[2].split("&"):
+            key, _, value = pair.partition("=")
+            if key == "address":
+                return urllib.parse.unquote(value)
+        return ""
 
     def autoconfig(self, domain: str) -> str:
         """The settings a client should use for this domain.

@@ -31,6 +31,16 @@ def address_of(account):
     return transports[0]["addr"]
 
 
+def idling_at(address):
+    """Ask the relay how many connections for an address are sitting in IDLE."""
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    url = f"https://{DOMAIN}/idling?address=" + urllib.parse.quote(address, safe="")
+    with urllib.request.urlopen(url, timeout=10, context=context) as response:
+        return json.loads(response.read())["idling"]
+
+
 def delivered_to(address):
     """Ask the relay how many messages it has delivered to an address."""
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
@@ -91,6 +101,21 @@ class SecondDeviceTest(unittest.TestCase):
             address_of(second),
             address_of(first),
             "the clone is not on the same mailbox as the device it came from",
+        )
+
+        # A device that is still starting up selects INBOX, is told about a
+        # message between commands, and then idles without fetching it; a rename
+        # in that window measures the race rather than the device message. Wait
+        # until both devices are listening before renaming.
+        for _ in range(60):
+            if idling_at(address_of(first)) >= 2:
+                break
+            time.sleep(1)
+        self.assertGreaterEqual(
+            idling_at(address_of(first)),
+            2,
+            "the two devices never sat idle at the relay, so a device message "
+            "could not be delivered to a listening device",
         )
 
         before = delivered_to(address_of(first))

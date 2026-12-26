@@ -7,13 +7,17 @@ would: one TLS connection, tagged commands, and the replies read back.
 """
 
 import importlib.util
+import json
 import pathlib
 import io
 import os
 import socket
 import ssl
 import sys
+import time
 import unittest
+import urllib.parse
+import urllib.request
 from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -84,6 +88,18 @@ class RelayTest(unittest.TestCase):
     def tearDown(self):
         self.conn.close()
 
+    def idling_for(self, address):
+        """How many connections for an address the relay says are idling."""
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE
+        url = (
+            f"https://127.0.0.1:{self.relay.https_port}/idling?address="
+            + urllib.parse.quote(address, safe="")
+        )
+        with urllib.request.urlopen(url, timeout=10, context=context) as response:
+            return json.loads(response.read())["idling"]
+
     def deliver(self, text="hello"):
         self.relay.store.deliver(f"Subject: {text}\r\n\r\n{text}\r\n".encode(), [self.address])
 
@@ -98,6 +114,28 @@ class RelayTest(unittest.TestCase):
         self.assertTrue(self.conn.command("n1", "NOOP")[-1].startswith("n1 OK"))
         self.assertTrue(self.conn.command("n2", 'ID ("name" "x")')[-1].startswith("n2 OK"))
         self.assertIn('""', self.conn.command("n3", "NAMESPACE")[0])
+
+    def test_idling_counts_the_sessions_in_idle_for_an_address(self):
+        self.assertEqual(self.idling_for(self.address), 0)
+        self.conn.command("i1", 'SELECT "INBOX"')
+        self.conn.send("i2 IDLE")
+        self.assertEqual(self.conn.read(), "+ idling")
+        self.assertEqual(self.idling_for(self.address), 1)
+        self.conn.send("DONE")
+        self.assertIn("i2 OK", self.conn.read())
+        self.assertEqual(self.idling_for(self.address), 0)
+
+    def test_a_closed_session_stops_counting_as_idling(self):
+        self.conn.command("i1", 'SELECT "INBOX"')
+        self.conn.send("i2 IDLE")
+        self.assertEqual(self.conn.read(), "+ idling")
+        self.assertEqual(self.idling_for(self.address), 1)
+        self.conn.close()
+        self.conn = Connection(self.relay.imap_port)
+        # The session is dropped when the relay's thread reads the end of the
+        # socket, which is not the instant the client closes it.
+        time.sleep(0.5)
+        self.assertEqual(self.idling_for(self.address), 0)
 
     def test_logout_ends_the_session(self):
         self.conn.send("l1 LOGOUT")
