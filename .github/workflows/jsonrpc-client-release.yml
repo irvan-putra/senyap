@@ -1,0 +1,71 @@
+# Pack the TypeScript client (`@deltachat/jsonrpc-client`) and attach it to a
+# GitHub release, next to the `deltachat-rpc-server` binaries. Nothing is
+# published to npm: consumers install the packed tarball by URL with the
+# sha256 in SHA256SUMS, the way they already take the server binary.
+#
+# The tarball needs the Rust toolchain: `npm run build` runs
+# `generate-bindings`, which is `cargo test`, and that writes
+# `typescript/generated` from the Rust API definitions.
+
+name: Publish packed TypeScript client
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: false
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  pack:
+    name: Pack @deltachat/jsonrpc-client
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          show-progress: false
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Add Rust cache
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cache-bin: false
+
+      - name: Install dependencies without running scripts
+        working-directory: deltachat-jsonrpc-bindings/typescript
+        run: npm install --ignore-scripts
+
+      - name: Build the package
+        working-directory: deltachat-jsonrpc-bindings/typescript
+        run: npm run build
+
+      - name: Pack it and print the checksum
+        working-directory: deltachat-jsonrpc-bindings/typescript
+        run: |
+          npm pack .
+          sha256sum deltachat-jsonrpc-client-*.tgz | tee SHA256SUMS
+
+      - name: Attach the tarball to a release
+        working-directory: deltachat-jsonrpc-bindings/typescript
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          tag="jsonrpc-client-$(date -u +%Y%m%d-%H%M)"
+          gh release create "$tag" \
+            --repo "$REPO" \
+            --title "$tag" \
+            --notes "Packed @deltachat/jsonrpc-client from $SHA. Install the tarball by URL and check it against SHA256SUMS." \
+            deltachat-jsonrpc-client-*.tgz SHA256SUMS
+          gh release view "$tag" --repo "$REPO" --json assets --jq '.assets[] | "\(.name) \(.size) bytes"'
