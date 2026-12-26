@@ -95,6 +95,7 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | `scripts/test_package_init.py` | new script | tests for the package's own entry points: the global plugin registry, the command-line runner and the version fallback |
 | `scripts/test_build.py` | new script | tests for `python/src/deltachat/_build.py`: the build flags for a checkout and for an installed library, the header preprocess, and the CFFI builder |
 | `scripts/test_test_modules.py` | new script | runs every test module as a script, the way its own `__main__` guard allows, so that guard is measured rather than counted as a gap |
+| `scripts/distutils_stub.py` | new script | stands in the three `distutils` modules `_build.py` imports, because Python 3.13 has none and the build script cannot be imported without them |
 | `scripts/test_release_scripts.py` | new script | tests for `check-dev-version.py` and `set_core_version.py`, each run against a throwaway tree so the checkout is never touched |
 | `scripts/test_wheel_script.py` | new script | builds a wheel for a linux, a windows and an android tag in a throwaway tree and reads the archive it wrote |
 | `scripts/test_cleanup_devpi.py` | new script | drives the devpi cleanup against a session that answers from a table, with the `devpi` command recorded rather than run |
