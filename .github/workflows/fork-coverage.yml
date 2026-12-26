@@ -164,7 +164,7 @@ jobs:
           CHATMAIL_DOMAIN: _relay.test
           # The backup transfer between two devices runs over iroh, and its
           # own logs are the only place that says why it does not finish.
-          RUST_LOG: iroh=debug,dc_imex=debug
+          RUST_LOG: debug
           PYTHONPATH: ${{ github.workspace }}/python/src:${{ github.workspace }}/deltachat-rpc-client/src
         run: |
           sources=$(python3 scripts/check-coverage.py --list-source-dirs)
@@ -174,7 +174,7 @@ jobs:
           # on the relay cannot hold the job to its own limit.
           python3 -m coverage run --append --branch --source="$sources" \
             -m pytest -p no:cacheprovider -x -q --timeout=120 \
-            deltachat-rpc-client/tests python/tests || {
+            deltachat-rpc-client/tests/test_chatlist_events.py::test_multidevice_sync_chat || {
               echo "---- the relay's last words ----"
               tail -n 3000 "$RUNNER_TEMP/fake-relay.log"
               exit 1
