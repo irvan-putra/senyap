@@ -24,7 +24,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.sha }}
@@ -138,3 +138,27 @@ jobs:
             coverage-summary.json
             coverage-html/
           retention-days: 7
+      - name: Record this run's coverage in the repository
+        # The history lives where the work does: each repository with a gate writes its own
+        # point in its own run, and patuh reads those public files. One point per run, keyed on
+        # the run id, so a re-run cannot duplicate it. always(): a repository below its gate is
+        # the one whose history matters most. Not on pull_request: a PR head is a merge commit
+        # in a detached checkout, so there is nothing to push to.
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          test -f lcov.info || { echo "no lcov file found, so nothing was recorded"; exit 1; }
+          python3 tools/coverage_point.py --lcov lcov.info
+          git config user.name irvan-putra
+          git config user.email irvan.putra@gmail.com
+          git add coverage-history.json
+          if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi
+          git commit -q -m "chore: record this run's coverage"
+          if git push -q; then echo pushed; exit 0; fi
+          # Two runs of the same commit can race for this one file; take the remote record,
+          # re-apply this run's point (the appender is idempotent on the run id), push again.
+          git fetch -q origin main
+          git checkout -q origin/main -- coverage-history.json
+          python3 tools/coverage_point.py --lcov lcov.info
+          git add coverage-history.json
+          git commit -q -m "chore: record this run's coverage" || true
+          git push
