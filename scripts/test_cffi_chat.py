@@ -11,7 +11,7 @@ _install_capi_stub()
 from deltachat import const  # noqa: E402
 from deltachat.account import Account  # noqa: E402
 from deltachat.capi import ffi, lib  # noqa: E402
-from deltachat.chat import Chat  # noqa: E402
+from deltachat.chat import Chat, Location  # noqa: E402
 from deltachat.contact import Contact  # noqa: E402
 from deltachat.message import Message  # noqa: E402
 
@@ -233,6 +233,84 @@ class ChatTests(unittest.TestCase):
         lib.dc_add_contact_to_chat.return_value = 0
         with self.assertRaises(ValueError):
             self.chat.add_contact(contact)
+
+
+class ChatTailTests(unittest.TestCase):
+    def setUp(self):
+        self.account = make_account()
+        self.chat = Chat(self.account, 3)
+        lib.reset_mock()
+        lib.dc_msg_get_id.return_value = 9
+        ffi.string.return_value = b"path"
+
+    def test_remove_contact(self):
+        contact = Contact(self.account, 5)
+        self.account.get_contact = mock.Mock(return_value=contact)
+        lib.dc_remove_contact_from_chat.return_value = 1
+        self.assertIsNone(self.chat.remove_contact(5))
+        lib.dc_remove_contact_from_chat.return_value = 0
+        with self.assertRaises(ValueError):
+            self.chat.remove_contact(5)
+
+    def test_contacts_and_count(self):
+        lib.dc_array_get_cnt.return_value = 2
+        lib.dc_array_get_id.side_effect = [1, 2]
+        self.assertEqual([c.id for c in self.chat.get_contacts()], [1, 2])
+        lib.dc_array_get_cnt.return_value = 4
+        self.assertEqual(self.chat.num_contacts(), 4)
+
+    def test_profile_image(self):
+        lib.dc_set_chat_profile_image.return_value = 1
+        with mock.patch("os.path.exists", return_value=True):
+            self.chat.set_profile_image("/tmp/i.png")
+        lib.dc_set_chat_profile_image.return_value = 0
+        with mock.patch("os.path.exists", return_value=True):
+            with self.assertRaises(ValueError):
+                self.chat.set_profile_image("/tmp/i.png")
+        with self.assertRaises(ValueError):
+            self.chat.remove_profile_image()
+        lib.dc_set_chat_profile_image.return_value = 1
+        self.chat.remove_profile_image()
+        lib.dc_chat_get_profile_image.return_value = ffi.NULL
+        self.assertIsNone(self.chat.get_profile_image())
+        lib.dc_chat_get_profile_image.return_value = ffi.CData()
+        self.assertEqual(self.chat.get_profile_image(), "path")
+
+    def test_locations(self):
+        import datetime
+
+        lib.dc_is_sending_locations_to_chat.return_value = 1
+        self.assertTrue(self.chat.is_sending_locations())
+        self.chat.enable_sending_locations(60)
+        lib.dc_send_locations_to_chat.assert_called_once()
+        lib.dc_array_get_cnt.return_value = 1
+        lib.dc_array_get_latitude.return_value = 1.5
+        lib.dc_array_get_longitude.return_value = 2.5
+        lib.dc_array_get_accuracy.return_value = 10.0
+        lib.dc_array_get_timestamp.return_value = 1000
+        lib.dc_array_get_marker.return_value = ffi.NULL
+        locations = self.chat.get_locations(
+            contact=Contact(self.account, 5),
+            timestamp_from=datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc),
+        )
+        self.assertEqual(len(locations), 1)
+        self.assertEqual(locations[0].latitude, 1.5)
+        self.assertIsNone(locations[0].marker)
+        args = lib.dc_get_locations.call_args[0]
+        self.assertEqual(args[2], 5)
+        self.assertNotEqual(args[3], 0)
+        self.assertEqual(args[4], 0)
+
+    def test_location_equality(self):
+        import datetime
+
+        stamp = datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc)
+        first = Location(1.0, 2.0, 3.0, stamp, None)
+        second = Location(1.0, 2.0, 3.0, stamp, None)
+        self.assertEqual(first, second)
+        self.assertNotEqual(first, Location(0.0, 2.0, 3.0, stamp, None))
+        with self.assertRaises(AssertionError):
+            Location(1.0, 2.0, 3.0, "not a datetime", None)
 
 
 if __name__ == "__main__":
