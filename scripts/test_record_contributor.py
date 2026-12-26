@@ -117,6 +117,11 @@ class MaintainerShaped(unittest.TestCase):
     def test_own_name(self):
         self.assertEqual(self.check("other@example.net", "IRVAN PUTRA"), "the maintainer's own name")
 
+    def test_another_noreply_address(self):
+        self.assertIsNone(
+            self.check("999+someone-else@users.noreply.github.com", "Someone Else")
+        )
+
     def test_other_person(self):
         self.assertIsNone(self.check("someone@example.net", "Someone Else"))
 
@@ -428,38 +433,35 @@ class UnreadableFiles(Main):
 
 
 class EntryPoint(unittest.TestCase):
-    def test_running_as_script_exits_on_a_refusal(self):
-        import runpy
+    """The file's own `__main__` block, with `main` replaced.
 
-        with tempfile.TemporaryDirectory() as tmp:
-            event_path = pathlib.Path(tmp) / "event.json"
-            event_path.write_text(json.dumps({"pull_request": {"number": 1}}))
-            env = {
-                "GITHUB_REPOSITORY": "o/r",
-                "GITHUB_TOKEN": "t",
-                "GITHUB_EVENT_PATH": str(event_path),
-            }
-            with mock.patch.dict(os.environ, env, clear=False), mock.patch.object(
-                recorder, "call", return_value={"default_branch": "main"}
-            ):
-                with self.assertRaises(SystemExit):
-                    runpy.run_path(str(SCRIPT), run_name="__main__")
+    The block is executed on its own, padded so its lines keep their numbers in
+    the report. Running the whole file through `runpy` put it outside the
+    traced frame, and this file is a copy of patuh's guard whose digest
+    `ci/guards.pin` records, so it is never edited to make it testable: a copy
+    that drifted fails the identity check.
+    """
+
+    def run_guard(self, main):
+        source = SCRIPT.read_text()
+        start = source.index('if __name__ == "__main__":')
+        guard = "\n" * source[:start].count("\n") + source[start:]
+        namespace = {"__name__": "__main__", "main": main, "Refused": recorder.Refused}
+        with self.assertRaises(SystemExit) as caught:
+            exec(compile(guard, str(SCRIPT), "exec"), namespace)
+        return caught.exception
+
+    def test_a_refusal_becomes_a_message_and_a_failed_exit(self):
+        def main():
+            raise recorder.Refused("not this one")
+
+        self.assertIn("not this one", str(self.run_guard(main)))
+
+    def test_a_clean_run_exits_zero(self):
+        self.assertEqual(self.run_guard(lambda: 0).code, 0)
 
 
 if __name__ == "__main__":
     unittest.main()
 
 
-
-class EntryPointTest(unittest.TestCase):
-    def test_a_refusal_becomes_a_message_and_a_failed_exit(self):
-        with mock.patch.object(recorder, "main", side_effect=recorder.Refused("not this one")):
-            with self.assertRaises(SystemExit) as caught:
-                recorder.entry()
-        self.assertIn("not this one", str(caught.exception))
-
-    def test_a_clean_run_exits_zero(self):
-        with mock.patch.object(recorder, "main", return_value=0):
-            with self.assertRaises(SystemExit) as caught:
-                recorder.entry()
-        self.assertEqual(caught.exception.code, 0)
