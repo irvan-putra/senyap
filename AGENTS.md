@@ -91,6 +91,8 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | `scripts/test_fake_relay.py` | new script | drives the client through the fake relay: configure an account, and the message path that is still being made to work |
 | `scripts/fake_relay_serve.py` | new script | serves the fake relay on chatmail's own ports (443, 993, 465) with a hosts entry for an underscore domain, so Delta Chat's suites can configure accounts from a `dcaccount:` QR code offline; it fails loudly when a port or the hosts entry does not take rather than letting the suites run against nothing |
 | `scripts/test_fake_relay_serve.py` | new script | tests for that runner, mostly its refusals |
+| `python/src/deltachat/__init__.py` | the `sys.version_info >= (3, 8)` branch is gone; one plain `from importlib.metadata import ...` | the package requires Python 3.10, so the branch for older interpreters is dead code and no test can reach it; the gate says cover it or delete it |
+| `scripts/test_package_init.py` | new script | tests for the package's own entry points: the global plugin registry, the command-line runner and the version fallback |
 | `.github/workflows/identity.yml` | new workflow | checks that every commit a push carries is authored and committed by someone `MAINTAINERS` or `CONTRIBUTORS` records, so a commit under an invented address cannot land |
 | `.github/workflows/contributors.yml` | new workflow | records the commit authors a push to `main` carries into `CONTRIBUTORS` |
 | `ci/record-contributor.py` | new script | what `contributors.yml` runs; refuses the address shapes an agent invents |
