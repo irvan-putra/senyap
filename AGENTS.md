@@ -136,7 +136,6 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | `deltachat-rpc-client/src/deltachat_rpc_client/const.py` | three `EventType` members: `PinnedMessagesChanged`, `EventChannelOverflow`, `IncomingWebxdcNotify` | the server sends these events and the client raised `ValueError` on each |
 | `README.md` | fork header above upstream's text | says what this fork is |
 | `AI-DECLARATION.md` | new file | disclosure that the repository was built with AI assistance |
-| `old-details.md` | new file | archived pre-refresh repository details |
 | repository setting | upstream's `jsonrpc.yml` disabled | it configures real accounts on a chatmail relay, and the fork has none |
 | repository setting | `upload-docs.yml` disabled | it rsyncs to the `delta.chat` documentation hosts on every push |
 | repository setting | `deltachat-rpc-server.yml` disabled | on a published release it publishes to PyPI and npm and uploads release assets |
