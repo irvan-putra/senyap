@@ -155,6 +155,35 @@ jobs:
           echo "the fake relay did not come up; see the log above" >&2
           exit 1
 
+      # A measurement, not a test: the multidevice test hangs after a clone,
+      # and the question is whether a second device ends up with device sync
+      # enabled at all. `should_send_sync_msgs` needs `sync_msgs` and
+      # `bcc_self`, so this prints both, on both devices, after a real clone
+      # against the relay. Remove it once the question is answered.
+      - name: Probe the second-device setup
+        env:
+          CHATMAIL_DOMAIN: _relay.test
+          PYTHONPATH: ${{ github.workspace }}/python/src:${{ github.workspace }}/deltachat-rpc-client/src
+        run: |
+          python3 - <<'PROBE'
+          import os
+          import tempfile
+
+          from deltachat_rpc_client import DeltaChat, Rpc
+
+          accounts = tempfile.mkdtemp(prefix="probe-")
+          with Rpc(accounts_dir=accounts) as rpc:
+              dc = DeltaChat(rpc)
+              first = dc.add_account()
+              first.add_transport_from_qr(f"dcaccount:{os.environ['CHATMAIL_DOMAIN']}")
+              first.bring_online()
+              print("first   bcc_self", first.get_config("bcc_self"), "sync_msgs", first.get_config("sync_msgs"))
+              second = first.clone()
+              second.start_io()
+              print("first   after clone bcc_self", first.get_config("bcc_self"), "sync_msgs", first.get_config("sync_msgs"))
+              print("second  after clone bcc_self", second.get_config("bcc_self"), "sync_msgs", second.get_config("sync_msgs"))
+          PROBE
+
       # Delta Chat's own suites, as they are written: they configure accounts
       # from a `dcaccount:` QR code against the relay above. No expectation is
       # edited and no test is skipped; the numbers they report are the count of
