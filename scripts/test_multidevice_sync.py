@@ -12,6 +12,7 @@ relay rather than in the fork's own suite, which has no relay and skips here.
 
 import os
 import tempfile
+import time
 import unittest
 
 from deltachat_rpc_client import DeltaChat, Rpc
@@ -49,6 +50,28 @@ class SecondDeviceTest(unittest.TestCase):
         self.assertEqual(second.get_config("sync_msgs"), "1")
         self.assertEqual(first.get_config("bcc_self"), "1")
         self.assertEqual(second.get_config("bcc_self"), "1")
+
+    def test_a_config_change_reaches_the_second_device(self):
+        """A synced setting is the simplest device message there is.
+
+        If this passes, device messages travel over the relay and the problem
+        in `test_multidevice_sync_chat` is specific to the chat action; if it
+        fails, no device message is going anywhere and the relay or the send
+        is the place to look.
+        """
+        first = self.configured_account()
+        second = first.clone()
+        second.start_io()
+
+        first.set_config("displayname", "renamed on the first device")
+        deadline = time.time() + 120
+        seen = None
+        while time.time() < deadline:
+            seen = second.get_config("displayname")
+            if seen == "renamed on the first device":
+                break
+            time.sleep(2)
+        self.assertEqual(seen, "renamed on the first device")
 
     def test_the_two_devices_share_the_address(self):
         first = self.configured_account()
