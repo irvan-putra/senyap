@@ -167,7 +167,11 @@ jobs:
         run: |
           sources=$(python3 scripts/check-coverage.py --list-source-dirs)
           python3 -m coverage run --append --branch --source="$sources" \
-            scripts/test_multidevice_sync.py
+            scripts/test_multidevice_sync.py || {
+              echo "---- the relay's last words ----"
+              tail -n 3000 "$RUNNER_TEMP/fake-relay.log"
+              exit 1
+            }
 
       # Delta Chat's own suites, as they are written: they configure accounts
       # from a `dcaccount:` QR code against the relay above. No expectation is

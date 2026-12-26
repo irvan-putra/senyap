@@ -87,6 +87,11 @@ class SecondDeviceTest(unittest.TestCase):
         first = self.configured_account()
         second = first.clone()
         second.start_io()
+        self.assertEqual(
+            address_of(second),
+            address_of(first),
+            "the clone is not on the same mailbox as the device it came from",
+        )
 
         before = delivered_to(address_of(first))
         first.set_config("displayname", "renamed on the first device")
