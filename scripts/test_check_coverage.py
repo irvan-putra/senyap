@@ -123,6 +123,19 @@ class Measures(unittest.TestCase):
         measured = check_coverage.measures(entry(functions=(0, 2), lines=(10, 12)))
         self.assertEqual(measured["functions"], (0, 2))
 
+    def test_a_function_with_no_statements_is_complete(self):
+        # An abstract method or a pluggy hook spec is a docstring and a
+        # signature: no line in it can ever run, so there is nothing to cover.
+        # The other functions in the file are still judged on their bodies.
+        report = entry(functions=(1, 2))
+        report["functions"]["vacuous"] = function(0, 0)
+        self.assertEqual(check_coverage.measures(report)["functions"], (2, 3))
+
+    def test_a_file_whose_only_functions_have_no_statements_is_complete(self):
+        report = entry(functions=(0, 0))
+        report["functions"]["vacuous"] = function(0, 0)
+        self.assertEqual(check_coverage.measures(report)["functions"], (1, 1))
+
     def test_a_file_with_no_functions_is_complete_on_functions(self):
         self.assertEqual(check_coverage.measures(entry(functions=(0, 0)))["functions"], (0, 0))
 

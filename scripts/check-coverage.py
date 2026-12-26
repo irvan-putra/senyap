@@ -21,7 +21,9 @@ branches, functions and lines. `coverage.py` reports all four per file, so none
 of them is a synonym for another: a statement can span several lines and a line
 can hold several statements, a function counts as covered when any of its body
 ran (a `def` line that executed but whose body never ran is not covered), and
-branches are the arcs the tracer took.
+branches are the arcs the tracer took. A function with no statements at all - an
+abstract method, a pluggy hook specification - has no body that could run, so it
+is complete by definition rather than a gap.
 
 Two figures, because they answer different questions:
 
@@ -113,8 +115,16 @@ def measures(entry: dict) -> dict[str, tuple[int, int]]:
     summary = entry["summary"]
     statements = summary["num_statements"] - summary["missing_lines"]
     lines = summary["covered_lines"]
+    # A function is covered when any line of its body ran. A function with no
+    # statements at all has no body that could run: an abstract method or a
+    # pluggy hook specification is a docstring and a signature, and the body
+    # belongs to whatever implements it. Counting those as uncovered asks for a
+    # test of nothing, so they are complete by definition, the same way a file
+    # with no functions is complete on the functions measure.
     functions = sum(
-        1 for function in entry.get("functions", {}).values() if function["summary"]["covered_lines"] > 0
+        1
+        for function in entry.get("functions", {}).values()
+        if function["summary"]["num_statements"] == 0 or function["summary"]["covered_lines"] > 0
     )
     return {
         "statements": (statements, summary["num_statements"]),
