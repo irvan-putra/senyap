@@ -66,9 +66,6 @@ class FakeRpc:
         time.sleep(0.05)
         return self.events.pop(0)
 
-    def set_config(self, account_id, key, value):
-        self.calls.append(("set_config", account_id, key, value))
-
     def _add_or_update_transport(self, account_id, params):
         self.calls.append(("add_or_update_transport", account_id, params))
 
@@ -125,6 +122,13 @@ class CliRunnerTests(unittest.TestCase):
 
     def test_forever_never_stops(self):
         self.assertFalse(_forever(None))
+
+    def test_a_future_call_runs_when_it_is_called(self):
+        calls = []
+        call = _FutureCall(lambda value: calls.append(value) or value)
+        self.assertEqual(call(1), 1)
+        self.assertEqual(call.future(2)(), 2)
+        self.assertEqual(calls, [1, 2])
 
 
 if __name__ == "__main__":

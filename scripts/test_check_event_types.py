@@ -4,6 +4,7 @@ import importlib.util
 import pathlib
 import tempfile
 import unittest
+from unittest import mock
 
 SCRIPT = pathlib.Path(__file__).resolve().parent / "check-event-types.py"
 spec = importlib.util.spec_from_file_location("check_event_types", SCRIPT)
@@ -107,3 +108,17 @@ class Main(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EntryPointTest(unittest.TestCase):
+    def test_the_script_exits_zero_on_the_repository(self):
+        import importlib.util
+        import pathlib
+
+        path = pathlib.Path(__file__).resolve().parent / "check-event-types.py"
+        spec = importlib.util.spec_from_file_location("__main__", path)
+        module = importlib.util.module_from_spec(spec)
+        with mock.patch("builtins.print"):
+            with self.assertRaises(SystemExit) as caught:
+                spec.loader.exec_module(module)
+        self.assertEqual(caught.exception.code, 0)

@@ -47,9 +47,6 @@ class FakeStream:
     def close(self):
         pass
 
-    def read(self):
-        return b""
-
 
 class FakeProcess:
     def __init__(self, stdout_lines=(), write_error=None):

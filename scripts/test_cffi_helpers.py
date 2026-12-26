@@ -130,9 +130,7 @@ class Hookspec(unittest.TestCase):
     def test_every_hook_is_a_marker(self):
         from deltachat import hookspec
 
-        classes = [hookspec.PerAccount]
-        if hasattr(hookspec, "Global"):
-            classes.append(hookspec.Global)
+        classes = [hookspec.PerAccount, hookspec.Global]
         hooks = [
             name
             for cls in classes

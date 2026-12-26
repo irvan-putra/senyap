@@ -374,8 +374,13 @@ def main():
     return 0
 
 
-if __name__ == "__main__":
+def entry() -> None:
+    """Run `main`, turning a refusal into a message and a failed exit."""
     try:
         raise SystemExit(main())
     except Refused as refusal:
         raise SystemExit(f"record-contributor: {refusal}") from None
+
+
+if __name__ == "__main__":
+    entry()

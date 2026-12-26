@@ -448,3 +448,18 @@ class EntryPoint(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class EntryPointTest(unittest.TestCase):
+    def test_a_refusal_becomes_a_message_and_a_failed_exit(self):
+        with mock.patch.object(recorder, "main", side_effect=recorder.Refused("not this one")):
+            with self.assertRaises(SystemExit) as caught:
+                recorder.entry()
+        self.assertIn("not this one", str(caught.exception))
+
+    def test_a_clean_run_exits_zero(self):
+        with mock.patch.object(recorder, "main", return_value=0):
+            with self.assertRaises(SystemExit) as caught:
+                recorder.entry()
+        self.assertEqual(caught.exception.code, 0)
