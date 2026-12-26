@@ -84,7 +84,15 @@ jobs:
         run: |
           wheel=$(ls deltachat_rpc_server-*.whl)
           sha256sum "$wheel" > "$wheel.sha256"
-          gh release upload "$TAG" "$wheel" "$wheel.sha256" --clobber
+          # The release is created here when it does not exist yet, so a dispatch
+          # against a new tag is one action rather than two, and the tag always
+          # points at the commit whose wheel it carries.
+          if ! gh release view "$TAG" > /dev/null 2>&1; then
+            gh release create "$TAG" \
+              --title "deltachat-rpc-server android arm64" \
+              --notes "deltachat-rpc-server built for aarch64-linux-android, packaged as a wheel (py3-none-android_21_arm64_v8a), with its sha256 beside it. Pin the asset URL and the hash."
+          fi
+          gh release upload "$TAG" "$wheel" "$wheel".sha256 --clobber
           {
             echo "### $wheel"
             echo '```'
