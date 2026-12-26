@@ -494,5 +494,64 @@ class FactoryHelpersTests(unittest.TestCase):
         self.assertEqual(self.factory._finalizers, [bot.kill])
 
 
+class BotProcessTests(unittest.TestCase):
+    def make(self, lines):
+        popen = mock.Mock()
+        popen.stdout.readline.side_effect = list(lines) + [""]
+        bot = testplugin.BotProcess(popen, addr="a@b")
+        bot.stdout_thread.join(timeout=5)
+        return bot, popen
+
+    def test_reads_stdout_into_the_queue(self):
+        bot, popen = self.make(["one\n", "two\n"])
+        self.assertEqual(bot.qr, "one\n")
+        self.assertEqual(bot.stdout_queue.get(timeout=1), "two")
+        self.assertIsNone(bot.stdout_queue.get(timeout=1))
+
+    def test_kill_and_wait(self):
+        bot, popen = self.make([])
+        bot.kill()
+        popen.kill.assert_called_once()
+        bot.wait(timeout=1)
+        popen.wait.assert_called_once_with(timeout=1)
+
+    def test_fnmatch_lines_matches(self):
+        # The first line is taken as the invite link, so the pattern is matched
+        # against what comes after it.
+        bot, _ = self.make(["qr\n", "hello world\n"])
+        bot.fnmatch_lines("hello*")
+
+    def test_fnmatch_lines_raises_when_the_stream_ends(self):
+        bot, _ = self.make([])
+        with self.assertRaises(IOError):
+            bot.fnmatch_lines("nothing*")
+
+
+class SmallFixtureTests(unittest.TestCase):
+    def test_tmp_db_path(self):
+        tmpdir = mock.Mock()
+        tmpdir.join.return_value.strpath = "/tmp/test.db"
+        self.assertEqual(testplugin.tmp_db_path.__wrapped__(tmpdir), "/tmp/test.db")
+
+    def test_lp_printer(self):
+        printer = testplugin.lp.__wrapped__()
+        with mock.patch("builtins.print") as printed:
+            printer.sec("title")
+            printer.step("one")
+            printer.indent("text")
+        self.assertEqual(printed.call_count, 4)
+
+    def test_makereport_sets_the_phase_attribute(self):
+        item = mock.Mock(spec=["rep_setup"])
+        report = mock.Mock(when="setup")
+        outcome = mock.Mock()
+        outcome.get_result.return_value = report
+        generator = testplugin.pytest_runtest_makereport(item, None)
+        next(generator)
+        with self.assertRaises(StopIteration):
+            generator.send(outcome)
+        self.assertIs(item.rep_setup, report)
+
+
 if __name__ == "__main__":
     unittest.main()
