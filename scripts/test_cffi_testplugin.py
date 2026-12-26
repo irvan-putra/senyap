@@ -1,5 +1,6 @@
 """Offline tests for the CFFI package's pytest plugin."""
 
+import pathlib
 import types
 import unittest
 from unittest import mock
@@ -551,6 +552,59 @@ class SmallFixtureTests(unittest.TestCase):
         with self.assertRaises(StopIteration):
             generator.send(outcome)
         self.assertIs(item.rep_setup, report)
+
+
+class CffiDataFixtureTests(unittest.TestCase):
+    def test_missing_path_is_reported(self):
+        request = mock.Mock()
+        request.fspath.strpath = "/tmp/test_x.py"
+        data = testplugin.data.__wrapped__(request)
+        with mock.patch("builtins.print") as printed:
+            self.assertIsNone(data.get_path("nope/missing.txt"))
+        self.assertIn("WARNING", printed.call_args[0][0])
+
+    def test_read_path_reads_an_existing_file(self):
+        import tempfile
+
+        request = mock.Mock()
+        request.fspath.strpath = "/tmp/test_x.py"
+        data = testplugin.data.__wrapped__(request)
+        with tempfile.TemporaryDirectory() as tmp:
+            pathlib.Path(tmp, "file.txt").write_text("content")
+            data.paths = [tmp]
+            self.assertEqual(data.read_path("file.txt"), "content")
+            self.assertIsNone(data.read_path("missing.txt"))
+
+
+class PseudoConfiguredAccountTests(FactoryTests):
+    def test_pseudo_configured_account(self):
+        account = mock.Mock()
+        account._logid = "ac1"
+        account.is_configured.return_value = True
+        with mock.patch.object(
+            self.factory, "get_unconfigured_account", return_value=account
+        ), mock.patch.object(testplugin.lib, "dc_add_pseudo_transport") as add, \
+                mock.patch.object(self.factory, "_preconfigure_key") as key, \
+                mock.patch.object(self.factory._acsetup, "init_logging") as init:
+            result = self.factory.get_pseudo_configured_account()
+        self.assertIs(result, account)
+        add.assert_called_once()
+        key.assert_called_once_with(account)
+        init.assert_called_once_with(account)
+        account.set_config.assert_called_once_with("displayname", "ac1")
+
+    def test_pseudo_configured_account_with_a_passphrase(self):
+        account = mock.Mock()
+        account._logid = "ac1"
+        account.is_configured.return_value = True
+        with mock.patch.object(
+            self.factory, "get_unconfigured_account", return_value=account
+        ) as get, mock.patch.object(testplugin.lib, "dc_add_pseudo_transport"), \
+                mock.patch.object(self.factory, "_preconfigure_key"), \
+                mock.patch.object(self.factory._acsetup, "init_logging"):
+            self.factory.get_pseudo_configured_account("secret")
+        get.assert_called_once_with(closed=True)
+        account.open.assert_called_once_with("secret")
 
 
 if __name__ == "__main__":

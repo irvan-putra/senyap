@@ -178,5 +178,37 @@ class Tracker(unittest.TestCase):
         self.assertIsNone(self.tracker.wait_msg_delivered(message))
 
 
+class LoggerLineTests(unittest.TestCase):
+    def setUp(self):
+        self.account = FakeAccount()
+        self.logger = FFIEventLogger(self.account, logid="lid", init_time=0)
+
+    def test_main_thread_line(self):
+        with mock.patch.object(events.threading, "current_thread") as thread, \
+                mock.patch.object(events.time, "time", return_value=1.5), \
+                mock.patch("builtins.print") as printed:
+            thread.return_value.name = "MainThread"
+            self.logger.ac_log_line("hello")
+        text = printed.call_args[0][0]
+        self.assertIn("MAIN-lid", text)
+        self.assertIn("hello", text)
+
+    def test_warning_and_error_are_coloured_on_posix(self):
+        with mock.patch.object(events.os, "name", "posix"), \
+                mock.patch.object(events.time, "time", return_value=0), \
+                mock.patch("builtins.print") as printed:
+            self.logger.ac_log_line("DC_EVENT_WARNING boom")
+            self.assertIn("\033[93m", printed.call_args[0][0])
+            self.logger.ac_log_line("DC_EVENT_ERROR boom")
+            self.assertIn("\033[91m", printed.call_args[0][0])
+
+    def test_a_logger_without_a_logid(self):
+        logger = FFIEventLogger(self.account, init_time=0)
+        logger.logid = None
+        with mock.patch("builtins.print") as printed:
+            logger.ac_log_line("plain")
+        self.assertNotIn("-None", printed.call_args[0][0])
+
+
 if __name__ == "__main__":
     unittest.main()

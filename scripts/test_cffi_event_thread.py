@@ -176,5 +176,30 @@ class MappingTests(unittest.TestCase):
         self.assertEqual(self.mapped(FFIEvent("DC_EVENT_SOMETHING_ELSE", 1, 2)), [])
 
 
+class DispatchTests(unittest.TestCase):
+    def setUp(self):
+        self.thread, self.account = make_thread()
+
+    def test_mapped_events_call_their_hooks(self):
+        events.get_dc_event_name.__defaults__[0][45] = "DC_EVENT_CHAT_MODIFIED"
+        lib.dc_event_get_id.return_value = 45
+        lib.dc_event_has_string_data.return_value = 0
+        lib.dc_event_get_data2_int.return_value = 0
+        chat = mock.Mock()
+        self.account.chats[3] = chat
+        lib.dc_event_get_data1_int.return_value = 3
+        self.thread._process_event("event")
+        self.account._pm.hook.ac_chat_modified.assert_called_once_with(chat=chat)
+
+    def test_a_failing_mapped_hook_is_logged(self):
+        events.get_dc_event_name.__defaults__[0][46] = "DC_EVENT_CHAT_MODIFIED"
+        lib.dc_event_get_id.return_value = 46
+        lib.dc_event_get_data1_int.return_value = 3
+        self.account.chats[3] = mock.Mock()
+        self.account._pm.hook.ac_chat_modified.side_effect = RuntimeError("hook")
+        self.thread._process_event("event")
+        self.assertTrue(any("ac_chat_modified" in line for line in self.account.logged))
+
+
 if __name__ == "__main__":
     unittest.main()
