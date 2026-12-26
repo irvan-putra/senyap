@@ -138,6 +138,17 @@ class Store:
 class ImapHandler(socketserver.StreamRequestHandler):
     """One IMAP connection."""
 
+    def log(self, direction: str, text: str) -> None:
+        """Print one line of the conversation, tagged with this connection.
+
+        A test with two devices opens several connections at once, and without
+        the tag their commands are one interleaved stream that cannot be read.
+        """
+        if os.environ.get("FAKE_RELAY_VERBOSE"):
+            who = getattr(self, "tag", "?")
+            account = self.account.address if getattr(self, "account", None) else "-"
+            print(f"IMAP[{who} {account}] {direction} {text}", flush=True)
+
     def handle(self) -> None:
         self.account = None
         self.selected = None
@@ -147,6 +158,7 @@ class ImapHandler(socketserver.StreamRequestHandler):
         # SMTP thread while the IMAP thread may be writing, and two threads
         # writing one TLS socket corrupt the stream (bad record mac).
         self.write_lock = threading.Lock()
+        self.tag = f"{threading.get_ident() % 1000:03d}"
         self.send(b"* OK fake relay ready")
         while True:
             line = self.rfile.readline()
@@ -171,8 +183,7 @@ class ImapHandler(socketserver.StreamRequestHandler):
     # -- plumbing -------------------------------------------------------
 
     def parse(self, line: bytes):
-        if os.environ.get("FAKE_RELAY_VERBOSE"):
-            print("IMAP <<", line.decode(errors="replace"), flush=True)
+        self.log("<<", line.decode(errors="replace"))
         parts = line.split(b" ", 2)
         if len(parts) < 2:
             raise ValueError(line)
@@ -182,8 +193,7 @@ class ImapHandler(socketserver.StreamRequestHandler):
         return tag, command, rest
 
     def send(self, line: bytes) -> None:
-        if os.environ.get("FAKE_RELAY_VERBOSE"):
-            print("IMAP >>", line.decode(errors="replace"), flush=True)
+        self.log(">>", line.decode(errors="replace")[:160])
         with self.write_lock:
             self.wfile.write(line + CRLF)
             self.wfile.flush()

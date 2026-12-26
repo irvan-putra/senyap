@@ -8,10 +8,12 @@ would: one TLS connection, tagged commands, and the replies read back.
 
 import importlib.util
 import pathlib
+import os
 import socket
 import ssl
 import sys
 import unittest
+from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parent
 
@@ -213,6 +215,26 @@ class RelayTest(unittest.TestCase):
         self.assertIn("EXISTS", seen)
         self.conn.send("DONE")
         self.assertTrue(self.conn.read().startswith("i1 OK"))
+
+
+class VerboseLogTest(unittest.TestCase):
+    def test_the_log_tags_each_connection_with_its_account(self):
+        relay = fake_relay.Relay(domain=DOMAIN)
+        relay.start()
+        try:
+            with mock.patch.dict(os.environ, {"FAKE_RELAY_VERBOSE": "1"}):
+                conn = Connection(relay.imap_port)
+                address, password = relay.new_account()
+                with mock.patch("builtins.print") as printed:
+                    conn.command("a1", f'LOGIN "{address}" "{password}"')
+                    conn.command("a2", "CAPABILITY")
+                conn.close()
+        finally:
+            relay.stop()
+        lines = [call.args[0] for call in printed.call_args_list if call.args]
+        self.assertTrue(any("LOGIN" in line for line in lines))
+        self.assertTrue(any(address in line for line in lines))
+        self.assertTrue(any(line.startswith("IMAP[") for line in lines))
 
 
 class SmtpTest(unittest.TestCase):
