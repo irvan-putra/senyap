@@ -406,6 +406,54 @@ class RemoteBobFactory(unittest.TestCase):
         sent = channel.send.call_args_list[0][0][0]
         self.assertIn("dclogin://", sent[2])
 
+    def test_the_factory_keeps_pythonpath_out_of_the_worker(self):
+        # The worker must run the versioned client from its own venv, and the
+        # suite step exports PYTHONPATH for the coverage gate. A popen gateway
+        # inherits it, so it is popped for the spawn and put back afterwards.
+        seen = []
+        gateway = mock.Mock()
+        gateway.remote_exec.return_value = mock.Mock(
+            receive=mock.Mock(side_effect=["v2.69.0", "bob-vcard"] * 2),
+        )
+        execnet = types.ModuleType("execnet")
+
+        def makegateway(spec):
+            seen.append(os.environ.get("PYTHONPATH"))
+            return gateway
+
+        execnet.makegateway = makegateway
+        acf = mock.Mock()
+        acf.get_credentials.return_value = ("alice@relay.example", "pw")
+        alice = mock.Mock()
+        alice.import_vcard.return_value = [mock.Mock()]
+        acf.get_online_account.return_value = alice
+        get_env = mock.Mock(return_value=("/usr/bin/python", "/usr/bin/server"))
+        environment = {
+            key: value for key, value in os.environ.items() if key != "PYTHONPATH"
+        }
+        environment["PYTHONPATH"] = "/tree/src"
+        environment["CHATMAIL_DOMAIN"] = "relay.example"
+        with mock.patch.dict(sys.modules, {"execnet": execnet}), \
+                mock.patch.dict(os.environ, environment, clear=True):
+            factory = pytestplugin.alice_and_remote_bob.__wrapped__(
+                pathlib.Path("/tmp/remote-bob"), acf, get_env
+            )
+            factory("2.69.0")
+            # Put back: the gate still measures the tree everywhere else.
+            self.assertEqual(os.environ["PYTHONPATH"], "/tree/src")
+        self.assertEqual(seen, [None])
+
+        # And nothing is invented when the job did not set it at all.
+        seen.clear()
+        environment.pop("PYTHONPATH")
+        with mock.patch.dict(sys.modules, {"execnet": execnet}), \
+                mock.patch.dict(os.environ, environment, clear=True):
+            factory = pytestplugin.alice_and_remote_bob.__wrapped__(
+                pathlib.Path("/tmp/remote-bob"), acf, get_env
+            )
+            factory("2.69.0")
+            self.assertNotIn("PYTHONPATH", os.environ)
+
     def test_the_fixture_closes_every_gateway_it_opened(self):
         # The fixture opens one gateway per call and hands back only the eval
         # closure, so nothing in the test holds the gateway. Without this

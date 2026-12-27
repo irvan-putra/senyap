@@ -311,11 +311,25 @@ def alice_and_remote_bob(tmp_path, acf, get_core_python_env, request=None):
 
     def factory(core_version):
         python, rpc_server_path = get_core_python_env(core_version)
-        gw = makegateway(f"popen//python={python}")
-        gateways.append(gw)
+        # The worker runs the versioned client from its own venv, not the tree's.
+        # A popen gateway inherits this process's environment, and the fork's
+        # suite step exports PYTHONPATH so the coverage gate measures the tree:
+        # with it the worker imported the tree's client and drove the old server
+        # with it, which dies at bring_online -> wait_for_all_work_done, a method
+        # the old server never had (run 52125351653: 14 cross-core failures, every
+        # frame in the tree's client rather than in site-packages). Popped for the
+        # spawn and put back, so the gate still measures the tree everywhere else
+        # and nothing this fixture does outlives it.
+        saved_pythonpath = os.environ.pop("PYTHONPATH", None)
+        try:
+            gw = makegateway(f"popen//python={python}")
+            gateways.append(gw)
 
-        accounts_dir = str(tmp_path.joinpath("account1_venv1"))
-        channel = gw.remote_exec(remote_bob_loop)
+            accounts_dir = str(tmp_path.joinpath("account1_venv1"))
+            channel = gw.remote_exec(remote_bob_loop)
+        finally:
+            if saved_pythonpath is not None:
+                os.environ["PYTHONPATH"] = saved_pythonpath
 
         # old cores need "ic=3" to accept
         # the self-signed cert of an underscore domain
