@@ -1,0 +1,3000 @@
+IMAP[295 u9j2saken@_relay.test] >> A0006 OK IDLE terminated
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 34768)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 225, in handle
+    line = self.next_line()
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 255, in next_line
+    return self.rfile.readline()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+IMAP[297 -] >> * OK fake relay ready
+SMTP[s163] connection
+IMAP[297 -] << A0001 LOGIN "bseesxd32@_relay.test" "m4quBNT1HeJ06EIyIBDjlr"
+IMAP[297 bseesxd32@_relay.test] >> A0001 OK LOGIN completed
+IMAP[297 bseesxd32@_relay.test] << A0002 CAPABILITY
+IMAP[297 bseesxd32@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[297 bseesxd32@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << EHLO [127.0.0.1]
+SMTP << AUTH PLAIN AGJzZWVzeGQzMkBfcmVsYXkudGVzdABtNHF1Qk5UMUhlSjA2RUl5SUJEamxy
+IMAP[298 -] >> * OK fake relay ready
+IMAP[299 -] >> * OK fake relay ready
+IMAP[298 -] << A0001 LOGIN "u9j2saken@_relay.test" "WW8I4GpgwVr9p1VicCUPuh"
+IMAP[298 u9j2saken@_relay.test] >> A0001 OK LOGIN completed
+IMAP[298 u9j2saken@_relay.test] << A0002 CAPABILITY
+IMAP[298 u9j2saken@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[298 u9j2saken@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[299 -] << A0001 LOGIN "bseesxd32@_relay.test" "m4quBNT1HeJ06EIyIBDjlr"
+IMAP[299 bseesxd32@_relay.test] >> A0001 OK LOGIN completed
+IMAP[299 bseesxd32@_relay.test] << A0002 CAPABILITY
+IMAP[299 bseesxd32@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[299 bseesxd32@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[298 u9j2saken@_relay.test] << A0003 SELECT "INBOX"
+IMAP[298 u9j2saken@_relay.test] >> * 0 EXISTS
+IMAP[298 u9j2saken@_relay.test] >> * 0 RECENT
+IMAP[298 u9j2saken@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[298 u9j2saken@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[298 u9j2saken@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[298 u9j2saken@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[298 u9j2saken@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+IMAP[299 bseesxd32@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[299 bseesxd32@_relay.test] >> A0003 NO METADATA not supported
+IMAP[299 bseesxd32@_relay.test] << A0004 SELECT "INBOX"
+IMAP[299 bseesxd32@_relay.test] >> * 0 EXISTS
+IMAP[299 bseesxd32@_relay.test] >> * 0 RECENT
+IMAP[299 bseesxd32@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[299 bseesxd32@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[299 bseesxd32@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[299 bseesxd32@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[299 bseesxd32@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[298 u9j2saken@_relay.test] << A0004 IDLE
+IMAP[298 u9j2saken@_relay.test] >> + idling
+IMAP[299 bseesxd32@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[299 bseesxd32@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[299 bseesxd32@_relay.test] << A0006 IDLE
+IMAP[299 bseesxd32@_relay.test] >> + idling
+SMTP[s164] connection
+SMTP << EHLO [127.0.0.1]
+SMTP << AUTH PLAIN AG0zYWFhbmduZkBfcmVsYXkudGVzdAB0SWQ3VVpKZnhuMEtyZTJDaGN5a1JW
+SMTP << MAIL FROM:<m3aaangnf@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<bseesxd32@_relay.test>
+SMTP << RCPT TO:<u9j2saken@_relay.test>
+SMTP << DATA
+DELIVER u9j2saken@_relay.test watchers 3
+NOTIFY u9j2saken@_relay.test selected False idling False
+NOTIFY u9j2saken@_relay.test selected True idling False
+IMAP[295 u9j2saken@_relay.test] >> * 1 EXISTS
+NOTIFY u9j2saken@_relay.test selected True idling True
+IMAP[298 u9j2saken@_relay.test] >> * 1 EXISTS
+DELIVER bseesxd32@_relay.test watchers 2
+NOTIFY bseesxd32@_relay.test selected False idling False
+NOTIFY bseesxd32@_relay.test selected True idling True
+IMAP[299 bseesxd32@_relay.test] >> * 1 EXISTS
+IMAP[298 u9j2saken@_relay.test] >> A0004 OK IDLE terminated
+IMAP[299 bseesxd32@_relay.test] >> A0006 OK IDLE terminated
+IMAP[299 bseesxd32@_relay.test] << A0007 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[298 u9j2saken@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[299 bseesxd32@_relay.test] >> A0007 OK UID FETCH completed
+IMAP[298 u9j2saken@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[299 bseesxd32@_relay.test] << A0008 UID FETCH 1 (FLAGS BODY.PEEK[])
+IMAP[299 bseesxd32@_relay.test] >> A0008 OK UID FETCH completed
+IMAP[299 bseesxd32@_relay.test] << A0009 UID STORE 1 +FLAGS (\Deleted)
+IMAP[299 bseesxd32@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[299 bseesxd32@_relay.test] >> A0009 OK UID STORE completed
+IMAP[298 u9j2saken@_relay.test] << A0006 UID STORE 1 +FLAGS (\Deleted)
+IMAP[298 u9j2saken@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[298 u9j2saken@_relay.test] >> A0006 OK UID STORE completed
+IMAP[298 u9j2saken@_relay.test] << A0007 CLOSE
+IMAP[298 u9j2saken@_relay.test] >> A0007 OK CLOSE completed
+IMAP[298 u9j2saken@_relay.test] << A0008 SELECT "INBOX"
+IMAP[298 u9j2saken@_relay.test] >> * 0 EXISTS
+IMAP[298 u9j2saken@_relay.test] >> * 0 RECENT
+IMAP[298 u9j2saken@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[298 u9j2saken@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[298 u9j2saken@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[298 u9j2saken@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[298 u9j2saken@_relay.test] >> A0008 OK [READ-WRITE] SELECT completed
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 34796)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 225, in handle
+    line = self.next_line()
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 255, in next_line
+    return self.rfile.readline()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+IMAP[300 -] >> * OK fake relay ready
+SMTP << MAIL FROM:<m3aaangnf@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<bseesxd32@_relay.test>
+SMTP << RCPT TO:<u9j2saken@_relay.test>
+SMTP << DATA
+DELIVER u9j2saken@_relay.test watchers 3
+NOTIFY u9j2saken@_relay.test selected False idling False
+NOTIFY u9j2saken@_relay.test selected True idling False
+IMAP[295 u9j2saken@_relay.test] >> * 1 EXISTS
+NOTIFY u9j2saken@_relay.test selected True idling False
+IMAP[298 u9j2saken@_relay.test] >> * 1 EXISTS
+DELIVER bseesxd32@_relay.test watchers 2
+NOTIFY bseesxd32@_relay.test selected False idling False
+NOTIFY bseesxd32@_relay.test selected True idling False
+IMAP[299 bseesxd32@_relay.test] >> * 2 EXISTS
+IMAP[300 -] << A0001 LOGIN "bseesxd32@_relay.test" "m4quBNT1HeJ06EIyIBDjlr"
+IMAP[300 bseesxd32@_relay.test] >> A0001 OK LOGIN completed
+IMAP[300 bseesxd32@_relay.test] << A0002 CAPABILITY
+IMAP[300 bseesxd32@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[300 bseesxd32@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[300 bseesxd32@_relay.test] << A0003 SELECT "INBOX"
+IMAP[300 bseesxd32@_relay.test] >> * 2 EXISTS
+IMAP[300 bseesxd32@_relay.test] >> * 2 RECENT
+IMAP[300 bseesxd32@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[300 bseesxd32@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[300 bseesxd32@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[300 bseesxd32@_relay.test] >> * OK [UIDNEXT 3] next UID
+IMAP[300 bseesxd32@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+IMAP[300 bseesxd32@_relay.test] << A0004 UID FETCH 2:501 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[300 bseesxd32@_relay.test] >> A0004 OK UID FETCH completed
+IMAP[300 bseesxd32@_relay.test] << A0005 UID FETCH 2 (FLAGS BODY.PEEK[])
+IMAP[300 bseesxd32@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[300 bseesxd32@_relay.test] << A0006 UID STORE 1:2 +FLAGS (\Deleted)
+IMAP[300 bseesxd32@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[300 bseesxd32@_relay.test] >> * 2 FETCH (FLAGS (\Deleted))
+IMAP[300 bseesxd32@_relay.test] >> A0006 OK UID STORE completed
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+SMTP[s165] connection
+IMAP[301 -] >> * OK fake relay ready
+IMAP[301 -] << A0001 LOGIN "kopwq1v0l@_relay.test" "g38DqAAX8ZjeLS5zIkMVnK"
+SMTP << EHLO [127.0.0.1]
+IMAP[301 kopwq1v0l@_relay.test] >> A0001 OK LOGIN completed
+IMAP[301 kopwq1v0l@_relay.test] << A0002 CAPABILITY
+IMAP[301 kopwq1v0l@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[301 kopwq1v0l@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << AUTH PLAIN AGtvcHdxMXYwbEBfcmVsYXkudGVzdABnMzhEcUFBWDhaamVMUzV6SWtNVm5L
+IMAP[302 -] >> * OK fake relay ready
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 34848)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 223, in handle
+    self.send(b"* OK fake relay ready")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 270, in send
+    self.wfile.write(line + CRLF)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1263, in sendall
+    v = self.send(byte_view[count:])
+  File "/usr/lib/python3.14/ssl.py", line 1232, in send
+    return self._sslobj.write(data)
+           ~~~~~~~~~~~~~~~~~~^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+IMAP[303 -] >> * OK fake relay ready
+SMTP[s166] connection
+SMTP << EHLO [127.0.0.1]
+IMAP[303 -] << A0001 LOGIN "9su1vd75r@_relay.test" "dSxBCw6SFH5ZBmyhCdamOo"
+IMAP[303 9su1vd75r@_relay.test] >> A0001 OK LOGIN completed
+IMAP[303 9su1vd75r@_relay.test] << A0002 CAPABILITY
+IMAP[303 9su1vd75r@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[303 9su1vd75r@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << AUTH PLAIN ADlzdTF2ZDc1ckBfcmVsYXkudGVzdABkU3hCQ3c2U0ZINVpCbXloQ2RhbU9v
+SMTP[s167] connection
+IMAP[304 -] >> * OK fake relay ready
+SMTP << EHLO [127.0.0.1]
+IMAP[304 -] << A0001 LOGIN "nappnu90t@_relay.test" "t1dMzvhQncw2NreL2nDxc2"
+IMAP[304 nappnu90t@_relay.test] >> A0001 OK LOGIN completed
+IMAP[304 nappnu90t@_relay.test] << A0002 CAPABILITY
+IMAP[304 nappnu90t@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[304 nappnu90t@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << AUTH PLAIN AG5hcHBudTkwdEBfcmVsYXkudGVzdAB0MWRNenZoUW5jdzJOcmVMMm5EeGMy
+IMAP[305 -] >> * OK fake relay ready
+IMAP[306 -] >> * OK fake relay ready
+IMAP[307 -] >> * OK fake relay ready
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 34906)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 34922)
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 34892)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 225, in handle
+    line = self.next_line()
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 255, in next_line
+    return self.rfile.readline()
+           ~~~~~~~~~~~~~~~~~~~^^
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 225, in handle
+    line = self.next_line()
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 255, in next_line
+    return self.rfile.readline()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IMAP[308 -] >> * OK fake relay ready
+  File "/usr/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 225, in handle
+    line = self.next_line()
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 255, in next_line
+    return self.rfile.readline()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+BrokenPipeError: [Errno 32] Broken pipe
+  File "/usr/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+----------------------------------------
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 34936)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 225, in handle
+    line = self.next_line()
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 255, in next_line
+    return self.rfile.readline()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+IMAP[309 -] >> * OK fake relay ready
+IMAP[309 -] << A0001 LOGIN "kopwq1v0l@_relay.test" "g38DqAAX8ZjeLS5zIkMVnK"
+IMAP[309 kopwq1v0l@_relay.test] >> A0001 OK LOGIN completed
+IMAP[309 kopwq1v0l@_relay.test] << A0002 CAPABILITY
+IMAP[309 kopwq1v0l@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[309 kopwq1v0l@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[309 kopwq1v0l@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[309 kopwq1v0l@_relay.test] >> A0003 NO METADATA not supported
+IMAP[309 kopwq1v0l@_relay.test] << A0004 SELECT "INBOX"
+IMAP[309 kopwq1v0l@_relay.test] >> * 0 EXISTS
+IMAP[309 kopwq1v0l@_relay.test] >> * 0 RECENT
+IMAP[309 kopwq1v0l@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[309 kopwq1v0l@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[309 kopwq1v0l@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[309 kopwq1v0l@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[309 kopwq1v0l@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[309 kopwq1v0l@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[309 kopwq1v0l@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[309 kopwq1v0l@_relay.test] << A0006 IDLE
+IMAP[309 kopwq1v0l@_relay.test] >> + idling
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+IMAP[310 -] >> * OK fake relay ready
+SMTP[s168] connection
+IMAP[310 -] << A0001 LOGIN "jy8fvtjr9@_relay.test" "SHHaKEhWwOL36SKOTuNIdp"
+IMAP[310 jy8fvtjr9@_relay.test] >> A0001 OK LOGIN completed
+IMAP[310 jy8fvtjr9@_relay.test] << A0002 CAPABILITY
+IMAP[310 jy8fvtjr9@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[310 jy8fvtjr9@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << EHLO [127.0.0.1]
+SMTP << AUTH PLAIN AGp5OGZ2dGpyOUBfcmVsYXkudGVzdABTSEhhS0VoV3dPTDM2U0tPVHVOSWRw
+IMAP[311 -] >> * OK fake relay ready
+IMAP[311 -] << A0001 LOGIN "jy8fvtjr9@_relay.test" "SHHaKEhWwOL36SKOTuNIdp"
+IMAP[311 jy8fvtjr9@_relay.test] >> A0001 OK LOGIN completed
+IMAP[311 jy8fvtjr9@_relay.test] << A0002 CAPABILITY
+IMAP[311 jy8fvtjr9@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[311 jy8fvtjr9@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[311 jy8fvtjr9@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[311 jy8fvtjr9@_relay.test] >> A0003 NO METADATA not supported
+IMAP[311 jy8fvtjr9@_relay.test] << A0004 SELECT "INBOX"
+IMAP[311 jy8fvtjr9@_relay.test] >> * 0 EXISTS
+IMAP[311 jy8fvtjr9@_relay.test] >> * 0 RECENT
+IMAP[311 jy8fvtjr9@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[311 jy8fvtjr9@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[311 jy8fvtjr9@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[311 jy8fvtjr9@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[311 jy8fvtjr9@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[311 jy8fvtjr9@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[311 jy8fvtjr9@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[311 jy8fvtjr9@_relay.test] << A0006 IDLE
+IMAP[311 jy8fvtjr9@_relay.test] >> + idling
+SMTP[s169] connection
+SMTP << EHLO [127.0.0.1]
+SMTP << AUTH PLAIN AGp5OGZ2dGpyOUBfcmVsYXkudGVzdABTSEhhS0VoV3dPTDM2U0tPVHVOSWRw
+SMTP << MAIL FROM:<jy8fvtjr9@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<nappnu90t@_relay.test>
+SMTP << RCPT TO:<9su1vd75r@_relay.test>
+SMTP << RCPT TO:<kopwq1v0l@_relay.test>
+SMTP << DATA
+DELIVER nappnu90t@_relay.test watchers 1
+NOTIFY nappnu90t@_relay.test selected False idling False
+DELIVER kopwq1v0l@_relay.test watchers 2
+NOTIFY kopwq1v0l@_relay.test selected False idling False
+NOTIFY kopwq1v0l@_relay.test selected True idling True
+IMAP[309 kopwq1v0l@_relay.test] >> * 1 EXISTS
+DELIVER 9su1vd75r@_relay.test watchers 1
+NOTIFY 9su1vd75r@_relay.test selected False idling False
+IMAP[309 kopwq1v0l@_relay.test] >> A0006 OK IDLE terminated
+IMAP[309 kopwq1v0l@_relay.test] << A0007 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[309 kopwq1v0l@_relay.test] >> A0007 OK UID FETCH completed
+IMAP[309 kopwq1v0l@_relay.test] << A0008 UID FETCH 1 (FLAGS BODY.PEEK[])
+IMAP[309 kopwq1v0l@_relay.test] >> A0008 OK UID FETCH completed
+SMTP[s170] connection
+IMAP[309 kopwq1v0l@_relay.test] << A0009 UID STORE 1 +FLAGS (\Deleted)
+IMAP[309 kopwq1v0l@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[309 kopwq1v0l@_relay.test] >> A0009 OK UID STORE completed
+SMTP << EHLO [127.0.0.1]
+IMAP[309 kopwq1v0l@_relay.test] << A0010 CLOSE
+IMAP[309 kopwq1v0l@_relay.test] >> A0010 OK CLOSE completed
+IMAP[309 kopwq1v0l@_relay.test] << A0011 SELECT "INBOX"
+IMAP[309 kopwq1v0l@_relay.test] >> * 0 EXISTS
+IMAP[309 kopwq1v0l@_relay.test] >> * 0 RECENT
+IMAP[309 kopwq1v0l@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[309 kopwq1v0l@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[309 kopwq1v0l@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[309 kopwq1v0l@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[309 kopwq1v0l@_relay.test] >> A0011 OK [READ-WRITE] SELECT completed
+SMTP << AUTH PLAIN AGtvcHdxMXYwbEBfcmVsYXkudGVzdABnMzhEcUFBWDhaamVMUzV6SWtNVm5L
+SMTP << MAIL FROM:<kopwq1v0l@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<jy8fvtjr9@_relay.test>
+SMTP << DATA
+DELIVER jy8fvtjr9@_relay.test watchers 2
+NOTIFY jy8fvtjr9@_relay.test selected False idling False
+NOTIFY jy8fvtjr9@_relay.test selected True idling True
+IMAP[311 jy8fvtjr9@_relay.test] >> * 1 EXISTS
+IMAP[311 jy8fvtjr9@_relay.test] >> A0006 OK IDLE terminated
+IMAP[311 jy8fvtjr9@_relay.test] << A0007 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[311 jy8fvtjr9@_relay.test] >> A0007 OK UID FETCH completed
+IMAP[309 kopwq1v0l@_relay.test] << A0012 IDLE
+IMAP[309 kopwq1v0l@_relay.test] >> + idling
+IMAP[311 jy8fvtjr9@_relay.test] << A0008 UID FETCH 1 (FLAGS BODY.PEEK[])
+IMAP[311 jy8fvtjr9@_relay.test] >> A0008 OK UID FETCH completed
+SMTP << MAIL FROM:<jy8fvtjr9@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<kopwq1v0l@_relay.test>
+SMTP << DATA
+DELIVER kopwq1v0l@_relay.test watchers 2
+NOTIFY kopwq1v0l@_relay.test selected False idling False
+NOTIFY kopwq1v0l@_relay.test selected True idling True
+IMAP[309 kopwq1v0l@_relay.test] >> * 1 EXISTS
+IMAP[309 kopwq1v0l@_relay.test] >> A0012 OK IDLE terminated
+IMAP[309 kopwq1v0l@_relay.test] << A0013 UID FETCH 2:501 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[309 kopwq1v0l@_relay.test] >> A0013 OK UID FETCH completed
+IMAP[311 jy8fvtjr9@_relay.test] << A0009 UID STORE 1 +FLAGS (\Deleted)
+IMAP[311 jy8fvtjr9@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[311 jy8fvtjr9@_relay.test] >> A0009 OK UID STORE completed
+IMAP[309 kopwq1v0l@_relay.test] << A0014 UID FETCH 2 (FLAGS BODY.PEEK[])
+IMAP[309 kopwq1v0l@_relay.test] >> A0014 OK UID FETCH completed
+IMAP[311 jy8fvtjr9@_relay.test] << A0010 CLOSE
+IMAP[311 jy8fvtjr9@_relay.test] >> A0010 OK CLOSE completed
+IMAP[311 jy8fvtjr9@_relay.test] << A0011 SELECT "INBOX"
+IMAP[311 jy8fvtjr9@_relay.test] >> * 0 EXISTS
+IMAP[311 jy8fvtjr9@_relay.test] >> * 0 RECENT
+IMAP[311 jy8fvtjr9@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[311 jy8fvtjr9@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[311 jy8fvtjr9@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[311 jy8fvtjr9@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[311 jy8fvtjr9@_relay.test] >> A0011 OK [READ-WRITE] SELECT completed
+IMAP[309 kopwq1v0l@_relay.test] << A0015 UID STORE 2 +FLAGS (\Deleted)
+IMAP[309 kopwq1v0l@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+SMTP << MAIL FROM:<kopwq1v0l@_relay.test> BODY=8BITMIME
+IMAP[309 kopwq1v0l@_relay.test] >> A0015 OK UID STORE completed
+SMTP << RCPT TO:<jy8fvtjr9@_relay.test>
+SMTP << DATA
+DELIVER jy8fvtjr9@_relay.test watchers 2
+NOTIFY jy8fvtjr9@_relay.test selected False idling False
+NOTIFY jy8fvtjr9@_relay.test selected True idling False
+IMAP[311 jy8fvtjr9@_relay.test] >> * 1 EXISTS
+IMAP[311 jy8fvtjr9@_relay.test] << A0012 IDLE
+IMAP[311 jy8fvtjr9@_relay.test] >> + idling
+IMAP[309 kopwq1v0l@_relay.test] << A0016 CLOSE
+IMAP[309 kopwq1v0l@_relay.test] >> A0016 OK CLOSE completed
+IMAP[309 kopwq1v0l@_relay.test] << A0017 SELECT "INBOX"
+IMAP[309 kopwq1v0l@_relay.test] >> * 0 EXISTS
+IMAP[309 kopwq1v0l@_relay.test] >> * 0 RECENT
+IMAP[309 kopwq1v0l@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[309 kopwq1v0l@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[309 kopwq1v0l@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[309 kopwq1v0l@_relay.test] >> * OK [UIDNEXT 3] next UID
+IMAP[309 kopwq1v0l@_relay.test] >> A0017 OK [READ-WRITE] SELECT completed
+IMAP[309 kopwq1v0l@_relay.test] << A0018 IDLE
+IMAP[309 kopwq1v0l@_relay.test] >> + idling
+SMTP << MAIL FROM:<jy8fvtjr9@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<kopwq1v0l@_relay.test>
+SMTP << DATA
+DELIVER kopwq1v0l@_relay.test watchers 2
+NOTIFY kopwq1v0l@_relay.test selected False idling False
+NOTIFY kopwq1v0l@_relay.test selected True idling True
+IMAP[309 kopwq1v0l@_relay.test] >> * 1 EXISTS
+IMAP[309 kopwq1v0l@_relay.test] >> A0018 OK IDLE terminated
+IMAP[309 kopwq1v0l@_relay.test] << A0019 UID FETCH 3:502 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[309 kopwq1v0l@_relay.test] >> A0019 OK UID FETCH completed
+IMAP[309 kopwq1v0l@_relay.test] << A0020 UID FETCH 3 (FLAGS BODY.PEEK[])
+IMAP[309 kopwq1v0l@_relay.test] >> A0020 OK UID FETCH completed
+IMAP[309 kopwq1v0l@_relay.test] << A0021 UID STORE 3 +FLAGS (\Deleted)
+IMAP[309 kopwq1v0l@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[309 kopwq1v0l@_relay.test] >> A0021 OK UID STORE completed
+SMTP << MAIL FROM:<kopwq1v0l@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<jy8fvtjr9@_relay.test>
+SMTP << DATA
+DELIVER jy8fvtjr9@_relay.test watchers 2
+NOTIFY jy8fvtjr9@_relay.test selected False idling False
+NOTIFY jy8fvtjr9@_relay.test selected True idling True
+IMAP[311 jy8fvtjr9@_relay.test] >> * 2 EXISTS
+IMAP[311 jy8fvtjr9@_relay.test] >> A0012 OK IDLE terminated
+IMAP[311 jy8fvtjr9@_relay.test] << A0013 UID FETCH 2:501 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[311 jy8fvtjr9@_relay.test] >> A0013 OK UID FETCH completed
+IMAP[309 kopwq1v0l@_relay.test] << A0022 CLOSE
+IMAP[309 kopwq1v0l@_relay.test] >> A0022 OK CLOSE completed
+IMAP[309 kopwq1v0l@_relay.test] << A0023 SELECT "INBOX"
+IMAP[309 kopwq1v0l@_relay.test] >> * 0 EXISTS
+IMAP[309 kopwq1v0l@_relay.test] >> * 0 RECENT
+IMAP[309 kopwq1v0l@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[309 kopwq1v0l@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[309 kopwq1v0l@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[309 kopwq1v0l@_relay.test] >> * OK [UIDNEXT 4] next UID
+IMAP[309 kopwq1v0l@_relay.test] >> A0023 OK [READ-WRITE] SELECT completed
+IMAP[311 jy8fvtjr9@_relay.test] << A0014 UID FETCH 2:3 (FLAGS BODY.PEEK[])
+IMAP[311 jy8fvtjr9@_relay.test] >> A0014 OK UID FETCH completed
+IMAP[309 kopwq1v0l@_relay.test] << A0024 IDLE
+IMAP[309 kopwq1v0l@_relay.test] >> + idling
+IMAP[311 jy8fvtjr9@_relay.test] << A0015 UID STORE 2:3 +FLAGS (\Deleted)
+IMAP[311 jy8fvtjr9@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[311 jy8fvtjr9@_relay.test] >> * 2 FETCH (FLAGS (\Deleted))
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 34966)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 242, in handle
+    handler(tag, rest)
+    ~~~~~~~^^^^^^^^^^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 468, in do_uid
+    handler(tag, tail)
+    ~~~~~~~^^^^^^^^^^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 596, in uid_store
+    self.send_fetch(tag, message, "FLAGS")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 544, in send_fetch
+    self.send((header + ")").encode())
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 270, in send
+    self.wfile.write(line + CRLF)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1263, in sendall
+    v = self.send(byte_view[count:])
+  File "/usr/lib/python3.14/ssl.py", line 1232, in send
+    return self._sslobj.write(data)
+           ~~~~~~~~~~~~~~~~~~^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+IMAP[312 -] >> * OK fake relay ready
+SMTP[s171] connection
+IMAP[312 -] << A0001 LOGIN "wcniogxh6@_relay.test" "cjmbA84EQ9ygpyh8uVfrTB"
+IMAP[312 wcniogxh6@_relay.test] >> A0001 OK LOGIN completed
+IMAP[312 wcniogxh6@_relay.test] << A0002 CAPABILITY
+IMAP[312 wcniogxh6@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[312 wcniogxh6@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << EHLO [127.0.0.1]
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+IMAP[313 -] >> * OK fake relay ready
+SMTP[s172] connection
+SMTP << AUTH PLAIN AHdjbmlvZ3hoNkBfcmVsYXkudGVzdABjam1iQTg0RVE5eWdweWg4dVZmclRC
+IMAP[313 -] << A0001 LOGIN "jfecjoslb@_relay.test" "grg9PjTO9y0KQWutBIXBxE"
+IMAP[313 jfecjoslb@_relay.test] >> A0001 OK LOGIN completed
+IMAP[313 jfecjoslb@_relay.test] << A0002 CAPABILITY
+IMAP[313 jfecjoslb@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[313 jfecjoslb@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << EHLO [127.0.0.1]
+IMAP[314 -] >> * OK fake relay ready
+SMTP << AUTH PLAIN AGpmZWNqb3NsYkBfcmVsYXkudGVzdABncmc5UGpUTzl5MEtRV3V0QklYQnhF
+IMAP[314 -] << A0001 LOGIN "wcniogxh6@_relay.test" "cjmbA84EQ9ygpyh8uVfrTB"
+IMAP[314 wcniogxh6@_relay.test] >> A0001 OK LOGIN completed
+IMAP[314 wcniogxh6@_relay.test] << A0002 CAPABILITY
+IMAP[314 wcniogxh6@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[314 wcniogxh6@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[315 -] >> * OK fake relay ready
+IMAP[315 -] << A0001 LOGIN "jfecjoslb@_relay.test" "grg9PjTO9y0KQWutBIXBxE"
+IMAP[315 jfecjoslb@_relay.test] >> A0001 OK LOGIN completed
+IMAP[315 jfecjoslb@_relay.test] << A0002 CAPABILITY
+IMAP[315 jfecjoslb@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[315 jfecjoslb@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[314 wcniogxh6@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[314 wcniogxh6@_relay.test] >> A0003 NO METADATA not supported
+IMAP[314 wcniogxh6@_relay.test] << A0004 SELECT "INBOX"
+IMAP[314 wcniogxh6@_relay.test] >> * 0 EXISTS
+IMAP[314 wcniogxh6@_relay.test] >> * 0 RECENT
+IMAP[314 wcniogxh6@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[314 wcniogxh6@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[314 wcniogxh6@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[314 wcniogxh6@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[314 wcniogxh6@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[314 wcniogxh6@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[314 wcniogxh6@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[314 wcniogxh6@_relay.test] << A0006 IDLE
+IMAP[314 wcniogxh6@_relay.test] >> + idling
+IMAP[315 jfecjoslb@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[315 jfecjoslb@_relay.test] >> A0003 NO METADATA not supported
+IMAP[315 jfecjoslb@_relay.test] << A0004 SELECT "INBOX"
+IMAP[315 jfecjoslb@_relay.test] >> * 0 EXISTS
+IMAP[315 jfecjoslb@_relay.test] >> * 0 RECENT
+IMAP[315 jfecjoslb@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[315 jfecjoslb@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[315 jfecjoslb@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[315 jfecjoslb@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[315 jfecjoslb@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[315 jfecjoslb@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[315 jfecjoslb@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[315 jfecjoslb@_relay.test] << A0006 IDLE
+IMAP[315 jfecjoslb@_relay.test] >> + idling
+IMAP[316 -] >> * OK fake relay ready
+SMTP[s173] connection
+IMAP[316 -] << A0001 LOGIN "fzn7xzo6w@_relay.test" "rHWpHFow7kECrQ7MYQrttI"
+IMAP[316 fzn7xzo6w@_relay.test] >> A0001 OK LOGIN completed
+IMAP[316 fzn7xzo6w@_relay.test] << A0002 CAPABILITY
+IMAP[316 fzn7xzo6w@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[316 fzn7xzo6w@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << EHLO [127.0.0.1]
+SMTP << AUTH PLAIN AGZ6bjd4em82d0BfcmVsYXkudGVzdABySFdwSEZvdzdrRUNyUTdNWVFydHRJ
+IMAP[317 -] >> * OK fake relay ready
+IMAP[318 -] >> * OK fake relay ready
+IMAP[317 -] << A0001 LOGIN "wcniogxh6@_relay.test" "cjmbA84EQ9ygpyh8uVfrTB"
+IMAP[317 wcniogxh6@_relay.test] >> A0001 OK LOGIN completed
+IMAP[317 wcniogxh6@_relay.test] << A0002 CAPABILITY
+IMAP[317 wcniogxh6@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[317 wcniogxh6@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[318 -] << A0001 LOGIN "fzn7xzo6w@_relay.test" "rHWpHFow7kECrQ7MYQrttI"
+IMAP[318 fzn7xzo6w@_relay.test] >> A0001 OK LOGIN completed
+IMAP[318 fzn7xzo6w@_relay.test] << A0002 CAPABILITY
+IMAP[318 fzn7xzo6w@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[318 fzn7xzo6w@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[317 wcniogxh6@_relay.test] << A0003 SELECT "INBOX"
+IMAP[317 wcniogxh6@_relay.test] >> * 0 EXISTS
+IMAP[317 wcniogxh6@_relay.test] >> * 0 RECENT
+IMAP[317 wcniogxh6@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[317 wcniogxh6@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[317 wcniogxh6@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[317 wcniogxh6@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[317 wcniogxh6@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+IMAP[318 fzn7xzo6w@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[318 fzn7xzo6w@_relay.test] >> A0003 NO METADATA not supported
+IMAP[318 fzn7xzo6w@_relay.test] << A0004 SELECT "INBOX"
+IMAP[318 fzn7xzo6w@_relay.test] >> * 0 EXISTS
+IMAP[318 fzn7xzo6w@_relay.test] >> * 0 RECENT
+IMAP[318 fzn7xzo6w@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[318 fzn7xzo6w@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[318 fzn7xzo6w@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[318 fzn7xzo6w@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[318 fzn7xzo6w@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[317 wcniogxh6@_relay.test] << A0004 IDLE
+IMAP[317 wcniogxh6@_relay.test] >> + idling
+IMAP[318 fzn7xzo6w@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[318 fzn7xzo6w@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[318 fzn7xzo6w@_relay.test] << A0006 IDLE
+IMAP[318 fzn7xzo6w@_relay.test] >> + idling
+SMTP[s174] connection
+IMAP[319 -] >> * OK fake relay ready
+SMTP << EHLO [127.0.0.1]
+IMAP[319 -] << EAIF0 CAPABILITY
+IMAP[319 -] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[319 -] >> EAIF0 OK CAPABILITY completed
+SMTP << AUTH PLAIN AGpmZWNqb3NsYkBfcmVsYXkudGVzdABncmc5UGpUTzl5MEtRV3V0QklYQnhF
+SMTP << MAIL FROM:<jfecjoslb@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<fzn7xzo6w@_relay.test>
+SMTP << RCPT TO:<wcniogxh6@_relay.test>
+SMTP << DATA
+DELIVER wcniogxh6@_relay.test watchers 3
+NOTIFY wcniogxh6@_relay.test selected False idling False
+NOTIFY wcniogxh6@_relay.test selected True idling False
+IMAP[314 wcniogxh6@_relay.test] >> * 1 EXISTS
+NOTIFY wcniogxh6@_relay.test selected True idling False
+IMAP[317 wcniogxh6@_relay.test] >> * 1 EXISTS
+DELIVER fzn7xzo6w@_relay.test watchers 2
+NOTIFY fzn7xzo6w@_relay.test selected False idling False
+NOTIFY fzn7xzo6w@_relay.test selected True idling False
+IMAP[318 fzn7xzo6w@_relay.test] >> * 1 EXISTS
+IMAP[319 -] << EAIF1 LOGIN "wcniogxh6@_relay.test" "cjmbA84EQ9ygpyh8uVfrTB"
+IMAP[319 wcniogxh6@_relay.test] >> EAIF1 OK LOGIN completed
+IMAP[319 wcniogxh6@_relay.test] << EAIF2 SELECT "INBOX"
+IMAP[319 wcniogxh6@_relay.test] >> * 1 EXISTS
+IMAP[319 wcniogxh6@_relay.test] >> * 1 RECENT
+IMAP[319 wcniogxh6@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[319 wcniogxh6@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[319 wcniogxh6@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[319 wcniogxh6@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[319 wcniogxh6@_relay.test] >> EAIF2 OK [READ-WRITE] SELECT completed
+IMAP[319 wcniogxh6@_relay.test] << EAIF3 CAPABILITY
+IMAP[319 wcniogxh6@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[319 wcniogxh6@_relay.test] >> EAIF3 OK CAPABILITY completed
+IMAP[319 wcniogxh6@_relay.test] << EAIF4 SELECT "INBOX"
+IMAP[319 wcniogxh6@_relay.test] >> * 1 EXISTS
+IMAP[319 wcniogxh6@_relay.test] >> * 1 RECENT
+IMAP[319 wcniogxh6@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[319 wcniogxh6@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[319 wcniogxh6@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[319 wcniogxh6@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[319 wcniogxh6@_relay.test] >> EAIF4 OK [READ-WRITE] SELECT completed
+IMAP[320 -] >> * OK fake relay ready
+IMAP[320 -] << CDDE0 CAPABILITY
+IMAP[320 -] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[320 -] >> CDDE0 OK CAPABILITY completed
+IMAP[320 -] << CDDE1 LOGIN "fzn7xzo6w@_relay.test" "rHWpHFow7kECrQ7MYQrttI"
+IMAP[320 fzn7xzo6w@_relay.test] >> CDDE1 OK LOGIN completed
+IMAP[320 fzn7xzo6w@_relay.test] << CDDE2 SELECT "INBOX"
+IMAP[320 fzn7xzo6w@_relay.test] >> * 1 EXISTS
+IMAP[320 fzn7xzo6w@_relay.test] >> * 1 RECENT
+IMAP[320 fzn7xzo6w@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[320 fzn7xzo6w@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[320 fzn7xzo6w@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[320 fzn7xzo6w@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[320 fzn7xzo6w@_relay.test] >> CDDE2 OK [READ-WRITE] SELECT completed
+IMAP[320 fzn7xzo6w@_relay.test] << CDDE3 CAPABILITY
+IMAP[320 fzn7xzo6w@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[320 fzn7xzo6w@_relay.test] >> CDDE3 OK CAPABILITY completed
+IMAP[320 fzn7xzo6w@_relay.test] << CDDE4 SELECT "INBOX"
+IMAP[320 fzn7xzo6w@_relay.test] >> * 1 EXISTS
+IMAP[320 fzn7xzo6w@_relay.test] >> * 1 RECENT
+IMAP[320 fzn7xzo6w@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[320 fzn7xzo6w@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[320 fzn7xzo6w@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[320 fzn7xzo6w@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[320 fzn7xzo6w@_relay.test] >> CDDE4 OK [READ-WRITE] SELECT completed
+IMAP[320 fzn7xzo6w@_relay.test] << CDDE5 UID SEARCH CHARSET US-ASCII ALL
+IMAP[320 fzn7xzo6w@_relay.test] >> * SEARCH 1
+IMAP[320 fzn7xzo6w@_relay.test] >> CDDE5 OK UID SEARCH completed
+IMAP[320 fzn7xzo6w@_relay.test] << CDDE6 UID FETCH 1 (BODY.PEEK[] UID FLAGS RFC822.SIZE)
+IMAP[320 fzn7xzo6w@_relay.test] >> CDDE6 OK UID FETCH completed
+IMAP[319 wcniogxh6@_relay.test] << EAIF5 UID SEARCH CHARSET US-ASCII ALL
+IMAP[319 wcniogxh6@_relay.test] >> * SEARCH 1
+IMAP[319 wcniogxh6@_relay.test] >> EAIF5 OK UID SEARCH completed
+IMAP[319 wcniogxh6@_relay.test] << EAIF6 UID FETCH 1 (BODY.PEEK[] UID FLAGS RFC822.SIZE)
+IMAP[319 wcniogxh6@_relay.test] >> EAIF6 OK UID FETCH completed
+IMAP[319 wcniogxh6@_relay.test] << EAIF7 UID STORE 1:* +FLAGS (\Deleted)
+IMAP[319 wcniogxh6@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[319 wcniogxh6@_relay.test] >> EAIF7 OK UID STORE completed
+IMAP[319 wcniogxh6@_relay.test] << EAIF8 EXPUNGE
+IMAP[319 wcniogxh6@_relay.test] >> EAIF8 OK EXPUNGE completed
+IMAP[315 jfecjoslb@_relay.test] >> A0006 OK IDLE terminated
+IMAP[315 jfecjoslb@_relay.test] << A0007 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[315 jfecjoslb@_relay.test] >> A0007 OK UID FETCH completed
+IMAP[315 jfecjoslb@_relay.test] << A0008 IDLE
+IMAP[315 jfecjoslb@_relay.test] >> + idling
+IMAP[321 -] >> * OK fake relay ready
+IMAP[322 -] >> * OK fake relay ready
+IMAP[321 -] << A0001 LOGIN "fzn7xzo6w@_relay.test" "rHWpHFow7kECrQ7MYQrttI"
+IMAP[321 fzn7xzo6w@_relay.test] >> A0001 OK LOGIN completed
+IMAP[321 fzn7xzo6w@_relay.test] << A0002 CAPABILITY
+IMAP[321 fzn7xzo6w@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[321 fzn7xzo6w@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[322 -] << A0001 LOGIN "wcniogxh6@_relay.test" "cjmbA84EQ9ygpyh8uVfrTB"
+IMAP[322 wcniogxh6@_relay.test] >> A0001 OK LOGIN completed
+IMAP[322 wcniogxh6@_relay.test] << A0002 CAPABILITY
+IMAP[322 wcniogxh6@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[322 wcniogxh6@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[321 fzn7xzo6w@_relay.test] << A0003 SELECT "INBOX"
+IMAP[321 fzn7xzo6w@_relay.test] >> * 1 EXISTS
+IMAP[321 fzn7xzo6w@_relay.test] >> * 1 RECENT
+IMAP[321 fzn7xzo6w@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[321 fzn7xzo6w@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[321 fzn7xzo6w@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[321 fzn7xzo6w@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[321 fzn7xzo6w@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+IMAP[322 wcniogxh6@_relay.test] << A0003 SELECT "INBOX"
+IMAP[322 wcniogxh6@_relay.test] >> * 0 EXISTS
+IMAP[322 wcniogxh6@_relay.test] >> * 0 RECENT
+IMAP[322 wcniogxh6@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[322 wcniogxh6@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[322 wcniogxh6@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[322 wcniogxh6@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[322 wcniogxh6@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+IMAP[321 fzn7xzo6w@_relay.test] << A0004 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[321 fzn7xzo6w@_relay.test] >> A0004 OK UID FETCH completed
+IMAP[322 wcniogxh6@_relay.test] << A0004 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[322 wcniogxh6@_relay.test] >> A0004 OK UID FETCH completed
+IMAP[321 fzn7xzo6w@_relay.test] << A0005 UID FETCH 1 (FLAGS BODY.PEEK[])
+IMAP[321 fzn7xzo6w@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[321 fzn7xzo6w@_relay.test] << A0006 UID STORE 1 +FLAGS (\Deleted)
+IMAP[321 fzn7xzo6w@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[321 fzn7xzo6w@_relay.test] >> A0006 OK UID STORE completed
+IMAP[321 fzn7xzo6w@_relay.test] << A0007 CLOSE
+IMAP[321 fzn7xzo6w@_relay.test] >> A0007 OK CLOSE completed
+IMAP[315 jfecjoslb@_relay.test] >> A0008 OK IDLE terminated
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 42714)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 225, in handle
+    line = self.next_line()
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 255, in next_line
+    return self.rfile.readline()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+SMTP[s175] connection
+IMAP[323 -] >> * OK fake relay ready
+SMTP << EHLO [127.0.0.1]
+IMAP[323 -] << A0001 LOGIN "btpn4ltsw@_relay.test" "1TL8ou11fAgs4jsdw7NrPm"
+IMAP[323 btpn4ltsw@_relay.test] >> A0001 OK LOGIN completed
+IMAP[323 btpn4ltsw@_relay.test] << A0002 CAPABILITY
+IMAP[323 btpn4ltsw@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[323 btpn4ltsw@_relay.test] >> A0002 OK CAPABILITY completed
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+IMAP[324 -] >> * OK fake relay ready
+SMTP[s176] connection
+SMTP << AUTH PLAIN AGJ0cG40bHRzd0BfcmVsYXkudGVzdAAxVEw4b3UxMWZBZ3M0anNkdzdOclBt
+IMAP[324 -] << A0001 LOGIN "je0jsc7z2@_relay.test" "fGh4d614vITvC3JF7SHqc4"
+IMAP[324 je0jsc7z2@_relay.test] >> A0001 OK LOGIN completed
+IMAP[324 je0jsc7z2@_relay.test] << A0002 CAPABILITY
+IMAP[324 je0jsc7z2@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[324 je0jsc7z2@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << EHLO [127.0.0.1]
+IMAP[325 -] >> * OK fake relay ready
+SMTP << AUTH PLAIN AGplMGpzYzd6MkBfcmVsYXkudGVzdABmR2g0ZDYxNHZJVHZDM0pGN1NIcWM0
+IMAP[325 -] << A0001 LOGIN "btpn4ltsw@_relay.test" "1TL8ou11fAgs4jsdw7NrPm"
+IMAP[325 btpn4ltsw@_relay.test] >> A0001 OK LOGIN completed
+IMAP[325 btpn4ltsw@_relay.test] << A0002 CAPABILITY
+IMAP[325 btpn4ltsw@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[325 btpn4ltsw@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[326 -] >> * OK fake relay ready
+IMAP[326 -] << A0001 LOGIN "je0jsc7z2@_relay.test" "fGh4d614vITvC3JF7SHqc4"
+IMAP[326 je0jsc7z2@_relay.test] >> A0001 OK LOGIN completed
+IMAP[326 je0jsc7z2@_relay.test] << A0002 CAPABILITY
+IMAP[326 je0jsc7z2@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[326 je0jsc7z2@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[325 btpn4ltsw@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[325 btpn4ltsw@_relay.test] >> A0003 NO METADATA not supported
+IMAP[325 btpn4ltsw@_relay.test] << A0004 SELECT "INBOX"
+IMAP[325 btpn4ltsw@_relay.test] >> * 0 EXISTS
+IMAP[325 btpn4ltsw@_relay.test] >> * 0 RECENT
+IMAP[325 btpn4ltsw@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[325 btpn4ltsw@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[325 btpn4ltsw@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[325 btpn4ltsw@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[325 btpn4ltsw@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[325 btpn4ltsw@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[325 btpn4ltsw@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[325 btpn4ltsw@_relay.test] << A0006 IDLE
+IMAP[325 btpn4ltsw@_relay.test] >> + idling
+IMAP[326 je0jsc7z2@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[326 je0jsc7z2@_relay.test] >> A0003 NO METADATA not supported
+IMAP[326 je0jsc7z2@_relay.test] << A0004 SELECT "INBOX"
+IMAP[326 je0jsc7z2@_relay.test] >> * 0 EXISTS
+IMAP[326 je0jsc7z2@_relay.test] >> * 0 RECENT
+IMAP[326 je0jsc7z2@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[326 je0jsc7z2@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[326 je0jsc7z2@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[326 je0jsc7z2@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[326 je0jsc7z2@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[326 je0jsc7z2@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[326 je0jsc7z2@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[326 je0jsc7z2@_relay.test] << A0006 IDLE
+IMAP[326 je0jsc7z2@_relay.test] >> + idling
+SMTP[s177] connection
+IMAP[327 -] >> * OK fake relay ready
+SMTP << EHLO [127.0.0.1]
+IMAP[327 -] << A0001 LOGIN "atyv0cwqm@_relay.test" "bzFqAeW1sDSyptaI7xzzSD"
+IMAP[327 atyv0cwqm@_relay.test] >> A0001 OK LOGIN completed
+IMAP[327 atyv0cwqm@_relay.test] << A0002 CAPABILITY
+IMAP[327 atyv0cwqm@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[327 atyv0cwqm@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << AUTH PLAIN AGF0eXYwY3dxbUBfcmVsYXkudGVzdABiekZxQWVXMXNEU3lwdGFJN3h6elNE
+IMAP[328 -] >> * OK fake relay ready
+IMAP[329 -] >> * OK fake relay ready
+IMAP[328 -] << A0001 LOGIN "btpn4ltsw@_relay.test" "1TL8ou11fAgs4jsdw7NrPm"
+IMAP[328 btpn4ltsw@_relay.test] >> A0001 OK LOGIN completed
+IMAP[328 btpn4ltsw@_relay.test] << A0002 CAPABILITY
+IMAP[328 btpn4ltsw@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[328 btpn4ltsw@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[329 -] << A0001 LOGIN "atyv0cwqm@_relay.test" "bzFqAeW1sDSyptaI7xzzSD"
+IMAP[329 atyv0cwqm@_relay.test] >> A0001 OK LOGIN completed
+IMAP[329 atyv0cwqm@_relay.test] << A0002 CAPABILITY
+IMAP[329 atyv0cwqm@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[329 atyv0cwqm@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[328 btpn4ltsw@_relay.test] << A0003 SELECT "INBOX"
+IMAP[328 btpn4ltsw@_relay.test] >> * 0 EXISTS
+IMAP[328 btpn4ltsw@_relay.test] >> * 0 RECENT
+IMAP[328 btpn4ltsw@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[328 btpn4ltsw@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[328 btpn4ltsw@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[328 btpn4ltsw@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[328 btpn4ltsw@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+IMAP[329 atyv0cwqm@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[329 atyv0cwqm@_relay.test] >> A0003 NO METADATA not supported
+IMAP[329 atyv0cwqm@_relay.test] << A0004 SELECT "INBOX"
+IMAP[329 atyv0cwqm@_relay.test] >> * 0 EXISTS
+IMAP[329 atyv0cwqm@_relay.test] >> * 0 RECENT
+IMAP[329 atyv0cwqm@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[329 atyv0cwqm@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[329 atyv0cwqm@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[329 atyv0cwqm@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[329 atyv0cwqm@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[328 btpn4ltsw@_relay.test] << A0004 IDLE
+IMAP[328 btpn4ltsw@_relay.test] >> + idling
+IMAP[329 atyv0cwqm@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[329 atyv0cwqm@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[329 atyv0cwqm@_relay.test] << A0006 IDLE
+IMAP[329 atyv0cwqm@_relay.test] >> + idling
+SMTP[s178] connection
+IMAP[330 -] >> * OK fake relay ready
+SMTP << EHLO [127.0.0.1]
+IMAP[330 -] << HGJE0 CAPABILITY
+IMAP[330 -] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[330 -] >> HGJE0 OK CAPABILITY completed
+SMTP << AUTH PLAIN AGplMGpzYzd6MkBfcmVsYXkudGVzdABmR2g0ZDYxNHZJVHZDM0pGN1NIcWM0
+SMTP << MAIL FROM:<je0jsc7z2@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<atyv0cwqm@_relay.test>
+SMTP << RCPT TO:<btpn4ltsw@_relay.test>
+SMTP << DATA
+DELIVER btpn4ltsw@_relay.test watchers 3
+NOTIFY btpn4ltsw@_relay.test selected False idling False
+NOTIFY btpn4ltsw@_relay.test selected True idling False
+IMAP[325 btpn4ltsw@_relay.test] >> * 1 EXISTS
+NOTIFY btpn4ltsw@_relay.test selected True idling False
+IMAP[328 btpn4ltsw@_relay.test] >> * 1 EXISTS
+DELIVER atyv0cwqm@_relay.test watchers 2
+NOTIFY atyv0cwqm@_relay.test selected False idling False
+NOTIFY atyv0cwqm@_relay.test selected True idling False
+IMAP[329 atyv0cwqm@_relay.test] >> * 1 EXISTS
+IMAP[330 -] << HGJE1 LOGIN "btpn4ltsw@_relay.test" "1TL8ou11fAgs4jsdw7NrPm"
+IMAP[330 btpn4ltsw@_relay.test] >> HGJE1 OK LOGIN completed
+IMAP[330 btpn4ltsw@_relay.test] << HGJE2 SELECT "INBOX"
+IMAP[330 btpn4ltsw@_relay.test] >> * 1 EXISTS
+IMAP[330 btpn4ltsw@_relay.test] >> * 1 RECENT
+IMAP[330 btpn4ltsw@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[330 btpn4ltsw@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[330 btpn4ltsw@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[330 btpn4ltsw@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[330 btpn4ltsw@_relay.test] >> HGJE2 OK [READ-WRITE] SELECT completed
+IMAP[330 btpn4ltsw@_relay.test] << HGJE3 CAPABILITY
+IMAP[330 btpn4ltsw@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[330 btpn4ltsw@_relay.test] >> HGJE3 OK CAPABILITY completed
+IMAP[330 btpn4ltsw@_relay.test] << HGJE4 SELECT "INBOX"
+IMAP[330 btpn4ltsw@_relay.test] >> * 1 EXISTS
+IMAP[330 btpn4ltsw@_relay.test] >> * 1 RECENT
+IMAP[330 btpn4ltsw@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[330 btpn4ltsw@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[330 btpn4ltsw@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[330 btpn4ltsw@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[330 btpn4ltsw@_relay.test] >> HGJE4 OK [READ-WRITE] SELECT completed
+IMAP[330 btpn4ltsw@_relay.test] << HGJE5 UID SEARCH CHARSET US-ASCII ALL
+IMAP[330 btpn4ltsw@_relay.test] >> * SEARCH 1
+IMAP[330 btpn4ltsw@_relay.test] >> HGJE5 OK UID SEARCH completed
+IMAP[330 btpn4ltsw@_relay.test] << HGJE6 UID FETCH 1 (BODY.PEEK[] UID FLAGS RFC822.SIZE)
+IMAP[330 btpn4ltsw@_relay.test] >> HGJE6 OK UID FETCH completed
+IMAP[331 -] >> * OK fake relay ready
+IMAP[331 -] << HDEM0 CAPABILITY
+IMAP[331 -] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[331 -] >> HDEM0 OK CAPABILITY completed
+IMAP[331 -] << HDEM1 LOGIN "atyv0cwqm@_relay.test" "bzFqAeW1sDSyptaI7xzzSD"
+IMAP[331 atyv0cwqm@_relay.test] >> HDEM1 OK LOGIN completed
+IMAP[331 atyv0cwqm@_relay.test] << HDEM2 SELECT "INBOX"
+IMAP[331 atyv0cwqm@_relay.test] >> * 1 EXISTS
+IMAP[331 atyv0cwqm@_relay.test] >> * 1 RECENT
+IMAP[331 atyv0cwqm@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[331 atyv0cwqm@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[331 atyv0cwqm@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[331 atyv0cwqm@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[331 atyv0cwqm@_relay.test] >> HDEM2 OK [READ-WRITE] SELECT completed
+IMAP[331 atyv0cwqm@_relay.test] << HDEM3 CAPABILITY
+IMAP[331 atyv0cwqm@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[331 atyv0cwqm@_relay.test] >> HDEM3 OK CAPABILITY completed
+IMAP[331 atyv0cwqm@_relay.test] << HDEM4 SELECT "INBOX"
+IMAP[331 atyv0cwqm@_relay.test] >> * 1 EXISTS
+IMAP[331 atyv0cwqm@_relay.test] >> * 1 RECENT
+IMAP[331 atyv0cwqm@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[331 atyv0cwqm@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[331 atyv0cwqm@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[331 atyv0cwqm@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[331 atyv0cwqm@_relay.test] >> HDEM4 OK [READ-WRITE] SELECT completed
+IMAP[331 atyv0cwqm@_relay.test] << HDEM5 UID SEARCH CHARSET US-ASCII ALL
+IMAP[331 atyv0cwqm@_relay.test] >> * SEARCH 1
+IMAP[331 atyv0cwqm@_relay.test] >> HDEM5 OK UID SEARCH completed
+IMAP[331 atyv0cwqm@_relay.test] << HDEM6 UID FETCH 1 (BODY.PEEK[] UID FLAGS RFC822.SIZE)
+IMAP[331 atyv0cwqm@_relay.test] >> HDEM6 OK UID FETCH completed
+IMAP[326 je0jsc7z2@_relay.test] >> A0006 OK IDLE terminated
+IMAP[326 je0jsc7z2@_relay.test] << A0007 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[326 je0jsc7z2@_relay.test] >> A0007 OK UID FETCH completed
+IMAP[326 je0jsc7z2@_relay.test] << A0008 IDLE
+IMAP[326 je0jsc7z2@_relay.test] >> + idling
+IMAP[332 -] >> * OK fake relay ready
+IMAP[333 -] >> * OK fake relay ready
+IMAP[332 -] << A0001 LOGIN "btpn4ltsw@_relay.test" "1TL8ou11fAgs4jsdw7NrPm"
+IMAP[332 btpn4ltsw@_relay.test] >> A0001 OK LOGIN completed
+IMAP[332 btpn4ltsw@_relay.test] << A0002 CAPABILITY
+IMAP[332 btpn4ltsw@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[332 btpn4ltsw@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[333 -] << A0001 LOGIN "atyv0cwqm@_relay.test" "bzFqAeW1sDSyptaI7xzzSD"
+IMAP[333 atyv0cwqm@_relay.test] >> A0001 OK LOGIN completed
+IMAP[333 atyv0cwqm@_relay.test] << A0002 CAPABILITY
+IMAP[333 atyv0cwqm@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[333 atyv0cwqm@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[332 btpn4ltsw@_relay.test] << A0003 SELECT "INBOX"
+IMAP[332 btpn4ltsw@_relay.test] >> * 1 EXISTS
+IMAP[332 btpn4ltsw@_relay.test] >> * 1 RECENT
+IMAP[332 btpn4ltsw@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[332 btpn4ltsw@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[332 btpn4ltsw@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[332 btpn4ltsw@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[332 btpn4ltsw@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+IMAP[333 atyv0cwqm@_relay.test] << A0003 SELECT "INBOX"
+IMAP[333 atyv0cwqm@_relay.test] >> * 1 EXISTS
+IMAP[333 atyv0cwqm@_relay.test] >> * 1 RECENT
+IMAP[333 atyv0cwqm@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[333 atyv0cwqm@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[333 atyv0cwqm@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[333 atyv0cwqm@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[333 atyv0cwqm@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+IMAP[332 btpn4ltsw@_relay.test] << A0004 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[332 btpn4ltsw@_relay.test] >> A0004 OK UID FETCH completed
+IMAP[333 atyv0cwqm@_relay.test] << A0004 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[333 atyv0cwqm@_relay.test] >> A0004 OK UID FETCH completed
+IMAP[332 btpn4ltsw@_relay.test] << A0005 UID FETCH 1 (FLAGS BODY.PEEK[])
+IMAP[332 btpn4ltsw@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[332 btpn4ltsw@_relay.test] << A0006 UID STORE 1 +FLAGS (\Deleted)
+IMAP[332 btpn4ltsw@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[332 btpn4ltsw@_relay.test] >> A0006 OK UID STORE completed
+IMAP[332 btpn4ltsw@_relay.test] << A0007 CLOSE
+IMAP[332 btpn4ltsw@_relay.test] >> A0007 OK CLOSE completed
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+IMAP[334 -] >> * OK fake relay ready
+SMTP[s179] connection
+IMAP[334 -] << A0001 LOGIN "axd96jan3@_relay.test" "1PLpw0LxBre5Og4jwsnbV4"
+IMAP[334 axd96jan3@_relay.test] >> A0001 OK LOGIN completed
+IMAP[334 axd96jan3@_relay.test] << A0002 CAPABILITY
+IMAP[334 axd96jan3@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[334 axd96jan3@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << EHLO [127.0.0.1]
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+IMAP[335 -] >> * OK fake relay ready
+SMTP[s180] connection
+SMTP << AUTH PLAIN AGF4ZDk2amFuM0BfcmVsYXkudGVzdAAxUExwdzBMeEJyZTVPZzRqd3NuYlY0
+IMAP[335 -] << A0001 LOGIN "unhrkdkr8@_relay.test" "E82LijKfZBpFDdCOf4DQbw"
+IMAP[335 unhrkdkr8@_relay.test] >> A0001 OK LOGIN completed
+IMAP[335 unhrkdkr8@_relay.test] << A0002 CAPABILITY
+IMAP[335 unhrkdkr8@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[335 unhrkdkr8@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << EHLO [127.0.0.1]
+IMAP[336 -] >> * OK fake relay ready
+SMTP << AUTH PLAIN AHVuaHJrZGtyOEBfcmVsYXkudGVzdABFODJMaWpLZlpCcEZEZENPZjREUWJ3
+IMAP[336 -] << A0001 LOGIN "axd96jan3@_relay.test" "1PLpw0LxBre5Og4jwsnbV4"
+IMAP[336 axd96jan3@_relay.test] >> A0001 OK LOGIN completed
+IMAP[336 axd96jan3@_relay.test] << A0002 CAPABILITY
+IMAP[336 axd96jan3@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[336 axd96jan3@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[337 -] >> * OK fake relay ready
+IMAP[337 -] << A0001 LOGIN "unhrkdkr8@_relay.test" "E82LijKfZBpFDdCOf4DQbw"
+IMAP[337 unhrkdkr8@_relay.test] >> A0001 OK LOGIN completed
+IMAP[337 unhrkdkr8@_relay.test] << A0002 CAPABILITY
+IMAP[337 unhrkdkr8@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[337 unhrkdkr8@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[336 axd96jan3@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[336 axd96jan3@_relay.test] >> A0003 NO METADATA not supported
+IMAP[336 axd96jan3@_relay.test] << A0004 SELECT "INBOX"
+IMAP[336 axd96jan3@_relay.test] >> * 0 EXISTS
+IMAP[336 axd96jan3@_relay.test] >> * 0 RECENT
+IMAP[336 axd96jan3@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[336 axd96jan3@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[336 axd96jan3@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[336 axd96jan3@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[336 axd96jan3@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[336 axd96jan3@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[336 axd96jan3@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[336 axd96jan3@_relay.test] << A0006 IDLE
+IMAP[336 axd96jan3@_relay.test] >> + idling
+IMAP[337 unhrkdkr8@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[337 unhrkdkr8@_relay.test] >> A0003 NO METADATA not supported
+IMAP[337 unhrkdkr8@_relay.test] << A0004 SELECT "INBOX"
+IMAP[337 unhrkdkr8@_relay.test] >> * 0 EXISTS
+IMAP[337 unhrkdkr8@_relay.test] >> * 0 RECENT
+IMAP[337 unhrkdkr8@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[337 unhrkdkr8@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[337 unhrkdkr8@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[337 unhrkdkr8@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[337 unhrkdkr8@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[337 unhrkdkr8@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[337 unhrkdkr8@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[337 unhrkdkr8@_relay.test] << A0006 IDLE
+IMAP[337 unhrkdkr8@_relay.test] >> + idling
+IMAP[336 axd96jan3@_relay.test] >> A0006 OK IDLE terminated
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 46382)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 225, in handle
+    line = self.next_line()
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 255, in next_line
+    return self.rfile.readline()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+SMTP[s181] connection
+IMAP[338 -] >> * OK fake relay ready
+SMTP << EHLO [127.0.0.1]
+IMAP[338 -] << A0001 LOGIN "l6l5qacqn@_relay.test" "mbmQPAWhQ1F96XngTbBdSw"
+IMAP[338 l6l5qacqn@_relay.test] >> A0001 OK LOGIN completed
+IMAP[338 l6l5qacqn@_relay.test] << A0002 CAPABILITY
+IMAP[338 l6l5qacqn@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[338 l6l5qacqn@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << AUTH PLAIN AGw2bDVxYWNxbkBfcmVsYXkudGVzdABtYm1RUEFXaFExRjk2WG5nVGJCZFN3
+IMAP[339 -] >> * OK fake relay ready
+IMAP[340 -] >> * OK fake relay ready
+IMAP[339 -] << A0001 LOGIN "axd96jan3@_relay.test" "1PLpw0LxBre5Og4jwsnbV4"
+IMAP[339 axd96jan3@_relay.test] >> A0001 OK LOGIN completed
+IMAP[339 axd96jan3@_relay.test] << A0002 CAPABILITY
+IMAP[339 axd96jan3@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[339 axd96jan3@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[340 -] << A0001 LOGIN "l6l5qacqn@_relay.test" "mbmQPAWhQ1F96XngTbBdSw"
+IMAP[340 l6l5qacqn@_relay.test] >> A0001 OK LOGIN completed
+IMAP[340 l6l5qacqn@_relay.test] << A0002 CAPABILITY
+IMAP[340 l6l5qacqn@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[340 l6l5qacqn@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[339 axd96jan3@_relay.test] << A0003 SELECT "INBOX"
+IMAP[339 axd96jan3@_relay.test] >> * 0 EXISTS
+IMAP[339 axd96jan3@_relay.test] >> * 0 RECENT
+IMAP[339 axd96jan3@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[339 axd96jan3@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[339 axd96jan3@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[339 axd96jan3@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[339 axd96jan3@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+IMAP[340 l6l5qacqn@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[340 l6l5qacqn@_relay.test] >> A0003 NO METADATA not supported
+IMAP[340 l6l5qacqn@_relay.test] << A0004 SELECT "INBOX"
+IMAP[340 l6l5qacqn@_relay.test] >> * 0 EXISTS
+IMAP[340 l6l5qacqn@_relay.test] >> * 0 RECENT
+IMAP[340 l6l5qacqn@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[340 l6l5qacqn@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[340 l6l5qacqn@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[340 l6l5qacqn@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[340 l6l5qacqn@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[339 axd96jan3@_relay.test] << A0004 IDLE
+IMAP[339 axd96jan3@_relay.test] >> + idling
+IMAP[340 l6l5qacqn@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[340 l6l5qacqn@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[340 l6l5qacqn@_relay.test] << A0006 IDLE
+IMAP[340 l6l5qacqn@_relay.test] >> + idling
+IMAP[341 -] >> * OK fake relay ready
+IMAP[341 -] << FPNK0 CAPABILITY
+IMAP[341 -] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[341 -] >> FPNK0 OK CAPABILITY completed
+IMAP[341 -] << FPNK1 LOGIN "axd96jan3@_relay.test" "1PLpw0LxBre5Og4jwsnbV4"
+IMAP[341 axd96jan3@_relay.test] >> FPNK1 OK LOGIN completed
+IMAP[341 axd96jan3@_relay.test] << FPNK2 SELECT "INBOX"
+IMAP[341 axd96jan3@_relay.test] >> * 0 EXISTS
+IMAP[341 axd96jan3@_relay.test] >> * 0 RECENT
+IMAP[341 axd96jan3@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[341 axd96jan3@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[341 axd96jan3@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[341 axd96jan3@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[341 axd96jan3@_relay.test] >> FPNK2 OK [READ-WRITE] SELECT completed
+IMAP[341 axd96jan3@_relay.test] << FPNK3 CAPABILITY
+IMAP[341 axd96jan3@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[341 axd96jan3@_relay.test] >> FPNK3 OK CAPABILITY completed
+IMAP[341 axd96jan3@_relay.test] << FPNK4 SELECT "INBOX"
+IMAP[341 axd96jan3@_relay.test] >> * 0 EXISTS
+IMAP[341 axd96jan3@_relay.test] >> * 0 RECENT
+IMAP[341 axd96jan3@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[341 axd96jan3@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[341 axd96jan3@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[341 axd96jan3@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[341 axd96jan3@_relay.test] >> FPNK4 OK [READ-WRITE] SELECT completed
+IMAP[342 -] >> * OK fake relay ready
+IMAP[342 -] << GKGN0 CAPABILITY
+IMAP[342 -] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[342 -] >> GKGN0 OK CAPABILITY completed
+IMAP[342 -] << GKGN1 LOGIN "l6l5qacqn@_relay.test" "mbmQPAWhQ1F96XngTbBdSw"
+IMAP[342 l6l5qacqn@_relay.test] >> GKGN1 OK LOGIN completed
+IMAP[342 l6l5qacqn@_relay.test] << GKGN2 SELECT "INBOX"
+IMAP[342 l6l5qacqn@_relay.test] >> * 0 EXISTS
+IMAP[342 l6l5qacqn@_relay.test] >> * 0 RECENT
+IMAP[342 l6l5qacqn@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[342 l6l5qacqn@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[342 l6l5qacqn@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[342 l6l5qacqn@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[342 l6l5qacqn@_relay.test] >> GKGN2 OK [READ-WRITE] SELECT completed
+IMAP[342 l6l5qacqn@_relay.test] << GKGN3 CAPABILITY
+IMAP[342 l6l5qacqn@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[342 l6l5qacqn@_relay.test] >> GKGN3 OK CAPABILITY completed
+IMAP[342 l6l5qacqn@_relay.test] << GKGN4 SELECT "INBOX"
+IMAP[342 l6l5qacqn@_relay.test] >> * 0 EXISTS
+IMAP[342 l6l5qacqn@_relay.test] >> * 0 RECENT
+IMAP[342 l6l5qacqn@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[342 l6l5qacqn@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[342 l6l5qacqn@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[342 l6l5qacqn@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[342 l6l5qacqn@_relay.test] >> GKGN4 OK [READ-WRITE] SELECT completed
+IMAP[339 axd96jan3@_relay.test] >> A0004 OK IDLE terminated
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 46416)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 225, in handle
+    line = self.next_line()
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 255, in next_line
+    return self.rfile.readline()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+IMAP[341 axd96jan3@_relay.test] << FPNK5 UID SEARCH CHARSET US-ASCII ALL
+IMAP[341 axd96jan3@_relay.test] >> * SEARCH 
+IMAP[341 axd96jan3@_relay.test] >> FPNK5 OK UID SEARCH completed
+SMTP[s182] connection
+SMTP << EHLO [127.0.0.1]
+SMTP << AUTH PLAIN AHVuaHJrZGtyOEBfcmVsYXkudGVzdABFODJMaWpLZlpCcEZEZENPZjREUWJ3
+SMTP << MAIL FROM:<unhrkdkr8@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<l6l5qacqn@_relay.test>
+SMTP << RCPT TO:<axd96jan3@_relay.test>
+SMTP << DATA
+DELIVER axd96jan3@_relay.test watchers 4
+NOTIFY axd96jan3@_relay.test selected False idling False
+NOTIFY axd96jan3@_relay.test selected True idling False
+IMAP[336 axd96jan3@_relay.test] >> * 1 EXISTS
+NOTIFY axd96jan3@_relay.test selected True idling False
+IMAP[339 axd96jan3@_relay.test] >> * 1 EXISTS
+NOTIFY axd96jan3@_relay.test selected True idling False
+IMAP[341 axd96jan3@_relay.test] >> * 1 EXISTS
+DELIVER l6l5qacqn@_relay.test watchers 3
+NOTIFY l6l5qacqn@_relay.test selected False idling False
+NOTIFY l6l5qacqn@_relay.test selected True idling False
+IMAP[340 l6l5qacqn@_relay.test] >> * 1 EXISTS
+NOTIFY l6l5qacqn@_relay.test selected True idling False
+IMAP[342 l6l5qacqn@_relay.test] >> * 1 EXISTS
+SMTP << MAIL FROM:<unhrkdkr8@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<l6l5qacqn@_relay.test>
+SMTP << RCPT TO:<axd96jan3@_relay.test>
+SMTP << DATA
+DELIVER axd96jan3@_relay.test watchers 4
+NOTIFY axd96jan3@_relay.test selected False idling False
+NOTIFY axd96jan3@_relay.test selected True idling False
+IMAP[336 axd96jan3@_relay.test] >> * 2 EXISTS
+NOTIFY axd96jan3@_relay.test selected True idling False
+IMAP[339 axd96jan3@_relay.test] >> * 2 EXISTS
+NOTIFY axd96jan3@_relay.test selected True idling False
+IMAP[341 axd96jan3@_relay.test] >> * 2 EXISTS
+DELIVER l6l5qacqn@_relay.test watchers 3
+NOTIFY l6l5qacqn@_relay.test selected False idling False
+NOTIFY l6l5qacqn@_relay.test selected True idling False
+IMAP[340 l6l5qacqn@_relay.test] >> * 2 EXISTS
+NOTIFY l6l5qacqn@_relay.test selected True idling False
+IMAP[342 l6l5qacqn@_relay.test] >> * 2 EXISTS
+IMAP[341 axd96jan3@_relay.test] << FPNK6 UID SEARCH CHARSET US-ASCII ALL
+IMAP[341 axd96jan3@_relay.test] >> * SEARCH 1 2
+IMAP[341 axd96jan3@_relay.test] >> FPNK6 OK UID SEARCH completed
+IMAP[341 axd96jan3@_relay.test] << FPNK7 UID FETCH 1 (BODY.PEEK[] UID FLAGS RFC822.SIZE)
+IMAP[341 axd96jan3@_relay.test] >> FPNK7 OK UID FETCH completed
+IMAP[341 axd96jan3@_relay.test] << FPNK8 UID FETCH 2 (BODY.PEEK[] UID FLAGS RFC822.SIZE)
+IMAP[341 axd96jan3@_relay.test] >> FPNK8 OK UID FETCH completed
+IMAP[342 l6l5qacqn@_relay.test] << GKGN5 UID SEARCH CHARSET US-ASCII ALL
+IMAP[342 l6l5qacqn@_relay.test] >> * SEARCH 1 2
+IMAP[342 l6l5qacqn@_relay.test] >> GKGN5 OK UID SEARCH completed
+IMAP[342 l6l5qacqn@_relay.test] << GKGN6 UID FETCH 1 (BODY.PEEK[] UID FLAGS RFC822.SIZE)
+IMAP[342 l6l5qacqn@_relay.test] >> GKGN6 OK UID FETCH completed
+IMAP[342 l6l5qacqn@_relay.test] << GKGN7 UID FETCH 2 (BODY.PEEK[] UID FLAGS RFC822.SIZE)
+IMAP[342 l6l5qacqn@_relay.test] >> GKGN7 OK UID FETCH completed
+IMAP[343 -] >> * OK fake relay ready
+IMAP[344 -] >> * OK fake relay ready
+IMAP[343 -] << A0001 LOGIN "axd96jan3@_relay.test" "1PLpw0LxBre5Og4jwsnbV4"
+IMAP[343 axd96jan3@_relay.test] >> A0001 OK LOGIN completed
+IMAP[343 axd96jan3@_relay.test] << A0002 CAPABILITY
+IMAP[343 axd96jan3@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[343 axd96jan3@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[344 -] << A0001 LOGIN "l6l5qacqn@_relay.test" "mbmQPAWhQ1F96XngTbBdSw"
+IMAP[344 l6l5qacqn@_relay.test] >> A0001 OK LOGIN completed
+IMAP[344 l6l5qacqn@_relay.test] << A0002 CAPABILITY
+IMAP[344 l6l5qacqn@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[344 l6l5qacqn@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[343 axd96jan3@_relay.test] << A0003 SELECT "INBOX"
+IMAP[343 axd96jan3@_relay.test] >> * 2 EXISTS
+IMAP[343 axd96jan3@_relay.test] >> * 2 RECENT
+IMAP[343 axd96jan3@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[343 axd96jan3@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[343 axd96jan3@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[343 axd96jan3@_relay.test] >> * OK [UIDNEXT 3] next UID
+IMAP[343 axd96jan3@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+IMAP[344 l6l5qacqn@_relay.test] << A0003 SELECT "INBOX"
+IMAP[344 l6l5qacqn@_relay.test] >> * 2 EXISTS
+IMAP[344 l6l5qacqn@_relay.test] >> * 2 RECENT
+IMAP[344 l6l5qacqn@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[344 l6l5qacqn@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[344 l6l5qacqn@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[344 l6l5qacqn@_relay.test] >> * OK [UIDNEXT 3] next UID
+IMAP[344 l6l5qacqn@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+IMAP[343 axd96jan3@_relay.test] << A0004 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[344 l6l5qacqn@_relay.test] << A0004 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[343 axd96jan3@_relay.test] >> A0004 OK UID FETCH completed
+IMAP[344 l6l5qacqn@_relay.test] >> A0004 OK UID FETCH completed
+IMAP[343 axd96jan3@_relay.test] << A0005 UID FETCH 1 (FLAGS BODY.PEEK[])
+IMAP[343 axd96jan3@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[343 axd96jan3@_relay.test] << A0006 UID STORE 1 +FLAGS (\Deleted)
+IMAP[343 axd96jan3@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[343 axd96jan3@_relay.test] >> A0006 OK UID STORE completed
+IMAP[344 l6l5qacqn@_relay.test] << A0005 UID STORE 1 +FLAGS (\Deleted)
+IMAP[344 l6l5qacqn@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[344 l6l5qacqn@_relay.test] >> A0005 OK UID STORE completed
+IMAP[344 l6l5qacqn@_relay.test] << A0006 CLOSE
+IMAP[344 l6l5qacqn@_relay.test] >> A0006 OK CLOSE completed
+IMAP[344 l6l5qacqn@_relay.test] << A0007 SELECT "INBOX"
+IMAP[344 l6l5qacqn@_relay.test] >> * 1 EXISTS
+IMAP[344 l6l5qacqn@_relay.test] >> * 1 RECENT
+IMAP[344 l6l5qacqn@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[344 l6l5qacqn@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[344 l6l5qacqn@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[344 l6l5qacqn@_relay.test] >> * OK [UIDNEXT 3] next UID
+IMAP[344 l6l5qacqn@_relay.test] >> A0007 OK [READ-WRITE] SELECT completed
+IMAP[343 axd96jan3@_relay.test] << A0007 CLOSE
+IMAP[343 axd96jan3@_relay.test] >> A0007 OK CLOSE completed
+IMAP[343 axd96jan3@_relay.test] << A0008 SELECT "INBOX"
+IMAP[343 axd96jan3@_relay.test] >> * 1 EXISTS
+IMAP[343 axd96jan3@_relay.test] >> * 1 RECENT
+IMAP[343 axd96jan3@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[343 axd96jan3@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[343 axd96jan3@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[343 axd96jan3@_relay.test] >> * OK [UIDNEXT 3] next UID
+IMAP[343 axd96jan3@_relay.test] >> A0008 OK [READ-WRITE] SELECT completed
+IMAP[344 l6l5qacqn@_relay.test] << A0008 UID FETCH 2 (FLAGS BODY.PEEK[])
+IMAP[344 l6l5qacqn@_relay.test] >> A0008 OK UID FETCH completed
+IMAP[343 axd96jan3@_relay.test] << A0009 UID FETCH 2 (FLAGS BODY.PEEK[])
+IMAP[344 l6l5qacqn@_relay.test] << A0009 UID STORE 2 +FLAGS (\Deleted)
+IMAP[344 l6l5qacqn@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[343 axd96jan3@_relay.test] >> A0009 OK UID FETCH completed
+IMAP[344 l6l5qacqn@_relay.test] >> A0009 OK UID STORE completed
+IMAP[344 l6l5qacqn@_relay.test] << A0010 CLOSE
+IMAP[344 l6l5qacqn@_relay.test] >> A0010 OK CLOSE completed
+IMAP[344 l6l5qacqn@_relay.test] << A0011 SELECT "INBOX"
+IMAP[344 l6l5qacqn@_relay.test] >> * 0 EXISTS
+IMAP[344 l6l5qacqn@_relay.test] >> * 0 RECENT
+IMAP[344 l6l5qacqn@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[344 l6l5qacqn@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[344 l6l5qacqn@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[344 l6l5qacqn@_relay.test] >> * OK [UIDNEXT 3] next UID
+IMAP[344 l6l5qacqn@_relay.test] >> A0011 OK [READ-WRITE] SELECT completed
+IMAP[344 l6l5qacqn@_relay.test] << A0012 IDLE
+IMAP[344 l6l5qacqn@_relay.test] >> + idling
+IMAP[344 l6l5qacqn@_relay.test] >> A0012 OK IDLE terminated
+IMAP[343 axd96jan3@_relay.test] << A0010 UID STORE 2 +FLAGS (\Deleted)
+IMAP[343 axd96jan3@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[344 l6l5qacqn@_relay.test] << A0013 UID FETCH 3:502 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[344 l6l5qacqn@_relay.test] >> A0013 OK UID FETCH completed
+IMAP[343 axd96jan3@_relay.test] >> A0010 OK UID STORE completed
+IMAP[343 axd96jan3@_relay.test] << A0011 CLOSE
+IMAP[343 axd96jan3@_relay.test] >> A0011 OK CLOSE completed
+IMAP[344 l6l5qacqn@_relay.test] << A0014 IDLE
+IMAP[344 l6l5qacqn@_relay.test] >> + idling
+IMAP[343 axd96jan3@_relay.test] << A0012 SELECT "INBOX"
+IMAP[343 axd96jan3@_relay.test] >> * 0 EXISTS
+IMAP[343 axd96jan3@_relay.test] >> * 0 RECENT
+IMAP[343 axd96jan3@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[343 axd96jan3@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[343 axd96jan3@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[343 axd96jan3@_relay.test] >> * OK [UIDNEXT 3] next UID
+IMAP[343 axd96jan3@_relay.test] >> A0012 OK [READ-WRITE] SELECT completed
+IMAP[343 axd96jan3@_relay.test] << A0013 IDLE
+IMAP[343 axd96jan3@_relay.test] >> + idling
+IMAP[343 axd96jan3@_relay.test] >> A0013 OK IDLE terminated
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 46450)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 225, in handle
+    line = self.next_line()
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 255, in next_line
+    return self.rfile.readline()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+IMAP[345 -] >> * OK fake relay ready
+SMTP[s183] connection
+IMAP[345 -] << A0001 LOGIN "189r25qcq@_relay.test" "JyMLKdZwTqanPPAD8Zx8Kq"
+IMAP[345 189r25qcq@_relay.test] >> A0001 OK LOGIN completed
+IMAP[345 189r25qcq@_relay.test] << A0002 CAPABILITY
+IMAP[345 189r25qcq@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[345 189r25qcq@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << EHLO [127.0.0.1]
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+IMAP[346 -] >> * OK fake relay ready
+SMTP[s184] connection
+SMTP << AUTH PLAIN ADE4OXIyNXFjcUBfcmVsYXkudGVzdABKeU1MS2Rad1RxYW5QUEFEOFp4OEtx
+SMTP << EHLO [127.0.0.1]
+IMAP[346 -] << A0001 LOGIN "4x7ii9zhg@_relay.test" "EJJ2jzy0YQs6stUEmtdFmW"
+IMAP[346 4x7ii9zhg@_relay.test] >> A0001 OK LOGIN completed
+IMAP[346 4x7ii9zhg@_relay.test] << A0002 CAPABILITY
+IMAP[346 4x7ii9zhg@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[346 4x7ii9zhg@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[347 -] >> * OK fake relay ready
+SMTP << AUTH PLAIN ADR4N2lpOXpoZ0BfcmVsYXkudGVzdABFSkoyanp5MFlRczZzdFVFbXRkRm1X
+IMAP[347 -] << A0001 LOGIN "189r25qcq@_relay.test" "JyMLKdZwTqanPPAD8Zx8Kq"
+IMAP[347 189r25qcq@_relay.test] >> A0001 OK LOGIN completed
+IMAP[347 189r25qcq@_relay.test] << A0002 CAPABILITY
+IMAP[347 189r25qcq@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[347 189r25qcq@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[348 -] >> * OK fake relay ready
+IMAP[348 -] << A0001 LOGIN "4x7ii9zhg@_relay.test" "EJJ2jzy0YQs6stUEmtdFmW"
+IMAP[348 4x7ii9zhg@_relay.test] >> A0001 OK LOGIN completed
+IMAP[348 4x7ii9zhg@_relay.test] << A0002 CAPABILITY
+IMAP[348 4x7ii9zhg@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[348 4x7ii9zhg@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[347 189r25qcq@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[347 189r25qcq@_relay.test] >> A0003 NO METADATA not supported
+IMAP[347 189r25qcq@_relay.test] << A0004 SELECT "INBOX"
+IMAP[347 189r25qcq@_relay.test] >> * 0 EXISTS
+IMAP[347 189r25qcq@_relay.test] >> * 0 RECENT
+IMAP[347 189r25qcq@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[347 189r25qcq@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[347 189r25qcq@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[347 189r25qcq@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[347 189r25qcq@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[347 189r25qcq@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[347 189r25qcq@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[347 189r25qcq@_relay.test] << A0006 IDLE
+IMAP[347 189r25qcq@_relay.test] >> + idling
+IMAP[348 4x7ii9zhg@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[348 4x7ii9zhg@_relay.test] >> A0003 NO METADATA not supported
+IMAP[348 4x7ii9zhg@_relay.test] << A0004 SELECT "INBOX"
+IMAP[348 4x7ii9zhg@_relay.test] >> * 0 EXISTS
+IMAP[348 4x7ii9zhg@_relay.test] >> * 0 RECENT
+IMAP[348 4x7ii9zhg@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[348 4x7ii9zhg@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[348 4x7ii9zhg@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[348 4x7ii9zhg@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[348 4x7ii9zhg@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[348 4x7ii9zhg@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[348 4x7ii9zhg@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[348 4x7ii9zhg@_relay.test] << A0006 IDLE
+IMAP[348 4x7ii9zhg@_relay.test] >> + idling
+IMAP[347 189r25qcq@_relay.test] >> A0006 OK IDLE terminated
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 46492)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 225, in handle
+    line = self.next_line()
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 255, in next_line
+    return self.rfile.readline()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+SMTP[s185] connection
+IMAP[349 -] >> * OK fake relay ready
+IMAP[349 -] << A0001 LOGIN "c4tkexdha@_relay.test" "DjZFHLkWeR7WFeNyIXlKst"
+IMAP[349 c4tkexdha@_relay.test] >> A0001 OK LOGIN completed
+SMTP << EHLO [127.0.0.1]
+IMAP[349 c4tkexdha@_relay.test] << A0002 CAPABILITY
+IMAP[349 c4tkexdha@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[349 c4tkexdha@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << AUTH PLAIN AGM0dGtleGRoYUBfcmVsYXkudGVzdABEalpGSExrV2VSN1dGZU55SVhsS3N0
+IMAP[350 -] >> * OK fake relay ready
+IMAP[351 -] >> * OK fake relay ready
+IMAP[350 -] << A0001 LOGIN "189r25qcq@_relay.test" "JyMLKdZwTqanPPAD8Zx8Kq"
+IMAP[350 189r25qcq@_relay.test] >> A0001 OK LOGIN completed
+IMAP[350 189r25qcq@_relay.test] << A0002 CAPABILITY
+IMAP[350 189r25qcq@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[350 189r25qcq@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[351 -] << A0001 LOGIN "c4tkexdha@_relay.test" "DjZFHLkWeR7WFeNyIXlKst"
+IMAP[351 c4tkexdha@_relay.test] >> A0001 OK LOGIN completed
+IMAP[351 c4tkexdha@_relay.test] << A0002 CAPABILITY
+IMAP[351 c4tkexdha@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[351 c4tkexdha@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[350 189r25qcq@_relay.test] << A0003 SELECT "INBOX"
+IMAP[350 189r25qcq@_relay.test] >> * 0 EXISTS
+IMAP[350 189r25qcq@_relay.test] >> * 0 RECENT
+IMAP[350 189r25qcq@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[350 189r25qcq@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[350 189r25qcq@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[350 189r25qcq@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[350 189r25qcq@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+IMAP[351 c4tkexdha@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[351 c4tkexdha@_relay.test] >> A0003 NO METADATA not supported
+IMAP[351 c4tkexdha@_relay.test] << A0004 SELECT "INBOX"
+IMAP[351 c4tkexdha@_relay.test] >> * 0 EXISTS
+IMAP[351 c4tkexdha@_relay.test] >> * 0 RECENT
+IMAP[351 c4tkexdha@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[351 c4tkexdha@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[351 c4tkexdha@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[351 c4tkexdha@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[351 c4tkexdha@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[350 189r25qcq@_relay.test] << A0004 IDLE
+IMAP[350 189r25qcq@_relay.test] >> + idling
+IMAP[351 c4tkexdha@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[351 c4tkexdha@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[351 c4tkexdha@_relay.test] << A0006 IDLE
+IMAP[351 c4tkexdha@_relay.test] >> + idling
+IMAP[352 -] >> * OK fake relay ready
+IMAP[352 -] << OAAN0 CAPABILITY
+IMAP[352 -] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[352 -] >> OAAN0 OK CAPABILITY completed
+IMAP[352 -] << OAAN1 LOGIN "189r25qcq@_relay.test" "JyMLKdZwTqanPPAD8Zx8Kq"
+IMAP[352 189r25qcq@_relay.test] >> OAAN1 OK LOGIN completed
+IMAP[352 189r25qcq@_relay.test] << OAAN2 SELECT "INBOX"
+IMAP[352 189r25qcq@_relay.test] >> * 0 EXISTS
+IMAP[352 189r25qcq@_relay.test] >> * 0 RECENT
+IMAP[352 189r25qcq@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[352 189r25qcq@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[352 189r25qcq@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[352 189r25qcq@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[352 189r25qcq@_relay.test] >> OAAN2 OK [READ-WRITE] SELECT completed
+IMAP[352 189r25qcq@_relay.test] << OAAN3 CAPABILITY
+IMAP[352 189r25qcq@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[352 189r25qcq@_relay.test] >> OAAN3 OK CAPABILITY completed
+IMAP[352 189r25qcq@_relay.test] << OAAN4 SELECT "INBOX"
+IMAP[352 189r25qcq@_relay.test] >> * 0 EXISTS
+IMAP[352 189r25qcq@_relay.test] >> * 0 RECENT
+IMAP[352 189r25qcq@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[352 189r25qcq@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[352 189r25qcq@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[352 189r25qcq@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[352 189r25qcq@_relay.test] >> OAAN4 OK [READ-WRITE] SELECT completed
+IMAP[353 -] >> * OK fake relay ready
+IMAP[353 -] << PAJB0 CAPABILITY
+IMAP[353 -] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[353 -] >> PAJB0 OK CAPABILITY completed
+IMAP[353 -] << PAJB1 LOGIN "c4tkexdha@_relay.test" "DjZFHLkWeR7WFeNyIXlKst"
+IMAP[353 c4tkexdha@_relay.test] >> PAJB1 OK LOGIN completed
+IMAP[353 c4tkexdha@_relay.test] << PAJB2 SELECT "INBOX"
+IMAP[353 c4tkexdha@_relay.test] >> * 0 EXISTS
+IMAP[353 c4tkexdha@_relay.test] >> * 0 RECENT
+IMAP[353 c4tkexdha@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[353 c4tkexdha@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[353 c4tkexdha@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[353 c4tkexdha@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[353 c4tkexdha@_relay.test] >> PAJB2 OK [READ-WRITE] SELECT completed
+IMAP[353 c4tkexdha@_relay.test] << PAJB3 CAPABILITY
+IMAP[353 c4tkexdha@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[353 c4tkexdha@_relay.test] >> PAJB3 OK CAPABILITY completed
+IMAP[353 c4tkexdha@_relay.test] << PAJB4 SELECT "INBOX"
+IMAP[353 c4tkexdha@_relay.test] >> * 0 EXISTS
+IMAP[353 c4tkexdha@_relay.test] >> * 0 RECENT
+IMAP[353 c4tkexdha@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[353 c4tkexdha@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[353 c4tkexdha@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[353 c4tkexdha@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[353 c4tkexdha@_relay.test] >> PAJB4 OK [READ-WRITE] SELECT completed
+IMAP[352 189r25qcq@_relay.test] << OAAN5 UID SEARCH CHARSET US-ASCII ALL
+IMAP[352 189r25qcq@_relay.test] >> * SEARCH 
+IMAP[352 189r25qcq@_relay.test] >> OAAN5 OK UID SEARCH completed
+SMTP[s186] connection
+SMTP << EHLO [127.0.0.1]
+SMTP << AUTH PLAIN ADR4N2lpOXpoZ0BfcmVsYXkudGVzdABFSkoyanp5MFlRczZzdFVFbXRkRm1X
+SMTP << MAIL FROM:<4x7ii9zhg@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<c4tkexdha@_relay.test>
+SMTP << RCPT TO:<189r25qcq@_relay.test>
+SMTP << DATA
+DELIVER c4tkexdha@_relay.test watchers 3
+NOTIFY c4tkexdha@_relay.test selected False idling False
+NOTIFY c4tkexdha@_relay.test selected True idling False
+IMAP[351 c4tkexdha@_relay.test] >> * 1 EXISTS
+NOTIFY c4tkexdha@_relay.test selected True idling False
+IMAP[353 c4tkexdha@_relay.test] >> * 1 EXISTS
+DELIVER 189r25qcq@_relay.test watchers 4
+NOTIFY 189r25qcq@_relay.test selected False idling False
+NOTIFY 189r25qcq@_relay.test selected True idling False
+IMAP[347 189r25qcq@_relay.test] >> * 1 EXISTS
+NOTIFY 189r25qcq@_relay.test selected True idling False
+IMAP[350 189r25qcq@_relay.test] >> * 1 EXISTS
+NOTIFY 189r25qcq@_relay.test selected True idling False
+IMAP[352 189r25qcq@_relay.test] >> * 1 EXISTS
+IMAP[352 189r25qcq@_relay.test] << OAAN6 UID SEARCH CHARSET US-ASCII ALL
+IMAP[352 189r25qcq@_relay.test] >> * SEARCH 1
+IMAP[352 189r25qcq@_relay.test] >> OAAN6 OK UID SEARCH completed
+IMAP[352 189r25qcq@_relay.test] << OAAN7 UID FETCH 1 (BODY.PEEK[] UID FLAGS RFC822.SIZE)
+IMAP[352 189r25qcq@_relay.test] >> OAAN7 OK UID FETCH completed
+IMAP[353 c4tkexdha@_relay.test] << PAJB5 UID SEARCH CHARSET US-ASCII ALL
+IMAP[353 c4tkexdha@_relay.test] >> * SEARCH 1
+IMAP[353 c4tkexdha@_relay.test] >> PAJB5 OK UID SEARCH completed
+IMAP[353 c4tkexdha@_relay.test] << PAJB6 UID FETCH 1 (BODY.PEEK[] UID FLAGS RFC822.SIZE)
+IMAP[353 c4tkexdha@_relay.test] >> PAJB6 OK UID FETCH completed
+IMAP[354 -] >> * OK fake relay ready
+IMAP[355 -] >> * OK fake relay ready
+IMAP[354 -] << A0001 LOGIN "189r25qcq@_relay.test" "JyMLKdZwTqanPPAD8Zx8Kq"
+IMAP[354 189r25qcq@_relay.test] >> A0001 OK LOGIN completed
+IMAP[354 189r25qcq@_relay.test] << A0002 CAPABILITY
+IMAP[354 189r25qcq@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[354 189r25qcq@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[355 -] << A0001 LOGIN "c4tkexdha@_relay.test" "DjZFHLkWeR7WFeNyIXlKst"
+IMAP[355 c4tkexdha@_relay.test] >> A0001 OK LOGIN completed
+IMAP[355 c4tkexdha@_relay.test] << A0002 CAPABILITY
+IMAP[355 c4tkexdha@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[355 c4tkexdha@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[354 189r25qcq@_relay.test] << A0003 SELECT "INBOX"
+IMAP[354 189r25qcq@_relay.test] >> * 1 EXISTS
+IMAP[354 189r25qcq@_relay.test] >> * 1 RECENT
+IMAP[354 189r25qcq@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[354 189r25qcq@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[354 189r25qcq@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[354 189r25qcq@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[354 189r25qcq@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+IMAP[355 c4tkexdha@_relay.test] << A0003 SELECT "INBOX"
+IMAP[355 c4tkexdha@_relay.test] >> * 1 EXISTS
+IMAP[355 c4tkexdha@_relay.test] >> * 1 RECENT
+IMAP[355 c4tkexdha@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[355 c4tkexdha@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[355 c4tkexdha@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[355 c4tkexdha@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[355 c4tkexdha@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+IMAP[354 189r25qcq@_relay.test] << A0004 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[354 189r25qcq@_relay.test] >> A0004 OK UID FETCH completed
+IMAP[355 c4tkexdha@_relay.test] << A0004 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[355 c4tkexdha@_relay.test] >> A0004 OK UID FETCH completed
+IMAP[354 189r25qcq@_relay.test] << A0005 UID FETCH 1 (FLAGS BODY.PEEK[])
+IMAP[354 189r25qcq@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[354 189r25qcq@_relay.test] << A0006 UID STORE 1 +FLAGS (\Deleted)
+IMAP[354 189r25qcq@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[354 189r25qcq@_relay.test] >> A0006 OK UID STORE completed
+IMAP[355 c4tkexdha@_relay.test] << A0005 UID STORE 1 +FLAGS (\Deleted)
+IMAP[355 c4tkexdha@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[355 c4tkexdha@_relay.test] >> A0005 OK UID STORE completed
+IMAP[355 c4tkexdha@_relay.test] << A0006 CLOSE
+IMAP[355 c4tkexdha@_relay.test] >> A0006 OK CLOSE completed
+IMAP[355 c4tkexdha@_relay.test] << A0007 SELECT "INBOX"
+IMAP[355 c4tkexdha@_relay.test] >> * 0 EXISTS
+IMAP[355 c4tkexdha@_relay.test] >> * 0 RECENT
+IMAP[355 c4tkexdha@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[355 c4tkexdha@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[355 c4tkexdha@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[355 c4tkexdha@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[355 c4tkexdha@_relay.test] >> A0007 OK [READ-WRITE] SELECT completed
+IMAP[352 189r25qcq@_relay.test] << OAAN8 UID SEARCH CHARSET US-ASCII ALL
+IMAP[352 189r25qcq@_relay.test] >> * SEARCH 1
+IMAP[352 189r25qcq@_relay.test] >> OAAN8 OK UID SEARCH completed
+IMAP[352 189r25qcq@_relay.test] << OAAN9 UID FETCH 1 (BODY.PEEK[] UID FLAGS RFC822.SIZE)
+IMAP[352 189r25qcq@_relay.test] >> OAAN9 OK UID FETCH completed
+IMAP[354 189r25qcq@_relay.test] << A0007 CLOSE
+IMAP[354 189r25qcq@_relay.test] >> A0007 OK CLOSE completed
+IMAP[354 189r25qcq@_relay.test] << A0008 SELECT "INBOX"
+IMAP[354 189r25qcq@_relay.test] >> * 0 EXISTS
+IMAP[354 189r25qcq@_relay.test] >> * 0 RECENT
+IMAP[354 189r25qcq@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[354 189r25qcq@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[354 189r25qcq@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[354 189r25qcq@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[354 189r25qcq@_relay.test] >> A0008 OK [READ-WRITE] SELECT completed
+IMAP[355 c4tkexdha@_relay.test] << A0008 IDLE
+IMAP[355 c4tkexdha@_relay.test] >> + idling
+IMAP[354 189r25qcq@_relay.test] << A0009 IDLE
+IMAP[354 189r25qcq@_relay.test] >> + idling
+IMAP[352 189r25qcq@_relay.test] << OAAN10 UID SEARCH CHARSET US-ASCII ALL
+IMAP[352 189r25qcq@_relay.test] >> * SEARCH 
+IMAP[352 189r25qcq@_relay.test] >> OAAN10 OK UID SEARCH completed
+IMAP[353 c4tkexdha@_relay.test] << PAJB7 UID SEARCH CHARSET US-ASCII ALL
+IMAP[353 c4tkexdha@_relay.test] >> * SEARCH 
+IMAP[353 c4tkexdha@_relay.test] >> PAJB7 OK UID SEARCH completed
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+IMAP[356 -] >> * OK fake relay ready
+SMTP[s187] connection
+SMTP << EHLO [127.0.0.1]
+IMAP[356 -] << A0001 LOGIN "bwesda9de@_relay.test" "ETKwVREeJNTACXC5b1SDM6"
+IMAP[356 bwesda9de@_relay.test] >> A0001 OK LOGIN completed
+IMAP[356 bwesda9de@_relay.test] << A0002 CAPABILITY
+IMAP[356 bwesda9de@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[356 bwesda9de@_relay.test] >> A0002 OK CAPABILITY completed
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+IMAP[357 -] >> * OK fake relay ready
+SMTP[s188] connection
+SMTP << AUTH PLAIN AGJ3ZXNkYTlkZUBfcmVsYXkudGVzdABFVEt3VlJFZUpOVEFDWEM1YjFTRE02
+SMTP << EHLO [127.0.0.1]
+IMAP[357 -] << A0001 LOGIN "qqpd2nwpn@_relay.test" "Zl2zLcvkVmEzrxvC2SEIpU"
+IMAP[357 qqpd2nwpn@_relay.test] >> A0001 OK LOGIN completed
+IMAP[357 qqpd2nwpn@_relay.test] << A0002 CAPABILITY
+IMAP[357 qqpd2nwpn@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[357 qqpd2nwpn@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[358 -] >> * OK fake relay ready
+SMTP << AUTH PLAIN AHFxcGQybndwbkBfcmVsYXkudGVzdABabDJ6TGN2a1ZtRXpyeHZDMlNFSXBV
+IMAP[358 -] << A0001 LOGIN "bwesda9de@_relay.test" "ETKwVREeJNTACXC5b1SDM6"
+IMAP[358 bwesda9de@_relay.test] >> A0001 OK LOGIN completed
+IMAP[358 bwesda9de@_relay.test] << A0002 CAPABILITY
+IMAP[358 bwesda9de@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[358 bwesda9de@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[359 -] >> * OK fake relay ready
+IMAP[359 -] << A0001 LOGIN "qqpd2nwpn@_relay.test" "Zl2zLcvkVmEzrxvC2SEIpU"
+IMAP[359 qqpd2nwpn@_relay.test] >> A0001 OK LOGIN completed
+IMAP[359 qqpd2nwpn@_relay.test] << A0002 CAPABILITY
+IMAP[359 qqpd2nwpn@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[359 qqpd2nwpn@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[358 bwesda9de@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[358 bwesda9de@_relay.test] >> A0003 NO METADATA not supported
+IMAP[358 bwesda9de@_relay.test] << A0004 SELECT "INBOX"
+IMAP[358 bwesda9de@_relay.test] >> * 0 EXISTS
+IMAP[358 bwesda9de@_relay.test] >> * 0 RECENT
+IMAP[358 bwesda9de@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[358 bwesda9de@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[358 bwesda9de@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[358 bwesda9de@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[358 bwesda9de@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[358 bwesda9de@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[358 bwesda9de@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[358 bwesda9de@_relay.test] << A0006 IDLE
+IMAP[358 bwesda9de@_relay.test] >> + idling
+IMAP[359 qqpd2nwpn@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[359 qqpd2nwpn@_relay.test] >> A0003 NO METADATA not supported
+IMAP[359 qqpd2nwpn@_relay.test] << A0004 SELECT "INBOX"
+IMAP[359 qqpd2nwpn@_relay.test] >> * 0 EXISTS
+IMAP[359 qqpd2nwpn@_relay.test] >> * 0 RECENT
+IMAP[359 qqpd2nwpn@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[359 qqpd2nwpn@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[359 qqpd2nwpn@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[359 qqpd2nwpn@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[359 qqpd2nwpn@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[359 qqpd2nwpn@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[359 qqpd2nwpn@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[359 qqpd2nwpn@_relay.test] << A0006 IDLE
+IMAP[359 qqpd2nwpn@_relay.test] >> + idling
+IMAP[358 bwesda9de@_relay.test] >> A0006 OK IDLE terminated
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 46602)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 225, in handle
+    line = self.next_line()
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 255, in next_line
+    return self.rfile.readline()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+SMTP[s189] connection
+IMAP[360 -] >> * OK fake relay ready
+SMTP << EHLO [127.0.0.1]
+IMAP[360 -] << A0001 LOGIN "i2edd8zik@_relay.test" "SWo6m9FwstUeDR7CKz1MTe"
+IMAP[360 i2edd8zik@_relay.test] >> A0001 OK LOGIN completed
+IMAP[360 i2edd8zik@_relay.test] << A0002 CAPABILITY
+IMAP[360 i2edd8zik@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[360 i2edd8zik@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << AUTH PLAIN AGkyZWRkOHppa0BfcmVsYXkudGVzdABTV282bTlGd3N0VWVEUjdDS3oxTVRl
+IMAP[361 -] >> * OK fake relay ready
+IMAP[362 -] >> * OK fake relay ready
+IMAP[361 -] << A0001 LOGIN "bwesda9de@_relay.test" "ETKwVREeJNTACXC5b1SDM6"
+IMAP[361 bwesda9de@_relay.test] >> A0001 OK LOGIN completed
+IMAP[361 bwesda9de@_relay.test] << A0002 CAPABILITY
+IMAP[361 bwesda9de@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[361 bwesda9de@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[362 -] << A0001 LOGIN "i2edd8zik@_relay.test" "SWo6m9FwstUeDR7CKz1MTe"
+IMAP[362 i2edd8zik@_relay.test] >> A0001 OK LOGIN completed
+IMAP[362 i2edd8zik@_relay.test] << A0002 CAPABILITY
+IMAP[362 i2edd8zik@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[362 i2edd8zik@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[361 bwesda9de@_relay.test] << A0003 SELECT "INBOX"
+IMAP[361 bwesda9de@_relay.test] >> * 0 EXISTS
+IMAP[361 bwesda9de@_relay.test] >> * 0 RECENT
+IMAP[361 bwesda9de@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[361 bwesda9de@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[361 bwesda9de@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[361 bwesda9de@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[361 bwesda9de@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+IMAP[362 i2edd8zik@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[362 i2edd8zik@_relay.test] >> A0003 NO METADATA not supported
+IMAP[362 i2edd8zik@_relay.test] << A0004 SELECT "INBOX"
+IMAP[362 i2edd8zik@_relay.test] >> * 0 EXISTS
+IMAP[362 i2edd8zik@_relay.test] >> * 0 RECENT
+IMAP[362 i2edd8zik@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[362 i2edd8zik@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[362 i2edd8zik@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[362 i2edd8zik@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[362 i2edd8zik@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[361 bwesda9de@_relay.test] << A0004 IDLE
+IMAP[361 bwesda9de@_relay.test] >> + idling
+IMAP[362 i2edd8zik@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[362 i2edd8zik@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[362 i2edd8zik@_relay.test] << A0006 IDLE
+IMAP[362 i2edd8zik@_relay.test] >> + idling
+IMAP[363 -] >> * OK fake relay ready
+IMAP[363 -] << KNBA0 CAPABILITY
+IMAP[363 -] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[363 -] >> KNBA0 OK CAPABILITY completed
+IMAP[363 -] << KNBA1 LOGIN "bwesda9de@_relay.test" "ETKwVREeJNTACXC5b1SDM6"
+IMAP[363 bwesda9de@_relay.test] >> KNBA1 OK LOGIN completed
+IMAP[363 bwesda9de@_relay.test] << KNBA2 SELECT "INBOX"
+IMAP[363 bwesda9de@_relay.test] >> * 0 EXISTS
+IMAP[363 bwesda9de@_relay.test] >> * 0 RECENT
+IMAP[363 bwesda9de@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[363 bwesda9de@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[363 bwesda9de@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[363 bwesda9de@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[363 bwesda9de@_relay.test] >> KNBA2 OK [READ-WRITE] SELECT completed
+IMAP[363 bwesda9de@_relay.test] << KNBA3 CAPABILITY
+IMAP[363 bwesda9de@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[363 bwesda9de@_relay.test] >> KNBA3 OK CAPABILITY completed
+IMAP[363 bwesda9de@_relay.test] << KNBA4 SELECT "INBOX"
+IMAP[363 bwesda9de@_relay.test] >> * 0 EXISTS
+IMAP[363 bwesda9de@_relay.test] >> * 0 RECENT
+IMAP[363 bwesda9de@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[363 bwesda9de@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[363 bwesda9de@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[363 bwesda9de@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[363 bwesda9de@_relay.test] >> KNBA4 OK [READ-WRITE] SELECT completed
+IMAP[364 -] >> * OK fake relay ready
+IMAP[364 -] << MLLL0 CAPABILITY
+IMAP[364 -] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[364 -] >> MLLL0 OK CAPABILITY completed
+IMAP[364 -] << MLLL1 LOGIN "i2edd8zik@_relay.test" "SWo6m9FwstUeDR7CKz1MTe"
+IMAP[364 i2edd8zik@_relay.test] >> MLLL1 OK LOGIN completed
+IMAP[364 i2edd8zik@_relay.test] << MLLL2 SELECT "INBOX"
+IMAP[364 i2edd8zik@_relay.test] >> * 0 EXISTS
+IMAP[364 i2edd8zik@_relay.test] >> * 0 RECENT
+IMAP[364 i2edd8zik@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[364 i2edd8zik@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[364 i2edd8zik@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[364 i2edd8zik@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[364 i2edd8zik@_relay.test] >> MLLL2 OK [READ-WRITE] SELECT completed
+IMAP[364 i2edd8zik@_relay.test] << MLLL3 CAPABILITY
+IMAP[364 i2edd8zik@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[364 i2edd8zik@_relay.test] >> MLLL3 OK CAPABILITY completed
+IMAP[364 i2edd8zik@_relay.test] << MLLL4 SELECT "INBOX"
+IMAP[364 i2edd8zik@_relay.test] >> * 0 EXISTS
+IMAP[364 i2edd8zik@_relay.test] >> * 0 RECENT
+IMAP[364 i2edd8zik@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[364 i2edd8zik@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[364 i2edd8zik@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[364 i2edd8zik@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[364 i2edd8zik@_relay.test] >> MLLL4 OK [READ-WRITE] SELECT completed
+IMAP[363 bwesda9de@_relay.test] << KNBA5 UID SEARCH CHARSET US-ASCII ALL
+IMAP[363 bwesda9de@_relay.test] >> * SEARCH 
+IMAP[363 bwesda9de@_relay.test] >> KNBA5 OK UID SEARCH completed
+IMAP[364 i2edd8zik@_relay.test] << MLLL5 UID SEARCH CHARSET US-ASCII ALL
+IMAP[364 i2edd8zik@_relay.test] >> * SEARCH 
+IMAP[364 i2edd8zik@_relay.test] >> MLLL5 OK UID SEARCH completed
+IMAP[361 bwesda9de@_relay.test] >> A0004 OK IDLE terminated
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 46628)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 225, in handle
+    line = self.next_line()
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 255, in next_line
+    return self.rfile.readline()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+IMAP[363 bwesda9de@_relay.test] << KNBA6 UID SEARCH CHARSET US-ASCII ALL
+IMAP[363 bwesda9de@_relay.test] >> * SEARCH 
+IMAP[363 bwesda9de@_relay.test] >> KNBA6 OK UID SEARCH completed
+SMTP[s190] connection
+SMTP << EHLO [127.0.0.1]
+SMTP << AUTH PLAIN AHFxcGQybndwbkBfcmVsYXkudGVzdABabDJ6TGN2a1ZtRXpyeHZDMlNFSXBV
+SMTP << MAIL FROM:<qqpd2nwpn@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<i2edd8zik@_relay.test>
+SMTP << RCPT TO:<bwesda9de@_relay.test>
+SMTP << DATA
+DELIVER i2edd8zik@_relay.test watchers 3
+NOTIFY i2edd8zik@_relay.test selected False idling False
+NOTIFY i2edd8zik@_relay.test selected True idling False
+IMAP[362 i2edd8zik@_relay.test] >> * 1 EXISTS
+NOTIFY i2edd8zik@_relay.test selected True idling False
+IMAP[364 i2edd8zik@_relay.test] >> * 1 EXISTS
+DELIVER bwesda9de@_relay.test watchers 4
+NOTIFY bwesda9de@_relay.test selected False idling False
+NOTIFY bwesda9de@_relay.test selected True idling False
+IMAP[358 bwesda9de@_relay.test] >> * 1 EXISTS
+NOTIFY bwesda9de@_relay.test selected True idling False
+IMAP[361 bwesda9de@_relay.test] >> * 1 EXISTS
+NOTIFY bwesda9de@_relay.test selected True idling False
+IMAP[363 bwesda9de@_relay.test] >> * 1 EXISTS
+SMTP << MAIL FROM:<qqpd2nwpn@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<i2edd8zik@_relay.test>
+SMTP << RCPT TO:<bwesda9de@_relay.test>
+SMTP << DATA
+DELIVER i2edd8zik@_relay.test watchers 3
+NOTIFY i2edd8zik@_relay.test selected False idling False
+NOTIFY i2edd8zik@_relay.test selected True idling False
+IMAP[362 i2edd8zik@_relay.test] >> * 2 EXISTS
+NOTIFY i2edd8zik@_relay.test selected True idling False
+IMAP[364 i2edd8zik@_relay.test] >> * 2 EXISTS
+DELIVER bwesda9de@_relay.test watchers 4
+NOTIFY bwesda9de@_relay.test selected False idling False
+NOTIFY bwesda9de@_relay.test selected True idling False
+IMAP[358 bwesda9de@_relay.test] >> * 2 EXISTS
+NOTIFY bwesda9de@_relay.test selected True idling False
+IMAP[361 bwesda9de@_relay.test] >> * 2 EXISTS
+NOTIFY bwesda9de@_relay.test selected True idling False
+IMAP[363 bwesda9de@_relay.test] >> * 2 EXISTS
+IMAP[363 bwesda9de@_relay.test] << KNBA7 UID SEARCH CHARSET US-ASCII ALL
+IMAP[363 bwesda9de@_relay.test] >> * SEARCH 1 2
+IMAP[363 bwesda9de@_relay.test] >> KNBA7 OK UID SEARCH completed
+IMAP[363 bwesda9de@_relay.test] << KNBA8 UID FETCH 1 (BODY.PEEK[] UID FLAGS RFC822.SIZE)
+IMAP[363 bwesda9de@_relay.test] >> KNBA8 OK UID FETCH completed
+IMAP[363 bwesda9de@_relay.test] << KNBA9 UID FETCH 2 (BODY.PEEK[] UID FLAGS RFC822.SIZE)
+IMAP[363 bwesda9de@_relay.test] >> KNBA9 OK UID FETCH completed
+IMAP[364 i2edd8zik@_relay.test] << MLLL6 UID SEARCH CHARSET US-ASCII ALL
+IMAP[364 i2edd8zik@_relay.test] >> * SEARCH 1 2
+IMAP[364 i2edd8zik@_relay.test] >> MLLL6 OK UID SEARCH completed
+IMAP[364 i2edd8zik@_relay.test] << MLLL7 UID FETCH 1 (BODY.PEEK[] UID FLAGS RFC822.SIZE)
+IMAP[364 i2edd8zik@_relay.test] >> MLLL7 OK UID FETCH completed
+IMAP[364 i2edd8zik@_relay.test] << MLLL8 UID FETCH 2 (BODY.PEEK[] UID FLAGS RFC822.SIZE)
+IMAP[364 i2edd8zik@_relay.test] >> MLLL8 OK UID FETCH completed
+IMAP[365 -] >> * OK fake relay ready
+IMAP[366 -] >> * OK fake relay ready
+IMAP[365 -] << A0001 LOGIN "bwesda9de@_relay.test" "ETKwVREeJNTACXC5b1SDM6"
+IMAP[365 bwesda9de@_relay.test] >> A0001 OK LOGIN completed
+IMAP[365 bwesda9de@_relay.test] << A0002 CAPABILITY
+IMAP[365 bwesda9de@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[365 bwesda9de@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[366 -] << A0001 LOGIN "i2edd8zik@_relay.test" "SWo6m9FwstUeDR7CKz1MTe"
+IMAP[366 i2edd8zik@_relay.test] >> A0001 OK LOGIN completed
+IMAP[366 i2edd8zik@_relay.test] << A0002 CAPABILITY
+IMAP[366 i2edd8zik@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[366 i2edd8zik@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[365 bwesda9de@_relay.test] << A0003 SELECT "INBOX"
+IMAP[365 bwesda9de@_relay.test] >> * 2 EXISTS
+IMAP[365 bwesda9de@_relay.test] >> * 2 RECENT
+IMAP[365 bwesda9de@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[365 bwesda9de@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[365 bwesda9de@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[365 bwesda9de@_relay.test] >> * OK [UIDNEXT 3] next UID
+IMAP[365 bwesda9de@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+IMAP[366 i2edd8zik@_relay.test] << A0003 SELECT "INBOX"
+IMAP[366 i2edd8zik@_relay.test] >> * 2 EXISTS
+IMAP[366 i2edd8zik@_relay.test] >> * 2 RECENT
+IMAP[366 i2edd8zik@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[366 i2edd8zik@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[366 i2edd8zik@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[366 i2edd8zik@_relay.test] >> * OK [UIDNEXT 3] next UID
+IMAP[366 i2edd8zik@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+IMAP[365 bwesda9de@_relay.test] << A0004 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[366 i2edd8zik@_relay.test] << A0004 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[365 bwesda9de@_relay.test] >> A0004 OK UID FETCH completed
+IMAP[366 i2edd8zik@_relay.test] >> A0004 OK UID FETCH completed
+IMAP[365 bwesda9de@_relay.test] << A0005 UID FETCH 1 (FLAGS BODY.PEEK[])
+IMAP[365 bwesda9de@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[365 bwesda9de@_relay.test] << A0006 UID STORE 1 +FLAGS (\Deleted)
+IMAP[365 bwesda9de@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[365 bwesda9de@_relay.test] >> A0006 OK UID STORE completed
+IMAP[366 i2edd8zik@_relay.test] << A0005 UID STORE 1 +FLAGS (\Deleted)
+IMAP[366 i2edd8zik@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[366 i2edd8zik@_relay.test] >> A0005 OK UID STORE completed
+IMAP[366 i2edd8zik@_relay.test] << A0006 CLOSE
+IMAP[366 i2edd8zik@_relay.test] >> A0006 OK CLOSE completed
+IMAP[366 i2edd8zik@_relay.test] << A0007 SELECT "INBOX"
+IMAP[366 i2edd8zik@_relay.test] >> * 1 EXISTS
+IMAP[366 i2edd8zik@_relay.test] >> * 1 RECENT
+IMAP[366 i2edd8zik@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[366 i2edd8zik@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[366 i2edd8zik@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[366 i2edd8zik@_relay.test] >> * OK [UIDNEXT 3] next UID
+IMAP[366 i2edd8zik@_relay.test] >> A0007 OK [READ-WRITE] SELECT completed
+IMAP[365 bwesda9de@_relay.test] << A0007 CLOSE
+IMAP[365 bwesda9de@_relay.test] >> A0007 OK CLOSE completed
+IMAP[365 bwesda9de@_relay.test] << A0008 SELECT "INBOX"
+IMAP[365 bwesda9de@_relay.test] >> * 1 EXISTS
+IMAP[365 bwesda9de@_relay.test] >> * 1 RECENT
+IMAP[365 bwesda9de@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[365 bwesda9de@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[365 bwesda9de@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[365 bwesda9de@_relay.test] >> * OK [UIDNEXT 3] next UID
+IMAP[365 bwesda9de@_relay.test] >> A0008 OK [READ-WRITE] SELECT completed
+IMAP[366 i2edd8zik@_relay.test] << A0008 UID FETCH 2 (FLAGS BODY.PEEK[])
+IMAP[366 i2edd8zik@_relay.test] >> A0008 OK UID FETCH completed
+IMAP[365 bwesda9de@_relay.test] << A0009 UID FETCH 2 (FLAGS BODY.PEEK[])
+IMAP[365 bwesda9de@_relay.test] >> A0009 OK UID FETCH completed
+IMAP[366 i2edd8zik@_relay.test] << A0009 UID STORE 2 +FLAGS (\Deleted)
+IMAP[366 i2edd8zik@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[366 i2edd8zik@_relay.test] >> A0009 OK UID STORE completed
+IMAP[366 i2edd8zik@_relay.test] << A0010 CLOSE
+IMAP[366 i2edd8zik@_relay.test] >> A0010 OK CLOSE completed
+IMAP[366 i2edd8zik@_relay.test] << A0011 SELECT "INBOX"
+IMAP[366 i2edd8zik@_relay.test] >> * 0 EXISTS
+IMAP[366 i2edd8zik@_relay.test] >> * 0 RECENT
+IMAP[366 i2edd8zik@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[366 i2edd8zik@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[366 i2edd8zik@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[366 i2edd8zik@_relay.test] >> * OK [UIDNEXT 3] next UID
+IMAP[366 i2edd8zik@_relay.test] >> A0011 OK [READ-WRITE] SELECT completed
+IMAP[363 bwesda9de@_relay.test] << KNBA10 UID SEARCH CHARSET US-ASCII ALL
+IMAP[363 bwesda9de@_relay.test] >> * SEARCH 2
+IMAP[363 bwesda9de@_relay.test] >> KNBA10 OK UID SEARCH completed
+IMAP[366 i2edd8zik@_relay.test] << A0012 IDLE
+IMAP[366 i2edd8zik@_relay.test] >> + idling
+IMAP[363 bwesda9de@_relay.test] << KNBA11 UID FETCH 2 (BODY.PEEK[] UID FLAGS RFC822.SIZE)
+IMAP[363 bwesda9de@_relay.test] >> KNBA11 OK UID FETCH completed
+IMAP[366 i2edd8zik@_relay.test] >> A0012 OK IDLE terminated
+IMAP[366 i2edd8zik@_relay.test] << A0013 UID FETCH 3:502 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[366 i2edd8zik@_relay.test] >> A0013 OK UID FETCH completed
+IMAP[365 bwesda9de@_relay.test] << A0010 UID STORE 2 +FLAGS (\Deleted)
+IMAP[365 bwesda9de@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[365 bwesda9de@_relay.test] >> A0010 OK UID STORE completed
+IMAP[365 bwesda9de@_relay.test] << A0011 CLOSE
+IMAP[366 i2edd8zik@_relay.test] << A0014 IDLE
+IMAP[365 bwesda9de@_relay.test] >> A0011 OK CLOSE completed
+IMAP[366 i2edd8zik@_relay.test] >> + idling
+IMAP[365 bwesda9de@_relay.test] << A0012 SELECT "INBOX"
+IMAP[365 bwesda9de@_relay.test] >> * 0 EXISTS
+IMAP[365 bwesda9de@_relay.test] >> * 0 RECENT
+IMAP[365 bwesda9de@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[365 bwesda9de@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[365 bwesda9de@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[365 bwesda9de@_relay.test] >> * OK [UIDNEXT 3] next UID
+IMAP[365 bwesda9de@_relay.test] >> A0012 OK [READ-WRITE] SELECT completed
+IMAP[365 bwesda9de@_relay.test] << A0013 IDLE
+IMAP[365 bwesda9de@_relay.test] >> + idling
+IMAP[363 bwesda9de@_relay.test] << KNBA12 UID SEARCH CHARSET US-ASCII ALL
+IMAP[363 bwesda9de@_relay.test] >> * SEARCH 
+IMAP[363 bwesda9de@_relay.test] >> KNBA12 OK UID SEARCH completed
+IMAP[364 i2edd8zik@_relay.test] << MLLL9 UID SEARCH CHARSET US-ASCII ALL
+IMAP[364 i2edd8zik@_relay.test] >> * SEARCH 
+IMAP[364 i2edd8zik@_relay.test] >> MLLL9 OK UID SEARCH completed
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+IMAP[367 -] >> * OK fake relay ready
+SMTP[s191] connection
+IMAP[367 -] << A0001 LOGIN "oryhgzbyv@_relay.test" "r6KRvl2ALfvLFmqcHxILaJ"
+IMAP[367 oryhgzbyv@_relay.test] >> A0001 OK LOGIN completed
+IMAP[367 oryhgzbyv@_relay.test] << A0002 CAPABILITY
+IMAP[367 oryhgzbyv@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[367 oryhgzbyv@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << EHLO [127.0.0.1]
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+SMTP[s192] connection
+IMAP[368 -] >> * OK fake relay ready
+SMTP << AUTH PLAIN AG9yeWhnemJ5dkBfcmVsYXkudGVzdAByNktSdmwyQUxmdkxGbXFjSHhJTGFK
+SMTP << EHLO [127.0.0.1]
+IMAP[368 -] << A0001 LOGIN "ccrkeljng@_relay.test" "XkfaXcF42lIqYigkdRYGaS"
+IMAP[368 ccrkeljng@_relay.test] >> A0001 OK LOGIN completed
+IMAP[368 ccrkeljng@_relay.test] << A0002 CAPABILITY
+IMAP[368 ccrkeljng@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[368 ccrkeljng@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[369 -] >> * OK fake relay ready
+SMTP << AUTH PLAIN AGNjcmtlbGpuZ0BfcmVsYXkudGVzdABYa2ZhWGNGNDJsSXFZaWdrZFJZR2FT
+IMAP[369 -] << A0001 LOGIN "oryhgzbyv@_relay.test" "r6KRvl2ALfvLFmqcHxILaJ"
+IMAP[369 oryhgzbyv@_relay.test] >> A0001 OK LOGIN completed
+IMAP[369 oryhgzbyv@_relay.test] << A0002 CAPABILITY
+IMAP[369 oryhgzbyv@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[369 oryhgzbyv@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[370 -] >> * OK fake relay ready
+IMAP[370 -] << A0001 LOGIN "ccrkeljng@_relay.test" "XkfaXcF42lIqYigkdRYGaS"
+IMAP[370 ccrkeljng@_relay.test] >> A0001 OK LOGIN completed
+IMAP[370 ccrkeljng@_relay.test] << A0002 CAPABILITY
+IMAP[370 ccrkeljng@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[370 ccrkeljng@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[369 oryhgzbyv@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[369 oryhgzbyv@_relay.test] >> A0003 NO METADATA not supported
+IMAP[369 oryhgzbyv@_relay.test] << A0004 SELECT "INBOX"
+IMAP[369 oryhgzbyv@_relay.test] >> * 0 EXISTS
+IMAP[369 oryhgzbyv@_relay.test] >> * 0 RECENT
+IMAP[369 oryhgzbyv@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[369 oryhgzbyv@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[369 oryhgzbyv@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[369 oryhgzbyv@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[369 oryhgzbyv@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[369 oryhgzbyv@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[369 oryhgzbyv@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[369 oryhgzbyv@_relay.test] << A0006 IDLE
+IMAP[369 oryhgzbyv@_relay.test] >> + idling
+IMAP[370 ccrkeljng@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[370 ccrkeljng@_relay.test] >> A0003 NO METADATA not supported
+IMAP[370 ccrkeljng@_relay.test] << A0004 SELECT "INBOX"
+IMAP[370 ccrkeljng@_relay.test] >> * 0 EXISTS
+IMAP[370 ccrkeljng@_relay.test] >> * 0 RECENT
+IMAP[370 ccrkeljng@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[370 ccrkeljng@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[370 ccrkeljng@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[370 ccrkeljng@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[370 ccrkeljng@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[370 ccrkeljng@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[370 ccrkeljng@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[370 ccrkeljng@_relay.test] << A0006 IDLE
+IMAP[370 ccrkeljng@_relay.test] >> + idling
+IMAP[369 oryhgzbyv@_relay.test] >> A0006 OK IDLE terminated
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 46704)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 225, in handle
+    line = self.next_line()
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 255, in next_line
+    return self.rfile.readline()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+SMTP[s193] connection
+IMAP[371 -] >> * OK fake relay ready
+SMTP << EHLO [127.0.0.1]
+IMAP[371 -] << A0001 LOGIN "oiguokjts@_relay.test" "Y5rt8hcYjRCProMSPCWvbG"
+IMAP[371 oiguokjts@_relay.test] >> A0001 OK LOGIN completed
+IMAP[371 oiguokjts@_relay.test] << A0002 CAPABILITY
+IMAP[371 oiguokjts@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[371 oiguokjts@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << AUTH PLAIN AG9pZ3Vva2p0c0BfcmVsYXkudGVzdABZNXJ0OGhjWWpSQ1Byb01TUENXdmJH
+IMAP[372 -] >> * OK fake relay ready
+IMAP[373 -] >> * OK fake relay ready
+IMAP[372 -] << A0001 LOGIN "oryhgzbyv@_relay.test" "r6KRvl2ALfvLFmqcHxILaJ"
+IMAP[372 oryhgzbyv@_relay.test] >> A0001 OK LOGIN completed
+IMAP[372 oryhgzbyv@_relay.test] << A0002 CAPABILITY
+IMAP[372 oryhgzbyv@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[372 oryhgzbyv@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[373 -] << A0001 LOGIN "oiguokjts@_relay.test" "Y5rt8hcYjRCProMSPCWvbG"
+IMAP[373 oiguokjts@_relay.test] >> A0001 OK LOGIN completed
+IMAP[373 oiguokjts@_relay.test] << A0002 CAPABILITY
+IMAP[373 oiguokjts@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[373 oiguokjts@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[372 oryhgzbyv@_relay.test] << A0003 SELECT "INBOX"
+IMAP[372 oryhgzbyv@_relay.test] >> * 0 EXISTS
+IMAP[372 oryhgzbyv@_relay.test] >> * 0 RECENT
+IMAP[372 oryhgzbyv@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[372 oryhgzbyv@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[372 oryhgzbyv@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[372 oryhgzbyv@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[372 oryhgzbyv@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+IMAP[373 oiguokjts@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[373 oiguokjts@_relay.test] >> A0003 NO METADATA not supported
+IMAP[373 oiguokjts@_relay.test] << A0004 SELECT "INBOX"
+IMAP[373 oiguokjts@_relay.test] >> * 0 EXISTS
+IMAP[373 oiguokjts@_relay.test] >> * 0 RECENT
+IMAP[373 oiguokjts@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[373 oiguokjts@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[373 oiguokjts@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[373 oiguokjts@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[373 oiguokjts@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[372 oryhgzbyv@_relay.test] << A0004 IDLE
+IMAP[372 oryhgzbyv@_relay.test] >> + idling
+IMAP[373 oiguokjts@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[373 oiguokjts@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[373 oiguokjts@_relay.test] << A0006 IDLE
+IMAP[373 oiguokjts@_relay.test] >> + idling
+SMTP[s194] connection
+SMTP << EHLO [127.0.0.1]
+SMTP << AUTH PLAIN AGNjcmtlbGpuZ0BfcmVsYXkudGVzdABYa2ZhWGNGNDJsSXFZaWdrZFJZR2FT
+SMTP << MAIL FROM:<ccrkeljng@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<oiguokjts@_relay.test>
+SMTP << RCPT TO:<oryhgzbyv@_relay.test>
+SMTP << DATA
+DELIVER oryhgzbyv@_relay.test watchers 3
+NOTIFY oryhgzbyv@_relay.test selected False idling False
+NOTIFY oryhgzbyv@_relay.test selected True idling False
+IMAP[369 oryhgzbyv@_relay.test] >> * 1 EXISTS
+NOTIFY oryhgzbyv@_relay.test selected True idling True
+IMAP[372 oryhgzbyv@_relay.test] >> * 1 EXISTS
+DELIVER oiguokjts@_relay.test watchers 2
+NOTIFY oiguokjts@_relay.test selected False idling False
+NOTIFY oiguokjts@_relay.test selected True idling True
+IMAP[373 oiguokjts@_relay.test] >> * 1 EXISTS
+IMAP[372 oryhgzbyv@_relay.test] >> A0004 OK IDLE terminated
+IMAP[373 oiguokjts@_relay.test] >> A0006 OK IDLE terminated
+IMAP[372 oryhgzbyv@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[373 oiguokjts@_relay.test] << A0007 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[372 oryhgzbyv@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[373 oiguokjts@_relay.test] >> A0007 OK UID FETCH completed
+IMAP[372 oryhgzbyv@_relay.test] << A0006 UID FETCH 1 (FLAGS BODY.PEEK[])
+IMAP[372 oryhgzbyv@_relay.test] >> A0006 OK UID FETCH completed
+IMAP[372 oryhgzbyv@_relay.test] << A0007 UID STORE 1 +FLAGS (\Deleted)
+IMAP[372 oryhgzbyv@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[372 oryhgzbyv@_relay.test] >> A0007 OK UID STORE completed
+IMAP[373 oiguokjts@_relay.test] << A0008 UID STORE 1 +FLAGS (\Deleted)
+IMAP[373 oiguokjts@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[373 oiguokjts@_relay.test] >> A0008 OK UID STORE completed
+IMAP[373 oiguokjts@_relay.test] << A0009 CLOSE
+IMAP[373 oiguokjts@_relay.test] >> A0009 OK CLOSE completed
+IMAP[373 oiguokjts@_relay.test] << A0010 SELECT "INBOX"
+IMAP[373 oiguokjts@_relay.test] >> * 0 EXISTS
+IMAP[373 oiguokjts@_relay.test] >> * 0 RECENT
+IMAP[373 oiguokjts@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[373 oiguokjts@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[373 oiguokjts@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[373 oiguokjts@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[373 oiguokjts@_relay.test] >> A0010 OK [READ-WRITE] SELECT completed
+SMTP[s195] connection
+IMAP[372 oryhgzbyv@_relay.test] << A0008 CLOSE
+IMAP[372 oryhgzbyv@_relay.test] >> A0008 OK CLOSE completed
+IMAP[372 oryhgzbyv@_relay.test] << A0009 SELECT "INBOX"
+IMAP[372 oryhgzbyv@_relay.test] >> * 0 EXISTS
+IMAP[372 oryhgzbyv@_relay.test] >> * 0 RECENT
+IMAP[372 oryhgzbyv@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[372 oryhgzbyv@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[372 oryhgzbyv@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[372 oryhgzbyv@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[372 oryhgzbyv@_relay.test] >> A0009 OK [READ-WRITE] SELECT completed
+IMAP[373 oiguokjts@_relay.test] << A0011 IDLE
+IMAP[373 oiguokjts@_relay.test] >> + idling
+SMTP << EHLO [127.0.0.1]
+IMAP[372 oryhgzbyv@_relay.test] << A0010 IDLE
+IMAP[372 oryhgzbyv@_relay.test] >> + idling
+SMTP << AUTH PLAIN AG9yeWhnemJ5dkBfcmVsYXkudGVzdAByNktSdmwyQUxmdkxGbXFjSHhJTGFK
+SMTP << MAIL FROM:<oryhgzbyv@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<ccrkeljng@_relay.test>
+SMTP << DATA
+DELIVER ccrkeljng@_relay.test watchers 2
+NOTIFY ccrkeljng@_relay.test selected False idling False
+NOTIFY ccrkeljng@_relay.test selected True idling True
+IMAP[370 ccrkeljng@_relay.test] >> * 1 EXISTS
+IMAP[370 ccrkeljng@_relay.test] >> A0006 OK IDLE terminated
+IMAP[370 ccrkeljng@_relay.test] << A0007 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[370 ccrkeljng@_relay.test] >> A0007 OK UID FETCH completed
+IMAP[370 ccrkeljng@_relay.test] << A0008 UID FETCH 1 (FLAGS BODY.PEEK[])
+IMAP[370 ccrkeljng@_relay.test] >> A0008 OK UID FETCH completed
+IMAP[370 ccrkeljng@_relay.test] << A0009 UID STORE 1 +FLAGS (\Deleted)
+IMAP[370 ccrkeljng@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[370 ccrkeljng@_relay.test] >> A0009 OK UID STORE completed
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 46708)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 225, in handle
+    line = self.next_line()
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 255, in next_line
+    return self.rfile.readline()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+IMAP[374 -] >> * OK fake relay ready
+IMAP[375 -] >> * OK fake relay ready
+SMTP[s196] connection
+SMTP[s197] connection
+IMAP[374 -] << A0001 LOGIN "3uhz49402@_relay.test" "l8pCpN1u84A03zJiBqVdqh"
+IMAP[374 3uhz49402@_relay.test] >> A0001 OK LOGIN completed
+IMAP[374 3uhz49402@_relay.test] << A0002 CAPABILITY
+IMAP[374 3uhz49402@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[374 3uhz49402@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[375 -] << A0001 LOGIN "6cjnmzoye@_relay.test" "r1WJSOiwkIUbYvtJsy19Lj"
+IMAP[375 6cjnmzoye@_relay.test] >> A0001 OK LOGIN completed
+IMAP[375 6cjnmzoye@_relay.test] << A0002 CAPABILITY
+IMAP[375 6cjnmzoye@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[375 6cjnmzoye@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << EHLO [127.0.0.1]
+SMTP << EHLO [127.0.0.1]
+SMTP << AUTH PLAIN ADN1aHo0OTQwMkBfcmVsYXkudGVzdABsOHBDcE4xdTg0QTAzekppQnFWZHFo
+SMTP << AUTH PLAIN ADZjam5tem95ZUBfcmVsYXkudGVzdAByMVdKU09pd2tJVWJZdnRKc3kxOUxq
+IMAP[376 -] >> * OK fake relay ready
+IMAP[377 -] >> * OK fake relay ready
+IMAP[376 -] << A0001 LOGIN "6cjnmzoye@_relay.test" "r1WJSOiwkIUbYvtJsy19Lj"
+IMAP[376 6cjnmzoye@_relay.test] >> A0001 OK LOGIN completed
+IMAP[376 6cjnmzoye@_relay.test] << A0002 CAPABILITY
+IMAP[376 6cjnmzoye@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[376 6cjnmzoye@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[377 -] << A0001 LOGIN "3uhz49402@_relay.test" "l8pCpN1u84A03zJiBqVdqh"
+IMAP[377 3uhz49402@_relay.test] >> A0001 OK LOGIN completed
+IMAP[377 3uhz49402@_relay.test] << A0002 CAPABILITY
+IMAP[377 3uhz49402@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[377 3uhz49402@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[377 3uhz49402@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[376 6cjnmzoye@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[377 3uhz49402@_relay.test] >> A0003 NO METADATA not supported
+IMAP[376 6cjnmzoye@_relay.test] >> A0003 NO METADATA not supported
+IMAP[377 3uhz49402@_relay.test] << A0004 SELECT "INBOX"
+IMAP[377 3uhz49402@_relay.test] >> * 0 EXISTS
+IMAP[376 6cjnmzoye@_relay.test] << A0004 SELECT "INBOX"
+IMAP[376 6cjnmzoye@_relay.test] >> * 0 EXISTS
+IMAP[377 3uhz49402@_relay.test] >> * 0 RECENT
+IMAP[377 3uhz49402@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[376 6cjnmzoye@_relay.test] >> * 0 RECENT
+IMAP[377 3uhz49402@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[376 6cjnmzoye@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[377 3uhz49402@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[376 6cjnmzoye@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[377 3uhz49402@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[376 6cjnmzoye@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[377 3uhz49402@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[376 6cjnmzoye@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[376 6cjnmzoye@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[377 3uhz49402@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[376 6cjnmzoye@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[377 3uhz49402@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[376 6cjnmzoye@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[376 6cjnmzoye@_relay.test] << A0006 IDLE
+IMAP[376 6cjnmzoye@_relay.test] >> + idling
+IMAP[377 3uhz49402@_relay.test] << A0006 IDLE
+IMAP[377 3uhz49402@_relay.test] >> + idling
+SMTP[s198] connection
+SMTP << EHLO [127.0.0.1]
+SMTP << AUTH PLAIN ADZjam5tem95ZUBfcmVsYXkudGVzdAByMVdKU09pd2tJVWJZdnRKc3kxOUxq
+SMTP << MAIL FROM:<6cjnmzoye@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<3uhz49402@_relay.test>
+SMTP << DATA
+DELIVER 3uhz49402@_relay.test watchers 2
+NOTIFY 3uhz49402@_relay.test selected False idling False
+NOTIFY 3uhz49402@_relay.test selected True idling True
+IMAP[377 3uhz49402@_relay.test] >> * 1 EXISTS
+IMAP[377 3uhz49402@_relay.test] >> A0006 OK IDLE terminated
+IMAP[377 3uhz49402@_relay.test] << A0007 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[377 3uhz49402@_relay.test] >> A0007 OK UID FETCH completed
+IMAP[377 3uhz49402@_relay.test] << A0008 UID FETCH 1 (FLAGS BODY.PEEK[])
+IMAP[377 3uhz49402@_relay.test] >> A0008 OK UID FETCH completed
+SMTP[s199] connection
+IMAP[377 3uhz49402@_relay.test] << A0009 UID STORE 1 +FLAGS (\Deleted)
+IMAP[377 3uhz49402@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[377 3uhz49402@_relay.test] >> A0009 OK UID STORE completed
+SMTP << EHLO [127.0.0.1]
+IMAP[377 3uhz49402@_relay.test] << A0010 CLOSE
+IMAP[377 3uhz49402@_relay.test] >> A0010 OK CLOSE completed
+IMAP[377 3uhz49402@_relay.test] << A0011 SELECT "INBOX"
+IMAP[377 3uhz49402@_relay.test] >> * 0 EXISTS
+IMAP[377 3uhz49402@_relay.test] >> * 0 RECENT
+IMAP[377 3uhz49402@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[377 3uhz49402@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[377 3uhz49402@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[377 3uhz49402@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[377 3uhz49402@_relay.test] >> A0011 OK [READ-WRITE] SELECT completed
+SMTP << AUTH PLAIN ADN1aHo0OTQwMkBfcmVsYXkudGVzdABsOHBDcE4xdTg0QTAzekppQnFWZHFo
+SMTP << MAIL FROM:<3uhz49402@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<6cjnmzoye@_relay.test>
+SMTP << DATA
+DELIVER 6cjnmzoye@_relay.test watchers 2
+NOTIFY 6cjnmzoye@_relay.test selected False idling False
+NOTIFY 6cjnmzoye@_relay.test selected True idling True
+IMAP[376 6cjnmzoye@_relay.test] >> * 1 EXISTS
+IMAP[376 6cjnmzoye@_relay.test] >> A0006 OK IDLE terminated
+IMAP[376 6cjnmzoye@_relay.test] << A0007 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[376 6cjnmzoye@_relay.test] >> A0007 OK UID FETCH completed
+IMAP[377 3uhz49402@_relay.test] << A0012 IDLE
+IMAP[377 3uhz49402@_relay.test] >> + idling
+IMAP[376 6cjnmzoye@_relay.test] << A0008 UID FETCH 1 (FLAGS BODY.PEEK[])
+IMAP[376 6cjnmzoye@_relay.test] >> A0008 OK UID FETCH completed
+SMTP << MAIL FROM:<6cjnmzoye@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<3uhz49402@_relay.test>
+SMTP << DATA
+DELIVER 3uhz49402@_relay.test watchers 2
+NOTIFY 3uhz49402@_relay.test selected False idling False
+NOTIFY 3uhz49402@_relay.test selected True idling True
+IMAP[377 3uhz49402@_relay.test] >> * 1 EXISTS
+IMAP[377 3uhz49402@_relay.test] >> A0012 OK IDLE terminated
+IMAP[377 3uhz49402@_relay.test] << A0013 UID FETCH 2:501 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[377 3uhz49402@_relay.test] >> A0013 OK UID FETCH completed
+IMAP[376 6cjnmzoye@_relay.test] << A0009 UID STORE 1 +FLAGS (\Deleted)
+IMAP[376 6cjnmzoye@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[376 6cjnmzoye@_relay.test] >> A0009 OK UID STORE completed
+IMAP[377 3uhz49402@_relay.test] << A0014 UID FETCH 2 (FLAGS BODY.PEEK[])
+IMAP[377 3uhz49402@_relay.test] >> A0014 OK UID FETCH completed
+IMAP[376 6cjnmzoye@_relay.test] << A0010 CLOSE
+IMAP[376 6cjnmzoye@_relay.test] >> A0010 OK CLOSE completed
+IMAP[376 6cjnmzoye@_relay.test] << A0011 SELECT "INBOX"
+IMAP[376 6cjnmzoye@_relay.test] >> * 0 EXISTS
+IMAP[376 6cjnmzoye@_relay.test] >> * 0 RECENT
+IMAP[376 6cjnmzoye@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[376 6cjnmzoye@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[376 6cjnmzoye@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[376 6cjnmzoye@_relay.test] >> * OK [UIDNEXT 2] next UID
+IMAP[376 6cjnmzoye@_relay.test] >> A0011 OK [READ-WRITE] SELECT completed
+IMAP[376 6cjnmzoye@_relay.test] << A0012 IDLE
+IMAP[376 6cjnmzoye@_relay.test] >> + idling
+SMTP << MAIL FROM:<3uhz49402@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<6cjnmzoye@_relay.test>
+SMTP << DATA
+IMAP[377 3uhz49402@_relay.test] << A0015 UID STORE 2 +FLAGS (\Deleted)
+IMAP[377 3uhz49402@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[377 3uhz49402@_relay.test] >> A0015 OK UID STORE completed
+DELIVER 6cjnmzoye@_relay.test watchers 2
+NOTIFY 6cjnmzoye@_relay.test selected False idling False
+NOTIFY 6cjnmzoye@_relay.test selected True idling True
+IMAP[376 6cjnmzoye@_relay.test] >> * 1 EXISTS
+IMAP[376 6cjnmzoye@_relay.test] >> A0012 OK IDLE terminated
+IMAP[376 6cjnmzoye@_relay.test] << A0013 UID FETCH 2:501 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[376 6cjnmzoye@_relay.test] >> A0013 OK UID FETCH completed
+IMAP[377 3uhz49402@_relay.test] << A0016 CLOSE
+IMAP[377 3uhz49402@_relay.test] >> A0016 OK CLOSE completed
+IMAP[377 3uhz49402@_relay.test] << A0017 SELECT "INBOX"
+IMAP[377 3uhz49402@_relay.test] >> * 0 EXISTS
+IMAP[377 3uhz49402@_relay.test] >> * 0 RECENT
+IMAP[377 3uhz49402@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[377 3uhz49402@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[377 3uhz49402@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[377 3uhz49402@_relay.test] >> * OK [UIDNEXT 3] next UID
+IMAP[377 3uhz49402@_relay.test] >> A0017 OK [READ-WRITE] SELECT completed
+IMAP[376 6cjnmzoye@_relay.test] << A0014 UID FETCH 2 (FLAGS BODY.PEEK[])
+IMAP[376 6cjnmzoye@_relay.test] >> A0014 OK UID FETCH completed
+IMAP[377 3uhz49402@_relay.test] << A0018 IDLE
+IMAP[377 3uhz49402@_relay.test] >> + idling
+IMAP[376 6cjnmzoye@_relay.test] << A0015 UID STORE 2 +FLAGS (\Deleted)
+IMAP[376 6cjnmzoye@_relay.test] >> * 1 FETCH (FLAGS (\Deleted))
+IMAP[376 6cjnmzoye@_relay.test] >> A0015 OK UID STORE completed
+IMAP[376 6cjnmzoye@_relay.test] << A0016 CLOSE
+IMAP[376 6cjnmzoye@_relay.test] >> A0016 OK CLOSE completed
+IMAP[376 6cjnmzoye@_relay.test] << A0017 SELECT "INBOX"
+IMAP[376 6cjnmzoye@_relay.test] >> * 0 EXISTS
+IMAP[376 6cjnmzoye@_relay.test] >> * 0 RECENT
+IMAP[376 6cjnmzoye@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[376 6cjnmzoye@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[376 6cjnmzoye@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[376 6cjnmzoye@_relay.test] >> * OK [UIDNEXT 3] next UID
+IMAP[376 6cjnmzoye@_relay.test] >> A0017 OK [READ-WRITE] SELECT completed
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 46764)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 225, in handle
+    line = self.next_line()
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 255, in next_line
+    return self.rfile.readline()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+IMAP[378 -] >> * OK fake relay ready
+SMTP[s200] connection
+SMTP << EHLO [127.0.0.1]
+IMAP[378 -] << A0001 LOGIN "rlsspaavl@_relay.test" "nwpJjHMoUA0GDFYsbDpT1w"
+IMAP[378 rlsspaavl@_relay.test] >> A0001 OK LOGIN completed
+IMAP[378 rlsspaavl@_relay.test] << A0002 CAPABILITY
+IMAP[378 rlsspaavl@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[378 rlsspaavl@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << AUTH PLAIN AHJsc3NwYWF2bEBfcmVsYXkudGVzdABud3BKakhNb1VBMEdERllzYkRwVDF3
+IMAP[379 -] >> * OK fake relay ready
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 46798)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 225, in handle
+    line = self.next_line()
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 255, in next_line
+    return self.rfile.readline()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+SMTP[s201] connection
+IMAP[380 -] >> * OK fake relay ready
+SMTP[s202] connection
+IMAP[381 -] >> * OK fake relay ready
+SMTP << EHLO [127.0.0.1]
+IMAP[380 -] << A0001 LOGIN "29moladrb@_relay.test" "j4AXlHRCU4XBIJRejSKWTL"
+IMAP[380 29moladrb@_relay.test] >> A0001 OK LOGIN completed
+IMAP[380 29moladrb@_relay.test] << A0002 CAPABILITY
+IMAP[380 29moladrb@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[380 29moladrb@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << EHLO [127.0.0.1]
+IMAP[381 -] << A0001 LOGIN "zzghixemq@_relay.test" "jmvgz3zduKHLNtcaV1wPBu"
+IMAP[381 zzghixemq@_relay.test] >> A0001 OK LOGIN completed
+IMAP[381 zzghixemq@_relay.test] << A0002 CAPABILITY
+IMAP[381 zzghixemq@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[381 zzghixemq@_relay.test] >> A0002 OK CAPABILITY completed
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+IMAP[382 -] >> * OK fake relay ready
+SMTP[s203] connection
+SMTP << AUTH PLAIN AHp6Z2hpeGVtcUBfcmVsYXkudGVzdABqbXZnejN6ZHVLSExOdGNhVjF3UEJ1
+SMTP << AUTH PLAIN ADI5bW9sYWRyYkBfcmVsYXkudGVzdABqNEFYbEhSQ1U0WEJJSlJlalNLV1RM
+IMAP[382 -] << A0001 LOGIN "ypygucnzg@_relay.test" "RZFmrJ6dj3lOxIFg1OZwJw"
+IMAP[382 ypygucnzg@_relay.test] >> A0001 OK LOGIN completed
+IMAP[382 ypygucnzg@_relay.test] << A0002 CAPABILITY
+IMAP[382 ypygucnzg@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[382 ypygucnzg@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << EHLO [127.0.0.1]
+IMAP[383 -] >> * OK fake relay ready
+IMAP[384 -] >> * OK fake relay ready
+SMTP << AUTH PLAIN AHlweWd1Y256Z0BfcmVsYXkudGVzdABSWkZtcko2ZGozbE94SUZnMU9ad0p3
+IMAP[383 -] << A0001 LOGIN "29moladrb@_relay.test" "j4AXlHRCU4XBIJRejSKWTL"
+IMAP[383 29moladrb@_relay.test] >> A0001 OK LOGIN completed
+IMAP[383 29moladrb@_relay.test] << A0002 CAPABILITY
+IMAP[383 29moladrb@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[383 29moladrb@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[384 -] << A0001 LOGIN "zzghixemq@_relay.test" "jmvgz3zduKHLNtcaV1wPBu"
+IMAP[384 zzghixemq@_relay.test] >> A0001 OK LOGIN completed
+IMAP[384 zzghixemq@_relay.test] << A0002 CAPABILITY
+IMAP[384 zzghixemq@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[384 zzghixemq@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[385 -] >> * OK fake relay ready
+IMAP[385 -] << A0001 LOGIN "ypygucnzg@_relay.test" "RZFmrJ6dj3lOxIFg1OZwJw"
+IMAP[385 ypygucnzg@_relay.test] >> A0001 OK LOGIN completed
+IMAP[385 ypygucnzg@_relay.test] << A0002 CAPABILITY
+IMAP[385 ypygucnzg@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[385 ypygucnzg@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[383 29moladrb@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[383 29moladrb@_relay.test] >> A0003 NO METADATA not supported
+IMAP[383 29moladrb@_relay.test] << A0004 SELECT "INBOX"
+IMAP[383 29moladrb@_relay.test] >> * 0 EXISTS
+IMAP[383 29moladrb@_relay.test] >> * 0 RECENT
+IMAP[383 29moladrb@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[383 29moladrb@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[383 29moladrb@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[383 29moladrb@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[383 29moladrb@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[384 zzghixemq@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[384 zzghixemq@_relay.test] >> A0003 NO METADATA not supported
+IMAP[384 zzghixemq@_relay.test] << A0004 SELECT "INBOX"
+IMAP[384 zzghixemq@_relay.test] >> * 0 EXISTS
+IMAP[384 zzghixemq@_relay.test] >> * 0 RECENT
+IMAP[384 zzghixemq@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[384 zzghixemq@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[384 zzghixemq@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[384 zzghixemq@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[384 zzghixemq@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[385 ypygucnzg@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[385 ypygucnzg@_relay.test] >> A0003 NO METADATA not supported
+IMAP[385 ypygucnzg@_relay.test] << A0004 SELECT "INBOX"
+IMAP[385 ypygucnzg@_relay.test] >> * 0 EXISTS
+IMAP[385 ypygucnzg@_relay.test] >> * 0 RECENT
+IMAP[385 ypygucnzg@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[385 ypygucnzg@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[385 ypygucnzg@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[385 ypygucnzg@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[385 ypygucnzg@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[383 29moladrb@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[383 29moladrb@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[383 29moladrb@_relay.test] << A0006 IDLE
+IMAP[383 29moladrb@_relay.test] >> + idling
+IMAP[384 zzghixemq@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[384 zzghixemq@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[384 zzghixemq@_relay.test] << A0006 IDLE
+IMAP[384 zzghixemq@_relay.test] >> + idling
+IMAP[385 ypygucnzg@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[385 ypygucnzg@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[385 ypygucnzg@_relay.test] << A0006 IDLE
+IMAP[385 ypygucnzg@_relay.test] >> + idling
+IMAP[386 -] >> * OK fake relay ready
+SMTP[s204] connection
+SMTP[s205] connection
+IMAP[386 -] << A0001 LOGIN "zzghixemq@_relay.test" "jmvgz3zduKHLNtcaV1wPBu"
+IMAP[386 zzghixemq@_relay.test] >> A0001 OK LOGIN completed
+IMAP[386 zzghixemq@_relay.test] << A0002 CAPABILITY
+IMAP[386 zzghixemq@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[386 zzghixemq@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << EHLO [127.0.0.1]
+SMTP << EHLO [127.0.0.1]
+IMAP[386 zzghixemq@_relay.test] << A0003 SELECT "INBOX"
+IMAP[386 zzghixemq@_relay.test] >> * 0 EXISTS
+IMAP[386 zzghixemq@_relay.test] >> * 0 RECENT
+IMAP[386 zzghixemq@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[386 zzghixemq@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[386 zzghixemq@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[386 zzghixemq@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[386 zzghixemq@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+SMTP << AUTH PLAIN AHp6Z2hpeGVtcUBfcmVsYXkudGVzdABqbXZnejN6ZHVLSExOdGNhVjF3UEJ1
+SMTP << MAIL FROM:<zzghixemq@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<zzghixemq@_relay.test>
+SMTP << DATA
+DELIVER zzghixemq@_relay.test watchers 3
+NOTIFY zzghixemq@_relay.test selected False idling False
+NOTIFY zzghixemq@_relay.test selected True idling False
+IMAP[384 zzghixemq@_relay.test] >> * 1 EXISTS
+NOTIFY zzghixemq@_relay.test selected True idling False
+IMAP[386 zzghixemq@_relay.test] >> * 1 EXISTS
+SMTP << MAIL FROM:<zzghixemq@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<zzghixemq@_relay.test>
+SMTP << DATA
+DELIVER zzghixemq@_relay.test watchers 3
+NOTIFY zzghixemq@_relay.test selected False idling False
+NOTIFY zzghixemq@_relay.test selected True idling False
+IMAP[384 zzghixemq@_relay.test] >> * 2 EXISTS
+NOTIFY zzghixemq@_relay.test selected True idling False
+IMAP[386 zzghixemq@_relay.test] >> * 2 EXISTS
+SMTP << AUTH PLAIN ADI5bW9sYWRyYkBfcmVsYXkudGVzdABqNEFYbEhSQ1U0WEJJSlJlalNLV1RM
+SMTP << MAIL FROM:<29moladrb@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<zzghixemq@_relay.test>
+SMTP << DATA
+DELIVER zzghixemq@_relay.test watchers 3
+NOTIFY zzghixemq@_relay.test selected False idling False
+NOTIFY zzghixemq@_relay.test selected True idling False
+IMAP[384 zzghixemq@_relay.test] >> * 3 EXISTS
+NOTIFY zzghixemq@_relay.test selected True idling False
+IMAP[386 zzghixemq@_relay.test] >> * 3 EXISTS
+IMAP[386 zzghixemq@_relay.test] << A0004 IDLE
+IMAP[386 zzghixemq@_relay.test] >> + idling
+IMAP[383 29moladrb@_relay.test] >> A0006 OK IDLE terminated
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 46826)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 225, in handle
+    line = self.next_line()
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 255, in next_line
+    return self.rfile.readline()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+IMAP[385 ypygucnzg@_relay.test] >> A0006 OK IDLE terminated
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 46850)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 225, in handle
+    line = self.next_line()
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 255, in next_line
+    return self.rfile.readline()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+IMAP[387 -] >> * OK fake relay ready
+SMTP[s206] connection
+SMTP << EHLO [127.0.0.1]
+IMAP[387 -] << A0001 LOGIN "xzansmsw6@_relay.test" "1HJ3CSvUJdR132R5KcadW7"
+IMAP[387 xzansmsw6@_relay.test] >> A0001 OK LOGIN completed
+IMAP[387 xzansmsw6@_relay.test] << A0002 CAPABILITY
+IMAP[387 xzansmsw6@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[387 xzansmsw6@_relay.test] >> A0002 OK CAPABILITY completed
+HTTPS << GET /.well-known/autoconfig/mail/config-v1.1.xml HTTP/1.1
+IMAP[388 -] >> * OK fake relay ready
+SMTP[s207] connection
+SMTP << AUTH PLAIN AHh6YW5zbXN3NkBfcmVsYXkudGVzdAAxSEozQ1N2VUpkUjEzMlI1S2NhZFc3
+IMAP[388 -] << A0001 LOGIN "caldx63r9@_relay.test" "ng5Bng4WB2TsBD3Yna7xLG"
+IMAP[388 caldx63r9@_relay.test] >> A0001 OK LOGIN completed
+IMAP[388 caldx63r9@_relay.test] << A0002 CAPABILITY
+IMAP[388 caldx63r9@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[388 caldx63r9@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << EHLO [127.0.0.1]
+IMAP[389 -] >> * OK fake relay ready
+SMTP << AUTH PLAIN AGNhbGR4NjNyOUBfcmVsYXkudGVzdABuZzVCbmc0V0IyVHNCRDNZbmE3eExH
+IMAP[389 -] << A0001 LOGIN "xzansmsw6@_relay.test" "1HJ3CSvUJdR132R5KcadW7"
+IMAP[389 xzansmsw6@_relay.test] >> A0001 OK LOGIN completed
+IMAP[389 xzansmsw6@_relay.test] << A0002 CAPABILITY
+IMAP[389 xzansmsw6@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[389 xzansmsw6@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[390 -] >> * OK fake relay ready
+IMAP[390 -] << A0001 LOGIN "caldx63r9@_relay.test" "ng5Bng4WB2TsBD3Yna7xLG"
+IMAP[390 caldx63r9@_relay.test] >> A0001 OK LOGIN completed
+IMAP[390 caldx63r9@_relay.test] << A0002 CAPABILITY
+IMAP[390 caldx63r9@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[390 caldx63r9@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[389 xzansmsw6@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[389 xzansmsw6@_relay.test] >> A0003 NO METADATA not supported
+IMAP[389 xzansmsw6@_relay.test] << A0004 SELECT "INBOX"
+IMAP[389 xzansmsw6@_relay.test] >> * 0 EXISTS
+IMAP[389 xzansmsw6@_relay.test] >> * 0 RECENT
+IMAP[389 xzansmsw6@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[389 xzansmsw6@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[389 xzansmsw6@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[389 xzansmsw6@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[389 xzansmsw6@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[389 xzansmsw6@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[389 xzansmsw6@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[389 xzansmsw6@_relay.test] << A0006 IDLE
+IMAP[389 xzansmsw6@_relay.test] >> + idling
+IMAP[390 caldx63r9@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[390 caldx63r9@_relay.test] >> A0003 NO METADATA not supported
+IMAP[390 caldx63r9@_relay.test] << A0004 SELECT "INBOX"
+IMAP[390 caldx63r9@_relay.test] >> * 0 EXISTS
+IMAP[390 caldx63r9@_relay.test] >> * 0 RECENT
+IMAP[390 caldx63r9@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[390 caldx63r9@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[390 caldx63r9@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[390 caldx63r9@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[390 caldx63r9@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[390 caldx63r9@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[390 caldx63r9@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[390 caldx63r9@_relay.test] << A0006 IDLE
+IMAP[390 caldx63r9@_relay.test] >> + idling
+IMAP[391 -] >> * OK fake relay ready
+SMTP[s208] connection
+SMTP << EHLO [127.0.0.1]
+IMAP[391 -] << A0001 LOGIN "nqb34bhnj@_relay.test" "7hRGajchZM7Tvju7zBUfMr"
+IMAP[391 nqb34bhnj@_relay.test] >> A0001 OK LOGIN completed
+IMAP[391 nqb34bhnj@_relay.test] << A0002 CAPABILITY
+IMAP[391 nqb34bhnj@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[391 nqb34bhnj@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << AUTH PLAIN AG5xYjM0YmhuakBfcmVsYXkudGVzdAA3aFJHYWpjaFpNN1R2anU3ekJVZk1y
+IMAP[392 -] >> * OK fake relay ready
+IMAP[393 -] >> * OK fake relay ready
+IMAP[392 -] << A0001 LOGIN "xzansmsw6@_relay.test" "1HJ3CSvUJdR132R5KcadW7"
+IMAP[392 xzansmsw6@_relay.test] >> A0001 OK LOGIN completed
+IMAP[392 xzansmsw6@_relay.test] << A0002 CAPABILITY
+IMAP[392 xzansmsw6@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[392 xzansmsw6@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[393 -] << A0001 LOGIN "nqb34bhnj@_relay.test" "7hRGajchZM7Tvju7zBUfMr"
+IMAP[393 nqb34bhnj@_relay.test] >> A0001 OK LOGIN completed
+IMAP[393 nqb34bhnj@_relay.test] << A0002 CAPABILITY
+IMAP[393 nqb34bhnj@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[393 nqb34bhnj@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[392 xzansmsw6@_relay.test] << A0003 SELECT "INBOX"
+IMAP[392 xzansmsw6@_relay.test] >> * 0 EXISTS
+IMAP[392 xzansmsw6@_relay.test] >> * 0 RECENT
+IMAP[392 xzansmsw6@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[392 xzansmsw6@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[392 xzansmsw6@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[392 xzansmsw6@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[392 xzansmsw6@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+IMAP[393 nqb34bhnj@_relay.test] << A0003 GETMETADATA "" (/shared/comment /shared/admin /shared/vendor/deltachat/irohrelay /shared/vendor/deltachat/turn /shared/vendor/deltachat/maxsmtprecipients /shared/vendor/deltachat/appversions)
+IMAP[393 nqb34bhnj@_relay.test] >> A0003 NO METADATA not supported
+IMAP[393 nqb34bhnj@_relay.test] << A0004 SELECT "INBOX"
+IMAP[393 nqb34bhnj@_relay.test] >> * 0 EXISTS
+IMAP[393 nqb34bhnj@_relay.test] >> * 0 RECENT
+IMAP[393 nqb34bhnj@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[393 nqb34bhnj@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[393 nqb34bhnj@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[393 nqb34bhnj@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[393 nqb34bhnj@_relay.test] >> A0004 OK [READ-WRITE] SELECT completed
+IMAP[392 xzansmsw6@_relay.test] << A0004 IDLE
+IMAP[392 xzansmsw6@_relay.test] >> + idling
+IMAP[393 nqb34bhnj@_relay.test] << A0005 UID FETCH 1:500 (UID RFC822.SIZE BODY.PEEK[HEADER.FIELDS (MESSAGE-ID DATE X-MICROSOFT-ORIGINAL-MESSAGE-ID FROM CONTENT-TYPE SECURE-JOIN CHAT-VERSION CHAT-IS-POST-MESSAGE AUTOCRYPT-SETUP-MESSAGE)])
+IMAP[393 nqb34bhnj@_relay.test] >> A0005 OK UID FETCH completed
+IMAP[393 nqb34bhnj@_relay.test] << A0006 IDLE
+IMAP[393 nqb34bhnj@_relay.test] >> + idling
+IMAP[392 xzansmsw6@_relay.test] >> A0004 OK IDLE terminated
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 47064)
+Traceback (most recent call last):
+  File "/usr/lib/python3.14/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 225, in handle
+    line = self.next_line()
+  File "/home/runner/work/senyap/senyap/scripts/fake_relay.py", line 255, in next_line
+    return self.rfile.readline()
+           ~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/socket.py", line 725, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.14/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.14/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+IMAP[394 -] >> * OK fake relay ready
+IMAP[395 -] >> * OK fake relay ready
+SMTP[s209] connection
+IMAP[394 -] << A0001 LOGIN "nqb34bhnj@_relay.test" "7hRGajchZM7Tvju7zBUfMr"
+IMAP[394 nqb34bhnj@_relay.test] >> A0001 OK LOGIN completed
+IMAP[394 nqb34bhnj@_relay.test] << A0002 CAPABILITY
+IMAP[394 nqb34bhnj@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[394 nqb34bhnj@_relay.test] >> A0002 OK CAPABILITY completed
+IMAP[395 -] << A0001 LOGIN "xzansmsw6@_relay.test" "1HJ3CSvUJdR132R5KcadW7"
+IMAP[395 xzansmsw6@_relay.test] >> A0001 OK LOGIN completed
+IMAP[395 xzansmsw6@_relay.test] << A0002 CAPABILITY
+IMAP[395 xzansmsw6@_relay.test] >> * CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA BINARY UNSELECT
+IMAP[395 xzansmsw6@_relay.test] >> A0002 OK CAPABILITY completed
+SMTP << EHLO [127.0.0.1]
+IMAP[394 nqb34bhnj@_relay.test] << A0003 SELECT "INBOX"
+IMAP[394 nqb34bhnj@_relay.test] >> * 0 EXISTS
+IMAP[394 nqb34bhnj@_relay.test] >> * 0 RECENT
+IMAP[394 nqb34bhnj@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[394 nqb34bhnj@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[394 nqb34bhnj@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[394 nqb34bhnj@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[394 nqb34bhnj@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+IMAP[395 xzansmsw6@_relay.test] << A0003 SELECT "INBOX"
+IMAP[395 xzansmsw6@_relay.test] >> * 0 EXISTS
+IMAP[395 xzansmsw6@_relay.test] >> * 0 RECENT
+IMAP[395 xzansmsw6@_relay.test] >> * FLAGS (\Seen \Answered \Flagged \Deleted \Draft)
+IMAP[395 xzansmsw6@_relay.test] >> * OK [PERMANENTFLAGS (\Seen \Answered \Flagged \Deleted \Draft \*)] writable
+IMAP[395 xzansmsw6@_relay.test] >> * OK [UIDVALIDITY 1] UIDs valid
+IMAP[395 xzansmsw6@_relay.test] >> * OK [UIDNEXT 1] next UID
+IMAP[395 xzansmsw6@_relay.test] >> A0003 OK [READ-WRITE] SELECT completed
+SMTP << AUTH PLAIN AGNhbGR4NjNyOUBfcmVsYXkudGVzdABuZzVCbmc0V0IyVHNCRDNZbmE3eExH
+SMTP << MAIL FROM:<caldx63r9@_relay.test> BODY=8BITMIME
+SMTP << RCPT TO:<nqb34bhnj@_relay.test>
+SMTP << RCPT TO:<xzansmsw6@_relay.test>
+SMTP << DATA
+DELIVER xzansmsw6@_relay.test watchers 4
+NOTIFY xzansmsw6@_relay.test selected False idling False
+NOTIFY xzansmsw6@_relay.test selected True idling False
+IMAP[389 xzansmsw6@_relay.test] >> * 1 EXISTS
+NOTIFY xzansmsw6@_relay.test selected True idling False
+IMAP[392 xzansmsw6@_relay.test] >> * 1 EXISTS
+NOTIFY xzansmsw6@_relay.test selected True idling False
+IMAP[395 xzansmsw6@_relay.test] >> * 1 EXISTS
+DELIVER nqb34bhnj@_relay.test watchers 3
+NOTIFY nqb34bhnj@_relay.test selected False idling False
+NOTIFY nqb34bhnj@_relay.test selected True idling False
+IMAP[393 nqb34bhnj@_relay.test] >> * 1 EXISTS
+NOTIFY nqb34bhnj@_relay.test selected True idling False
+IMAP[394 nqb34bhnj@_relay.test] >> * 1 EXISTS
+IMAP[394 nqb34bhnj@_relay.test] << A0004 IDLE
+IMAP[394 nqb34bhnj@_relay.test] >> + idling
+IMAP[395 xzansmsw6@_relay.test] << A0004 IDLE
+IMAP[395 xzansmsw6@_relay.test] >> + idling
