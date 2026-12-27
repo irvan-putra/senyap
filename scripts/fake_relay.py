@@ -275,6 +275,13 @@ class ImapHandler(socketserver.StreamRequestHandler):
         self.selected = None
         self.idling = False
         self.idle_tag = ""
+        # What ended this session, for the line `finish` prints: whether the
+        # client closed the stream, and the last command it sent before that.
+        # A session that ends any other way leaves `eof` False and its
+        # traceback is above the line, which is the difference between a client
+        # that went away and a connection that broke.
+        self.eof = False
+        self.last_command = ""
         # One lock per connection: a delivery notifies this connection from the
         # SMTP thread while the IMAP thread may be writing, and two threads
         # writing one TLS socket corrupt the stream (bad record mac).
@@ -287,6 +294,7 @@ class ImapHandler(socketserver.StreamRequestHandler):
         while True:
             line = self.next_line()
             if not line:
+                self.eof = True
                 return
             line = line.rstrip(b"\r\n")
             if self.idling and line.upper() == b"DONE":
@@ -311,7 +319,9 @@ class ImapHandler(socketserver.StreamRequestHandler):
         return self.rfile.readline()
 
     def parse(self, line: bytes):
-        self.log("<<", line.decode(errors="replace"))
+        text = line.decode(errors="replace")
+        self.last_command = text[:60]
+        self.log("<<", text)
         parts = line.split(b" ", 2)
         if len(parts) < 2:
             raise ValueError(line)
@@ -820,6 +830,19 @@ class ImapHandler(socketserver.StreamRequestHandler):
         # A closed session must stop counting as idling: the store keeps the
         # handler, so the flag is what says whether the connection is still there.
         self.idling = False
+        # One line, always, because the question it answers is asked of a log
+        # that was written without it: a session that ended after IDLE looks
+        # the same whether the client closed the stream or the connection broke,
+        # and the announcements the relay logs for it are the difference between
+        # news that arrived and news written to a socket that was gone.
+        # `eof True` is the client closing; `eof False` means something raised
+        # and its traceback is above this line.
+        account = self.account.address if getattr(self, "account", None) else "-"
+        print(
+            f"IMAP[{getattr(self, 'tag', '?')} {account}] session ended: "
+            f"eof={self.eof} last command={self.last_command!r}",
+            flush=True,
+        )
         super().finish()
 
     def notify_exists(self, mailbox) -> None:
