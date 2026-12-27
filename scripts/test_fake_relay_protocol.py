@@ -744,20 +744,52 @@ class SmtpTest(unittest.TestCase):
         self.assertIn("535", conn.read())
         conn.close()
 
-    def test_a_login_the_relay_has_never_seen_is_refused(self):
-        # An account exists because `POST /new` made it. A relay that creates one
-        # on first login accepts `TestOnlineConfigureFails`'s invalid user and
-        # password, so core's configure succeeds and the test waits forever for a
-        # failure that never comes - which is what run 52073492867's log shows.
+    def test_a_login_the_relay_has_never_seen_is_created_at_first_login(self):
+        # What a chatmail relay does, and what core's `dcaccount:<domain>` path
+        # depends on: it generates an address and a password itself
+        # (`src/autorelay.rs:261`) and logs in, never asking the account endpoint
+        # for one. A relay that refused these would refuse every account the
+        # suites make.
         import base64
 
         address = "never-seen-before@_relay.test"
+        password = "a-long-enough-password"
         conn = self.connect()
-        token = base64.b64encode(f"\0{address}\0whatever".encode()).decode()
+        token = base64.b64encode(f"\0{address}\0{password}".encode()).decode()
+        conn.send(f"AUTH PLAIN {token}")
+        self.assertIn("235", conn.read())
+        conn.close()
+        self.assertIn(address, self.relay.store.accounts)
+
+    def test_a_first_login_with_a_short_password_is_refused(self):
+        # `TestOnlineConfigureFails::test_invalid_password` configures a fresh
+        # address with the password `123` and waits for the configure to fail. A
+        # relay that creates the account lets core's configure succeed, and the
+        # test then waits forever for a progress stage a successful configure
+        # never reports - which is where run 52073492867 stopped.
+        import base64
+
+        address = "short-password@_relay.test"
+        conn = self.connect()
+        token = base64.b64encode(f"\0{address}\0123".encode()).decode()
         conn.send(f"AUTH PLAIN {token}")
         self.assertIn("535", conn.read())
         conn.close()
         self.assertNotIn(address, self.relay.store.accounts)
+
+    def test_a_first_login_with_an_address_that_could_not_exist_is_refused(self):
+        # `test_invalid_user` puts a `$` in front of the address, and a login with
+        # no address at all or no domain has nothing to create.
+        import base64
+
+        for address in ("$ci-7pdv5c@_relay.test", "@_relay.test", "nodomain"):
+            with self.subTest(address=address):
+                conn = self.connect()
+                token = base64.b64encode(f"\0{address}\0a-long-enough-password".encode()).decode()
+                conn.send(f"AUTH PLAIN {token}")
+                self.assertIn("535", conn.read())
+                conn.close()
+                self.assertNotIn(address, self.relay.store.accounts)
 
     def test_a_login_ignores_the_case_of_the_address(self):
         # `test_lowercase_address` configures an existing account with its

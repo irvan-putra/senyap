@@ -38,6 +38,14 @@ from email.utils import parsedate_to_datetime
 CRLF = b"\r\n"
 SEEN = "\\Seen"
 
+# A chatmail relay creates an address at its first login, with the password given
+# then: "Chatmail addresses are automatically created at first login, after which
+# the initially specified password is required for sending and receiving messages
+# through them" (https://chatmail.at/doc/relay/getting_started.html). What it will
+# not do is create one for a login it cannot accept, and upstream's suite depends on
+# both halves of that.
+MIN_PASSWORD_LENGTH = 8
+
 
 class Message:
     """One message in a mailbox."""
@@ -115,14 +123,19 @@ class Store:
     def login(self, address: str, password: str = "") -> Account | None:
         """The account for these credentials, or None when they are refused.
 
-        An account exists here only because `POST /new` made it, which is how a
-        chatmail relay hands out addresses and how every test that configures
-        successfully gets one. Anything else is refused, and the relay log of run
-        52073492867 shows why that matters: `TestOnlineConfigureFails` logs in as
-        `ci-59jdm3@_relay.test` with the password `123` and as
-        `$ci-7pdv5c@_relay.test`, and a relay that creates an account on first
-        login accepts both, so core's configure succeeds and the test waits
-        forever for a failure that never comes.
+        An address the relay has not seen is created at this login, which is what
+        a chatmail relay does, and what every test that configures successfully
+        depends on: core's `dcaccount:<domain>` path generates an address and a
+        password itself and logs in with them (`src/autorelay.rs:261`), and never
+        asks the account endpoint for one.
+
+        What a relay refuses is a login it could not create an account for, and
+        upstream's suite depends on both refusals: `TestOnlineConfigureFails`
+        configures a fresh address with the password `123` and with `$` in front
+        of the address, and a relay that creates an account for either lets
+        core's configure succeed, so the test waits forever for a progress stage
+        that a successful configure never reports. Run 52073492867's log ends
+        exactly there.
 
         The lookup ignores case: `test_lowercase_address` configures an existing
         account with its address uppercased, which a real relay accepts.
@@ -136,10 +149,28 @@ class Store:
                         account = candidate
                         break
             if account is None:
-                return None
+                if not self.creatable(address, password):
+                    return None
+                self.accounts[address] = account = Account(address, password)
+                return account
             if password and account.password and account.password != password:
                 return None
             return account
+
+    def creatable(self, address: str, password: str) -> bool:
+        """Whether a first login may create this address.
+
+        Two conditions: a local part that could be somebody's address, and a
+        password a relay would keep. `$ci-7pdv5c@_relay.test` fails the first and
+        `123` fails the second, which are the two logins `TestOnlineConfigureFails`
+        needs refused; everything the client generates for itself passes both.
+        """
+        local, _, domain = address.partition("@")
+        if not local or not domain:
+            return False
+        if not all(char.isalnum() or char in "._+-" for char in local):
+            return False
+        return len(password) >= MIN_PASSWORD_LENGTH
 
     def deliver(self, raw: bytes, recipients=()) -> None:
         """Put a submitted message in each recipient's INBOX.
