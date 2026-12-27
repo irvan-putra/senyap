@@ -158,7 +158,8 @@ jobs:
           python3 tools/coverage_point.py --lcov lcov.info
           git config user.name irvan-putra
           git config user.email irvan.putra@gmail.com
-          git add coverage-history.json coverage-figure-rust.json
+          git add coverage-history.json
+          if [ -f coverage-figure-rust.json ]; then git add coverage-figure-rust.json; fi
           if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi
           git commit -q -m "chore: record this run's coverage"
           if git push -q; then echo pushed; exit 0; fi
@@ -167,6 +168,7 @@ jobs:
           git fetch -q origin main
           git checkout -q origin/main -- coverage-history.json
           python3 tools/coverage_point.py --lcov lcov.info
-          git add coverage-history.json coverage-figure-rust.json
+          git add coverage-history.json
+          if [ -f coverage-figure-rust.json ]; then git add coverage-figure-rust.json; fi
           git commit -q -m "chore: record this run's coverage" || true
           git push
