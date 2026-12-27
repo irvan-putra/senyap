@@ -241,6 +241,10 @@ class Gate(unittest.TestCase):
             self.assertEqual(status, 1)
             written = json.loads(figure.read_text())
         self.assertEqual(written["files_to_cover"], 1)
+        # A figure has to say which run it came from: a cancelled run records a
+        # partial one, and a partial figure that looks whole is worse than none.
+        self.assertIn("run_id", written)
+        self.assertIn("sha", written)
         self.assertFalse(written["passed"])
         self.assertEqual(written["measures"]["statements"], {"covered": 9, "total": 10, "percent": 90.0})
         self.assertEqual(written["measures"]["branches"]["percent"], 100.0)
@@ -404,6 +408,11 @@ class RustGate(unittest.TestCase):
         self.assertIsNone(check_coverage.rust_scope("/home/runner/work/senyap/senyap/src/a.rs"))
         self.assertIsNotNone(check_coverage.rust_scope("/home/runner/work/senyap/senyap/benches/b.rs"))
 
+    def test_a_path_from_outside_the_repository_keeps_its_name(self):
+        # Nothing in it is a directory of this repository, so there is no crate
+        # to keep and the file's own name is all there is.
+        self.assertEqual(check_coverage.rust_name("/nowhere/x.rs"), "x.rs")
+
     def test_an_excluded_crate_is_excluded_through_a_runner_path(self):
         report = self.short_document(
             [
@@ -429,6 +438,9 @@ class RustGate(unittest.TestCase):
             report = self.short_document(
                 [
                     rust_entry("src/a.rs", lines=(9, 10), branches=(2, 2), functions=(2, 2), regions=(4, 4)),
+                    # A complete file beside a short one: the figure names only
+                    # the file that is short.
+                    rust_entry("src/b.rs", **COMPLETE_RUST),
                     rust_entry("benches/b.rs", lines=(0, 10), branches=(0, 2), functions=(0, 2), regions=(0, 4)),
                 ],
                 lines=(9, 20),
@@ -444,8 +456,9 @@ class RustGate(unittest.TestCase):
             written = json.loads(figure.read_text())
         self.assertEqual(status, 1)
         self.assertEqual(written["scope"], "rust")
-        self.assertEqual(written["files_gated"], 1)
-        self.assertEqual(written["measures"]["lines"], {"covered": 9, "total": 10, "percent": 90.0})
+        self.assertEqual(written["files_gated"], 2)
+        # Two files in scope: the short one and a complete one.
+        self.assertEqual(written["measures"]["lines"], {"covered": 19, "total": 20, "percent": 95.0})
         self.assertEqual(written["workspace"]["lines"], {"covered": 9, "total": 20, "percent": 45.0})
         self.assertFalse(written["passed"])
         self.assertEqual([entry["prefix"] for entry in written["out_of_scope"]], ["benches/"])

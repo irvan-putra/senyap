@@ -139,16 +139,21 @@ class Store:
         fallback for a submission that arrives without one.
         """
         delay = delivery_delay()
-        if delay:
-            time.sleep(delay)
         addresses = {address.strip().strip("<>") for address in recipients if "@" in address}
         if not addresses:
             parsed = message_from_bytes(raw)
             for header in ("To", "Cc", "Bcc"):
                 for value in parsed.get_all(header) or []:
                     addresses.update(re.findall(r"[^,\s<>]+@[^,\s<>]+", str(value)))
-        with self.lock:
-            for address in addresses:
+        for address in addresses:
+            # One queue entry per recipient, which is what a real relay has: the
+            # two mailboxes of one message do not become visible in the same
+            # instant. The delay is applied per recipient for that reason, so an
+            # experiment with it separates the deliveries the way a queue does
+            # instead of slowing them all down together.
+            if delay:
+                time.sleep(delay)
+            with self.lock:
                 if address in self.accounts:
                     self.deliveries[address] = self.deliveries.get(address, 0) + 1
                     mailbox = self.accounts[address].mailbox("INBOX")

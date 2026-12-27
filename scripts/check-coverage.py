@@ -52,6 +52,7 @@ repository tracks.
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -180,6 +181,10 @@ def figure_document(measured_files: dict[str, dict], measured: dict, short: list
         if below:
             files.append({"path": path, "measures": below})
     return {
+        # Which run this figure came from: a figure without it cannot be told
+        # from one a cancelled run recorded half way through the suites.
+        "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+        "sha": os.environ.get("GITHUB_SHA", "")[:7],
         "files_to_cover": len(measured_files),
         "measures": totals,
         "below_100": files,
@@ -366,6 +371,8 @@ def rust_figure_document(files: list[dict], out_of_scope: list[dict], gated: dic
             below.append({"path": rust_name(entry.get("filename", "?")), "measures": short_measures})
     return {
         "scope": "rust",
+        "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+        "sha": os.environ.get("GITHUB_SHA", "")[:7],
         "files_gated": len(files),
         "measures": measures_of(gated),
         "workspace": measures_of(workspace),

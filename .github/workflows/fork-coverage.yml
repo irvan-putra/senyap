@@ -312,8 +312,10 @@ jobs:
     needs: coverage
     # always(): a red run is the one whose record matters most. Not on
     # pull_request: a PR head is a merge commit in a detached checkout, so there
-    # is nothing to push to.
-    if: always() && github.event_name != 'pull_request'
+    # is nothing to push to. Not when cancelled: a run stopped half way through
+    # the suites records ten modules as if they were the repository, and a
+    # partial figure that looks whole is worse than no figure.
+    if: always() && !cancelled() && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write

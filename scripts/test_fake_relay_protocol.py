@@ -547,6 +547,22 @@ class RelayTest(unittest.TestCase):
         self.assertGreaterEqual(elapsed, 0.06)
         self.assertEqual(len(self.relay.inbox(self.address).messages), 1)
 
+    def test_the_delay_separates_the_two_recipients_of_one_message(self):
+        # A real relay queues one delivery per recipient, so two mailboxes of one
+        # message do not become visible in the same instant. The delay is applied
+        # per recipient for that reason: with it, this is the experiment that
+        # tells whether core's "download once" depends on that separation.
+        first, _ = self.relay.new_account()
+        second, _ = self.relay.new_account()
+        with mock.patch.dict(os.environ, {"FAKE_RELAY_DELAY_MS": "60"}):
+            start = time.monotonic()
+            self.relay.store.deliver(b"Subject: two\r\n\r\nbody\r\n", [first, second])
+            elapsed = time.monotonic() - start
+        # Two recipients, two queue entries: twice the delay, not once.
+        self.assertGreaterEqual(elapsed, 0.12)
+        self.assertEqual(len(self.relay.inbox(first).messages), 1)
+        self.assertEqual(len(self.relay.inbox(second).messages), 1)
+
     def test_a_delivery_to_an_address_the_relay_does_not_hold_is_dropped(self):
         self.relay.store.deliver(b"Subject: x\r\n\r\nbody\r\n", ["nobody@_relay.test"])
         self.assertIsNone(self.relay.store.deliveries.get("nobody@_relay.test"))
