@@ -295,6 +295,21 @@ jobs:
           if [ -f coverage-figure.json ]; then cp coverage-figure.json suite-results-artifact/; fi
           exit $status
 
+      # A cancelled run never reaches the summary step's own log copy: the
+      # summary only takes the relay log when a suite failed, and a run stopped
+      # mid-suite has no failure to point at yet. So the log is put in the
+      # artifact here, on cancellation alone, which is the only case the record
+      # job would otherwise have nothing to commit.
+      - name: Keep the relay's log when the run is cancelled
+        if: cancelled()
+        run: |
+          mkdir -p suite-results-artifact
+          if [ -f "$RUNNER_TEMP/fake-relay.log" ]; then
+            tail -n 3000 "$RUNNER_TEMP/fake-relay.log" > suite-results-artifact/relay-log.txt
+          else
+            echo "the run was cancelled before the relay wrote anything"
+          fi
+
       # After the gate, so the figure is in the artifact: upload-artifact keeps
       # whatever exists when it runs, and the figure does not exist until the
       # gate has run.
@@ -312,10 +327,12 @@ jobs:
     needs: coverage
     # always(): a red run is the one whose record matters most. Not on
     # pull_request: a PR head is a merge commit in a detached checkout, so there
-    # is nothing to push to. Not when cancelled: a run stopped half way through
-    # the suites records ten modules as if they were the repository, and a
-    # partial figure that looks whole is worse than no figure.
-    if: always() && !cancelled() && github.event_name != 'pull_request'
+    # is nothing to push to. A cancelled run commits its relay log and nothing
+    # else: a run stopped half way through the suites must not record ten modules
+    # as if they were the repository, but where it hung is exactly what a
+    # cancelled run is worth, and the log is the only place that says. The step
+    # decides which of the two it is writing.
+    if: always() && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -336,11 +353,20 @@ jobs:
           FAKE_RELAY_DELAY_MS: ${{ inputs.relay_delay_ms || '0' }}
         run: |
           git config --local "url.https://x-access-token:${GITHUB_TOKEN}@github.com/.insteadOf" "https://github.com/"
-          test -d suite-results/junit || {
+          # A cancelled run has a relay log and, usually, no complete JUnit set:
+          # the figure is not recorded for it, the log is.
+          cancelled="${{ cancelled() }}"
+          if [ "$cancelled" = "true" ]; then
+            if [ ! -f suite-results/relay-log.txt ]; then
+              echo "this run was cancelled and no relay log came back, so there is nothing to record"
+              exit 0
+            fi
+            echo "this run was cancelled: its relay log is recorded, its figures are not"
+          elif [ ! -d suite-results/junit ]; then
             echo "no JUnit reports came back, so nothing was recorded. What did arrive:"
             ls -R suite-results || true
             exit 1
-          }
+          fi
           git config user.name irvan-putra
           git config user.email irvan.putra@gmail.com
           # The record is written against the remote's head, never against the tree this run
@@ -358,14 +384,22 @@ jobs:
           while :; do
             git fetch -q origin main
             git reset -q --hard origin/main
-            cp suite-results/suite-results.json suite-results.json
-            cp suite-results/coverage-figure.json coverage-figure.json
+            if [ "$cancelled" != "true" ]; then
+              cp suite-results/suite-results.json suite-results.json
+              cp suite-results/coverage-figure.json coverage-figure.json
+            fi
             if [ -f suite-results/relay-log.txt ]; then cp suite-results/relay-log.txt relay-log.txt; fi
-            python3 scripts/summarize_suites.py suite-results/junit --history suite-results.json
-            git add suite-results.json coverage-figure.json
+            if [ "$cancelled" != "true" ]; then
+              python3 scripts/summarize_suites.py suite-results/junit --history suite-results.json
+              git add suite-results.json coverage-figure.json
+            fi
             if [ -f relay-log.txt ]; then git add relay-log.txt; fi
             if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi
-            git commit -q -m "chore: record this run's suite results"
+            if [ "$cancelled" = "true" ]; then
+              git commit -q -m "chore: record the relay log of a cancelled run"
+            else
+              git commit -q -m "chore: record this run's suite results"
+            fi
             if git push -q; then echo "pushed this run's record (attempt $attempt)"; exit 0; fi
             if [ "$attempt" -ge 5 ]; then
               echo "no record was pushed: $attempt attempts were rejected" >&2
