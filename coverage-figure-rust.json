@@ -1,0 +1,1773 @@
+{
+ "scope": "rust",
+ "run_id": "52125320438",
+ "sha": "fb18e5a",
+ "files_gated": 95,
+ "measures": {
+  "lines": {
+   "covered": 36749,
+   "total": 44034,
+   "percent": 83.46
+  },
+  "branches": {
+   "covered": 4542,
+   "total": 6104,
+   "percent": 74.41
+  },
+  "functions": {
+   "covered": 3485,
+   "total": 4109,
+   "percent": 84.81
+  },
+  "regions": {
+   "covered": 52288,
+   "total": 65496,
+   "percent": 79.83
+  }
+ },
+ "workspace": {
+  "lines": {
+   "covered": 36749,
+   "total": 44034,
+   "percent": 83.46
+  },
+  "branches": {
+   "covered": 4542,
+   "total": 6104,
+   "percent": 74.41
+  },
+  "functions": {
+   "covered": 3485,
+   "total": 4109,
+   "percent": 84.81
+  },
+  "regions": {
+   "covered": 52288,
+   "total": 65496,
+   "percent": 79.83
+  }
+ },
+ "out_of_scope": [],
+ "below_100": [
+  {
+   "path": "src/accounts.rs",
+   "measures": {
+    "lines": {
+     "covered": 738,
+     "total": 877
+    },
+    "branches": {
+     "covered": 30,
+     "total": 58
+    },
+    "functions": {
+     "covered": 82,
+     "total": 113
+    },
+    "regions": {
+     "covered": 1319,
+     "total": 1636
+    }
+   }
+  },
+  {
+   "path": "src/aheader.rs",
+   "measures": {
+    "lines": {
+     "covered": 146,
+     "total": 151
+    },
+    "functions": {
+     "covered": 15,
+     "total": 16
+    },
+    "regions": {
+     "covered": 194,
+     "total": 212
+    }
+   }
+  },
+  {
+   "path": "src/appversions.rs",
+   "measures": {
+    "lines": {
+     "covered": 308,
+     "total": 312
+    },
+    "branches": {
+     "covered": 9,
+     "total": 12
+    },
+    "regions": {
+     "covered": 426,
+     "total": 456
+    }
+   }
+  },
+  {
+   "path": "src/autorelay.rs",
+   "measures": {
+    "lines": {
+     "covered": 162,
+     "total": 188
+    },
+    "branches": {
+     "covered": 24,
+     "total": 30
+    },
+    "functions": {
+     "covered": 18,
+     "total": 20
+    },
+    "regions": {
+     "covered": 243,
+     "total": 302
+    }
+   }
+  },
+  {
+   "path": "src/blob.rs",
+   "measures": {
+    "lines": {
+     "covered": 375,
+     "total": 413
+    },
+    "branches": {
+     "covered": 72,
+     "total": 88
+    },
+    "functions": {
+     "covered": 35,
+     "total": 38
+    },
+    "regions": {
+     "covered": 590,
+     "total": 661
+    }
+   }
+  },
+  {
+   "path": "src/calls.rs",
+   "measures": {
+    "lines": {
+     "covered": 352,
+     "total": 477
+    },
+    "branches": {
+     "covered": 63,
+     "total": 84
+    },
+    "functions": {
+     "covered": 38,
+     "total": 51
+    },
+    "regions": {
+     "covered": 567,
+     "total": 813
+    }
+   }
+  },
+  {
+   "path": "src/chat.rs",
+   "measures": {
+    "lines": {
+     "covered": 3359,
+     "total": 3702
+    },
+    "branches": {
+     "covered": 488,
+     "total": 600
+    },
+    "functions": {
+     "covered": 327,
+     "total": 355
+    },
+    "regions": {
+     "covered": 4377,
+     "total": 5192
+    }
+   }
+  },
+  {
+   "path": "src/chatlist.rs",
+   "measures": {
+    "lines": {
+     "covered": 557,
+     "total": 563
+    },
+    "branches": {
+     "covered": 36,
+     "total": 44
+    },
+    "regions": {
+     "covered": 1111,
+     "total": 1189
+    }
+   }
+  },
+  {
+   "path": "src/config.rs",
+   "measures": {
+    "lines": {
+     "covered": 269,
+     "total": 289
+    },
+    "branches": {
+     "covered": 32,
+     "total": 34
+    },
+    "functions": {
+     "covered": 70,
+     "total": 74
+    },
+    "regions": {
+     "covered": 439,
+     "total": 503
+    }
+   }
+  },
+  {
+   "path": "src/configure.rs",
+   "measures": {
+    "lines": {
+     "covered": 452,
+     "total": 544
+    },
+    "branches": {
+     "covered": 43,
+     "total": 80
+    },
+    "functions": {
+     "covered": 52,
+     "total": 58
+    },
+    "regions": {
+     "covered": 671,
+     "total": 876
+    }
+   }
+  },
+  {
+   "path": "src/configure/auto_mozilla.rs",
+   "measures": {
+    "lines": {
+     "covered": 212,
+     "total": 229
+    },
+    "branches": {
+     "covered": 9,
+     "total": 14
+    },
+    "functions": {
+     "covered": 15,
+     "total": 16
+    },
+    "regions": {
+     "covered": 301,
+     "total": 328
+    }
+   }
+  },
+  {
+   "path": "src/configure/auto_outlook.rs",
+   "measures": {
+    "lines": {
+     "covered": 148,
+     "total": 187
+    },
+    "branches": {
+     "covered": 11,
+     "total": 18
+    },
+    "functions": {
+     "covered": 8,
+     "total": 11
+    },
+    "regions": {
+     "covered": 166,
+     "total": 221
+    }
+   }
+  },
+  {
+   "path": "src/configure/server_params.rs",
+   "measures": {
+    "lines": {
+     "covered": 218,
+     "total": 222
+    },
+    "regions": {
+     "covered": 201,
+     "total": 205
+    }
+   }
+  },
+  {
+   "path": "src/constants.rs",
+   "measures": {
+    "lines": {
+     "covered": 17,
+     "total": 20
+    },
+    "functions": {
+     "covered": 3,
+     "total": 6
+    },
+    "regions": {
+     "covered": 37,
+     "total": 40
+    }
+   }
+  },
+  {
+   "path": "src/contact.rs",
+   "measures": {
+    "lines": {
+     "covered": 1254,
+     "total": 1376
+    },
+    "branches": {
+     "covered": 232,
+     "total": 276
+    },
+    "functions": {
+     "covered": 141,
+     "total": 154
+    },
+    "regions": {
+     "covered": 1619,
+     "total": 1882
+    }
+   }
+  },
+  {
+   "path": "src/context.rs",
+   "measures": {
+    "lines": {
+     "covered": 619,
+     "total": 680
+    },
+    "branches": {
+     "covered": 25,
+     "total": 40
+    },
+    "functions": {
+     "covered": 73,
+     "total": 86
+    },
+    "regions": {
+     "covered": 912,
+     "total": 1068
+    }
+   }
+  },
+  {
+   "path": "src/decrypt.rs",
+   "measures": {
+    "lines": {
+     "covered": 274,
+     "total": 280
+    },
+    "branches": {
+     "covered": 54,
+     "total": 62
+    },
+    "regions": {
+     "covered": 466,
+     "total": 514
+    }
+   }
+  },
+  {
+   "path": "src/dehtml.rs",
+   "measures": {
+    "lines": {
+     "covered": 390,
+     "total": 398
+    },
+    "branches": {
+     "covered": 59,
+     "total": 70
+    },
+    "regions": {
+     "covered": 535,
+     "total": 556
+    }
+   }
+  },
+  {
+   "path": "src/download.rs",
+   "measures": {
+    "lines": {
+     "covered": 68,
+     "total": 305
+    },
+    "branches": {
+     "covered": 3,
+     "total": 28
+    },
+    "functions": {
+     "covered": 8,
+     "total": 30
+    },
+    "regions": {
+     "covered": 100,
+     "total": 404
+    }
+   }
+  },
+  {
+   "path": "src/download/post_msg_metadata.rs",
+   "measures": {
+    "lines": {
+     "covered": 161,
+     "total": 172
+    },
+    "branches": {
+     "covered": 5,
+     "total": 8
+    },
+    "regions": {
+     "covered": 189,
+     "total": 214
+    }
+   }
+  },
+  {
+   "path": "src/ephemeral.rs",
+   "measures": {
+    "lines": {
+     "covered": 380,
+     "total": 424
+    },
+    "branches": {
+     "covered": 24,
+     "total": 28
+    },
+    "regions": {
+     "covered": 465,
+     "total": 542
+    }
+   }
+  },
+  {
+   "path": "src/events.rs",
+   "measures": {
+    "lines": {
+     "covered": 31,
+     "total": 63
+    },
+    "functions": {
+     "covered": 8,
+     "total": 11
+    },
+    "regions": {
+     "covered": 50,
+     "total": 87
+    }
+   }
+  },
+  {
+   "path": "src/events/chatlist_events.rs",
+   "measures": {
+    "lines": {
+     "covered": 453,
+     "total": 472
+    },
+    "branches": {
+     "covered": 3,
+     "total": 4
+    },
+    "functions": {
+     "covered": 64,
+     "total": 66
+    },
+    "regions": {
+     "covered": 962,
+     "total": 1057
+    }
+   }
+  },
+  {
+   "path": "src/headerdef.rs",
+   "measures": {
+    "lines": {
+     "covered": 21,
+     "total": 24
+    },
+    "functions": {
+     "covered": 4,
+     "total": 5
+    },
+    "regions": {
+     "covered": 33,
+     "total": 38
+    }
+   }
+  },
+  {
+   "path": "src/html.rs",
+   "measures": {
+    "lines": {
+     "covered": 457,
+     "total": 531
+    },
+    "branches": {
+     "covered": 33,
+     "total": 52
+    },
+    "functions": {
+     "covered": 45,
+     "total": 47
+    },
+    "regions": {
+     "covered": 777,
+     "total": 897
+    }
+   }
+  },
+  {
+   "path": "src/imap.rs",
+   "measures": {
+    "lines": {
+     "covered": 326,
+     "total": 1187
+    },
+    "branches": {
+     "covered": 32,
+     "total": 200
+    },
+    "functions": {
+     "covered": 42,
+     "total": 91
+    },
+    "regions": {
+     "covered": 389,
+     "total": 1582
+    }
+   }
+  },
+  {
+   "path": "src/imap/client.rs",
+   "measures": {
+    "lines": {
+     "covered": 16,
+     "total": 312
+    },
+    "branches": {
+     "covered": 1,
+     "total": 10
+    },
+    "functions": {
+     "covered": 2,
+     "total": 27
+    },
+    "regions": {
+     "covered": 20,
+     "total": 468
+    }
+   }
+  },
+  {
+   "path": "src/imap/idle.rs",
+   "measures": {
+    "lines": {
+     "covered": 0,
+     "total": 89
+    },
+    "branches": {
+     "covered": 0,
+     "total": 6
+    },
+    "functions": {
+     "covered": 0,
+     "total": 8
+    },
+    "regions": {
+     "covered": 0,
+     "total": 106
+    }
+   }
+  },
+  {
+   "path": "src/imap/select_folder.rs",
+   "measures": {
+    "lines": {
+     "covered": 0,
+     "total": 133
+    },
+    "branches": {
+     "covered": 0,
+     "total": 24
+    },
+    "functions": {
+     "covered": 0,
+     "total": 13
+    },
+    "regions": {
+     "covered": 0,
+     "total": 171
+    }
+   }
+  },
+  {
+   "path": "src/imap/session.rs",
+   "measures": {
+    "lines": {
+     "covered": 0,
+     "total": 55
+    },
+    "branches": {
+     "covered": 0,
+     "total": 4
+    },
+    "functions": {
+     "covered": 0,
+     "total": 9
+    },
+    "regions": {
+     "covered": 0,
+     "total": 52
+    }
+   }
+  },
+  {
+   "path": "src/imex.rs",
+   "measures": {
+    "lines": {
+     "covered": 736,
+     "total": 775
+    },
+    "branches": {
+     "covered": 53,
+     "total": 74
+    },
+    "functions": {
+     "covered": 65,
+     "total": 70
+    },
+    "regions": {
+     "covered": 1204,
+     "total": 1346
+    }
+   }
+  },
+  {
+   "path": "src/imex/transfer.rs",
+   "measures": {
+    "lines": {
+     "covered": 343,
+     "total": 364
+    },
+    "branches": {
+     "covered": 14,
+     "total": 20
+    },
+    "regions": {
+     "covered": 629,
+     "total": 698
+    }
+   }
+  },
+  {
+   "path": "src/internals_for_benches.rs",
+   "measures": {
+    "lines": {
+     "covered": 0,
+     "total": 22
+    },
+    "functions": {
+     "covered": 0,
+     "total": 9
+    },
+    "regions": {
+     "covered": 0,
+     "total": 36
+    }
+   }
+  },
+  {
+   "path": "src/key.rs",
+   "measures": {
+    "lines": {
+     "covered": 587,
+     "total": 622
+    },
+    "branches": {
+     "covered": 32,
+     "total": 34
+    },
+    "functions": {
+     "covered": 75,
+     "total": 78
+    },
+    "regions": {
+     "covered": 856,
+     "total": 936
+    }
+   }
+  },
+  {
+   "path": "src/keyupdate.rs",
+   "measures": {
+    "lines": {
+     "covered": 122,
+     "total": 127
+    },
+    "branches": {
+     "covered": 4,
+     "total": 6
+    },
+    "regions": {
+     "covered": 160,
+     "total": 178
+    }
+   }
+  },
+  {
+   "path": "src/location.rs",
+   "measures": {
+    "lines": {
+     "covered": 733,
+     "total": 850
+    },
+    "branches": {
+     "covered": 65,
+     "total": 106
+    },
+    "functions": {
+     "covered": 59,
+     "total": 68
+    },
+    "regions": {
+     "covered": 1051,
+     "total": 1256
+    }
+   }
+  },
+  {
+   "path": "src/log.rs",
+   "measures": {
+    "lines": {
+     "covered": 55,
+     "total": 63
+    },
+    "functions": {
+     "covered": 8,
+     "total": 10
+    },
+    "regions": {
+     "covered": 85,
+     "total": 98
+    }
+   }
+  },
+  {
+   "path": "src/log/stream.rs",
+   "measures": {
+    "lines": {
+     "covered": 0,
+     "total": 86
+    },
+    "branches": {
+     "covered": 0,
+     "total": 6
+    },
+    "functions": {
+     "covered": 0,
+     "total": 10
+    },
+    "regions": {
+     "covered": 0,
+     "total": 102
+    }
+   }
+  },
+  {
+   "path": "src/login_param.rs",
+   "measures": {
+    "lines": {
+     "covered": 124,
+     "total": 126
+    },
+    "branches": {
+     "covered": 6,
+     "total": 8
+    },
+    "regions": {
+     "covered": 156,
+     "total": 176
+    }
+   }
+  },
+  {
+   "path": "src/message.rs",
+   "measures": {
+    "lines": {
+     "covered": 1280,
+     "total": 1504
+    },
+    "branches": {
+     "covered": 163,
+     "total": 226
+    },
+    "functions": {
+     "covered": 156,
+     "total": 187
+    },
+    "regions": {
+     "covered": 1652,
+     "total": 2120
+    }
+   }
+  },
+  {
+   "path": "src/mimefactory.rs",
+   "measures": {
+    "lines": {
+     "covered": 1607,
+     "total": 1710
+    },
+    "branches": {
+     "covered": 360,
+     "total": 410
+    },
+    "functions": {
+     "covered": 79,
+     "total": 80
+    },
+    "regions": {
+     "covered": 2274,
+     "total": 2492
+    }
+   }
+  },
+  {
+   "path": "src/mimeparser.rs",
+   "measures": {
+    "lines": {
+     "covered": 1343,
+     "total": 1451
+    },
+    "branches": {
+     "covered": 406,
+     "total": 478
+    },
+    "functions": {
+     "covered": 113,
+     "total": 117
+    },
+    "regions": {
+     "covered": 1951,
+     "total": 2126
+    }
+   }
+  },
+  {
+   "path": "src/net.rs",
+   "measures": {
+    "lines": {
+     "covered": 113,
+     "total": 156
+    },
+    "branches": {
+     "covered": 1,
+     "total": 4
+    },
+    "functions": {
+     "covered": 12,
+     "total": 17
+    },
+    "regions": {
+     "covered": 106,
+     "total": 154
+    }
+   }
+  },
+  {
+   "path": "src/net/dns.rs",
+   "measures": {
+    "lines": {
+     "covered": 1074,
+     "total": 1115
+    },
+    "branches": {
+     "covered": 10,
+     "total": 18
+    },
+    "functions": {
+     "covered": 28,
+     "total": 30
+    },
+    "regions": {
+     "covered": 909,
+     "total": 953
+    }
+   }
+  },
+  {
+   "path": "src/net/http.rs",
+   "measures": {
+    "lines": {
+     "covered": 271,
+     "total": 385
+    },
+    "branches": {
+     "covered": 18,
+     "total": 38
+    },
+    "functions": {
+     "covered": 26,
+     "total": 41
+    },
+    "regions": {
+     "covered": 437,
+     "total": 693
+    }
+   }
+  },
+  {
+   "path": "src/net/proxy.rs",
+   "measures": {
+    "lines": {
+     "covered": 289,
+     "total": 463
+    },
+    "branches": {
+     "covered": 14,
+     "total": 38
+    },
+    "functions": {
+     "covered": 24,
+     "total": 33
+    },
+    "regions": {
+     "covered": 486,
+     "total": 817
+    }
+   }
+  },
+  {
+   "path": "src/net/session.rs",
+   "measures": {
+    "lines": {
+     "covered": 0,
+     "total": 54
+    },
+    "functions": {
+     "covered": 0,
+     "total": 18
+    },
+    "regions": {
+     "covered": 0,
+     "total": 83
+    }
+   }
+  },
+  {
+   "path": "src/net/tls.rs",
+   "measures": {
+    "lines": {
+     "covered": 85,
+     "total": 99
+    },
+    "branches": {
+     "covered": 3,
+     "total": 8
+    },
+    "regions": {
+     "covered": 106,
+     "total": 143
+    }
+   }
+  },
+  {
+   "path": "src/net/tls/danger.rs",
+   "measures": {
+    "lines": {
+     "covered": 61,
+     "total": 79
+    },
+    "branches": {
+     "covered": 5,
+     "total": 8
+    },
+    "functions": {
+     "covered": 4,
+     "total": 5
+    },
+    "regions": {
+     "covered": 53,
+     "total": 68
+    }
+   }
+  },
+  {
+   "path": "src/net/tls/spki.rs",
+   "measures": {
+    "lines": {
+     "covered": 61,
+     "total": 83
+    },
+    "functions": {
+     "covered": 9,
+     "total": 11
+    },
+    "regions": {
+     "covered": 71,
+     "total": 107
+    }
+   }
+  },
+  {
+   "path": "src/param.rs",
+   "measures": {
+    "lines": {
+     "covered": 175,
+     "total": 176
+    },
+    "regions": {
+     "covered": 360,
+     "total": 367
+    }
+   }
+  },
+  {
+   "path": "src/peer_channels.rs",
+   "measures": {
+    "lines": {
+     "covered": 347,
+     "total": 377
+    },
+    "branches": {
+     "covered": 20,
+     "total": 30
+    },
+    "functions": {
+     "covered": 53,
+     "total": 61
+    },
+    "regions": {
+     "covered": 511,
+     "total": 589
+    }
+   }
+  },
+  {
+   "path": "src/pgp.rs",
+   "measures": {
+    "lines": {
+     "covered": 365,
+     "total": 379
+    },
+    "branches": {
+     "covered": 30,
+     "total": 38
+    },
+    "regions": {
+     "covered": 500,
+     "total": 538
+    }
+   }
+  },
+  {
+   "path": "src/pinned_messages.rs",
+   "measures": {
+    "branches": {
+     "covered": 16,
+     "total": 20
+    },
+    "regions": {
+     "covered": 97,
+     "total": 104
+    }
+   }
+  },
+  {
+   "path": "src/plaintext.rs",
+   "measures": {
+    "branches": {
+     "covered": 11,
+     "total": 12
+    }
+   }
+  },
+  {
+   "path": "src/provider.rs",
+   "measures": {
+    "regions": {
+     "covered": 51,
+     "total": 53
+    }
+   }
+  },
+  {
+   "path": "src/push.rs",
+   "measures": {
+    "regions": {
+     "covered": 109,
+     "total": 113
+    }
+   }
+  },
+  {
+   "path": "src/qr.rs",
+   "measures": {
+    "lines": {
+     "covered": 514,
+     "total": 579
+    },
+    "branches": {
+     "covered": 99,
+     "total": 110
+    },
+    "functions": {
+     "covered": 40,
+     "total": 48
+    },
+    "regions": {
+     "covered": 824,
+     "total": 980
+    }
+   }
+  },
+  {
+   "path": "src/qr/dclogin_scheme.rs",
+   "measures": {
+    "lines": {
+     "covered": 248,
+     "total": 273
+    },
+    "branches": {
+     "covered": 17,
+     "total": 34
+    },
+    "functions": {
+     "covered": 29,
+     "total": 30
+    },
+    "regions": {
+     "covered": 420,
+     "total": 475
+    }
+   }
+  },
+  {
+   "path": "src/qr_code_generator.rs",
+   "measures": {
+    "lines": {
+     "covered": 341,
+     "total": 501
+    },
+    "branches": {
+     "covered": 11,
+     "total": 18
+    },
+    "functions": {
+     "covered": 40,
+     "total": 62
+    },
+    "regions": {
+     "covered": 656,
+     "total": 1062
+    }
+   }
+  },
+  {
+   "path": "src/quota.rs",
+   "measures": {
+    "lines": {
+     "covered": 42,
+     "total": 85
+    },
+    "branches": {
+     "covered": 0,
+     "total": 2
+    },
+    "functions": {
+     "covered": 7,
+     "total": 12
+    },
+    "regions": {
+     "covered": 60,
+     "total": 116
+    }
+   }
+  },
+  {
+   "path": "src/reaction.rs",
+   "measures": {
+    "lines": {
+     "covered": 923,
+     "total": 931
+    },
+    "branches": {
+     "covered": 41,
+     "total": 46
+    },
+    "regions": {
+     "covered": 1421,
+     "total": 1541
+    }
+   }
+  },
+  {
+   "path": "src/reaction/broadcast_reactions.rs",
+   "measures": {
+    "lines": {
+     "covered": 605,
+     "total": 617
+    },
+    "branches": {
+     "covered": 29,
+     "total": 36
+    },
+    "regions": {
+     "covered": 1239,
+     "total": 1320
+    }
+   }
+  },
+  {
+   "path": "src/receive_imf.rs",
+   "measures": {
+    "lines": {
+     "covered": 2228,
+     "total": 2660
+    },
+    "branches": {
+     "covered": 704,
+     "total": 908
+    },
+    "functions": {
+     "covered": 90,
+     "total": 100
+    },
+    "regions": {
+     "covered": 3036,
+     "total": 3752
+    }
+   }
+  },
+  {
+   "path": "src/scheduler.rs",
+   "measures": {
+    "lines": {
+     "covered": 285,
+     "total": 640
+    },
+    "branches": {
+     "covered": 15,
+     "total": 62
+    },
+    "functions": {
+     "covered": 46,
+     "total": 80
+    },
+    "regions": {
+     "covered": 413,
+     "total": 954
+    }
+   }
+  },
+  {
+   "path": "src/scheduler/connectivity.rs",
+   "measures": {
+    "lines": {
+     "covered": 137,
+     "total": 388
+    },
+    "branches": {
+     "covered": 8,
+     "total": 30
+    },
+    "functions": {
+     "covered": 22,
+     "total": 38
+    },
+    "regions": {
+     "covered": 181,
+     "total": 482
+    }
+   }
+  },
+  {
+   "path": "src/securejoin.rs",
+   "measures": {
+    "lines": {
+     "covered": 406,
+     "total": 469
+    },
+    "branches": {
+     "covered": 69,
+     "total": 86
+    },
+    "regions": {
+     "covered": 612,
+     "total": 701
+    }
+   }
+  },
+  {
+   "path": "src/securejoin/bob.rs",
+   "measures": {
+    "lines": {
+     "covered": 288,
+     "total": 292
+    },
+    "branches": {
+     "covered": 30,
+     "total": 34
+    },
+    "functions": {
+     "covered": 21,
+     "total": 22
+    },
+    "regions": {
+     "covered": 435,
+     "total": 479
+    }
+   }
+  },
+  {
+   "path": "src/securejoin/qrinvite.rs",
+   "measures": {
+    "lines": {
+     "covered": 104,
+     "total": 106
+    },
+    "functions": {
+     "covered": 10,
+     "total": 12
+    },
+    "regions": {
+     "covered": 112,
+     "total": 115
+    }
+   }
+  },
+  {
+   "path": "src/simplify.rs",
+   "measures": {
+    "lines": {
+     "covered": 394,
+     "total": 397
+    },
+    "branches": {
+     "covered": 74,
+     "total": 92
+    },
+    "regions": {
+     "covered": 653,
+     "total": 657
+    }
+   }
+  },
+  {
+   "path": "src/smtp.rs",
+   "measures": {
+    "lines": {
+     "covered": 217,
+     "total": 621
+    },
+    "branches": {
+     "covered": 13,
+     "total": 66
+    },
+    "functions": {
+     "covered": 30,
+     "total": 55
+    },
+    "regions": {
+     "covered": 245,
+     "total": 855
+    }
+   }
+  },
+  {
+   "path": "src/smtp/connect.rs",
+   "measures": {
+    "lines": {
+     "covered": 53,
+     "total": 291
+    },
+    "branches": {
+     "covered": 5,
+     "total": 12
+    },
+    "functions": {
+     "covered": 8,
+     "total": 26
+    },
+    "regions": {
+     "covered": 60,
+     "total": 404
+    }
+   }
+  },
+  {
+   "path": "src/smtp/queue.rs",
+   "measures": {
+    "lines": {
+     "covered": 179,
+     "total": 189
+    },
+    "branches": {
+     "covered": 20,
+     "total": 22
+    },
+    "functions": {
+     "covered": 9,
+     "total": 13
+    },
+    "regions": {
+     "covered": 206,
+     "total": 244
+    }
+   }
+  },
+  {
+   "path": "src/smtp/send.rs",
+   "measures": {
+    "lines": {
+     "covered": 0,
+     "total": 17
+    },
+    "branches": {
+     "covered": 0,
+     "total": 2
+    },
+    "functions": {
+     "covered": 0,
+     "total": 2
+    },
+    "regions": {
+     "covered": 0,
+     "total": 30
+    }
+   }
+  },
+  {
+   "path": "src/sql.rs",
+   "measures": {
+    "lines": {
+     "covered": 795,
+     "total": 899
+    },
+    "branches": {
+     "covered": 64,
+     "total": 82
+    },
+    "functions": {
+     "covered": 125,
+     "total": 133
+    },
+    "regions": {
+     "covered": 1109,
+     "total": 1262
+    }
+   }
+  },
+  {
+   "path": "src/sql/migrations.rs",
+   "measures": {
+    "lines": {
+     "covered": 1967,
+     "total": 2400
+    },
+    "branches": {
+     "covered": 291,
+     "total": 366
+    },
+    "functions": {
+     "covered": 48,
+     "total": 65
+    },
+    "regions": {
+     "covered": 1587,
+     "total": 2302
+    }
+   }
+  },
+  {
+   "path": "src/sql/pool.rs",
+   "measures": {
+    "lines": {
+     "covered": 66,
+     "total": 67
+    },
+    "branches": {
+     "covered": 5,
+     "total": 6
+    },
+    "regions": {
+     "covered": 97,
+     "total": 103
+    }
+   }
+  },
+  {
+   "path": "src/sql/pool/wal_checkpoint.rs",
+   "measures": {
+    "lines": {
+     "covered": 52,
+     "total": 56
+    },
+    "regions": {
+     "covered": 104,
+     "total": 117
+    }
+   }
+  },
+  {
+   "path": "src/stats.rs",
+   "measures": {
+    "lines": {
+     "covered": 470,
+     "total": 483
+    },
+    "branches": {
+     "covered": 25,
+     "total": 28
+    },
+    "functions": {
+     "covered": 56,
+     "total": 58
+    },
+    "regions": {
+     "covered": 608,
+     "total": 702
+    }
+   }
+  },
+  {
+   "path": "src/stock_str.rs",
+   "measures": {
+    "lines": {
+     "covered": 439,
+     "total": 561
+    },
+    "branches": {
+     "covered": 41,
+     "total": 62
+    },
+    "functions": {
+     "covered": 103,
+     "total": 130
+    },
+    "regions": {
+     "covered": 663,
+     "total": 892
+    }
+   }
+  },
+  {
+   "path": "src/storage_usage.rs",
+   "measures": {
+    "lines": {
+     "covered": 0,
+     "total": 105
+    },
+    "functions": {
+     "covered": 0,
+     "total": 13
+    },
+    "regions": {
+     "covered": 0,
+     "total": 192
+    }
+   }
+  },
+  {
+   "path": "src/summary.rs",
+   "measures": {
+    "lines": {
+     "covered": 366,
+     "total": 376
+    },
+    "branches": {
+     "covered": 55,
+     "total": 64
+    },
+    "functions": {
+     "covered": 23,
+     "total": 24
+    },
+    "regions": {
+     "covered": 761,
+     "total": 783
+    }
+   }
+  },
+  {
+   "path": "src/sync.rs",
+   "measures": {
+    "lines": {
+     "covered": 536,
+     "total": 558
+    },
+    "branches": {
+     "covered": 22,
+     "total": 30
+    },
+    "functions": {
+     "covered": 48,
+     "total": 49
+    },
+    "regions": {
+     "covered": 834,
+     "total": 951
+    }
+   }
+  },
+  {
+   "path": "src/test_utils.rs",
+   "measures": {
+    "lines": {
+     "covered": 1255,
+     "total": 1312
+    },
+    "branches": {
+     "covered": 111,
+     "total": 134
+    },
+    "functions": {
+     "covered": 220,
+     "total": 222
+    },
+    "regions": {
+     "covered": 2003,
+     "total": 2094
+    }
+   }
+  },
+  {
+   "path": "src/token.rs",
+   "measures": {
+    "lines": {
+     "covered": 68,
+     "total": 69
+    },
+    "functions": {
+     "covered": 10,
+     "total": 11
+    },
+    "regions": {
+     "covered": 64,
+     "total": 70
+    }
+   }
+  },
+  {
+   "path": "src/tools.rs",
+   "measures": {
+    "lines": {
+     "covered": 372,
+     "total": 420
+    },
+    "branches": {
+     "covered": 63,
+     "total": 78
+    },
+    "functions": {
+     "covered": 60,
+     "total": 66
+    },
+    "regions": {
+     "covered": 547,
+     "total": 605
+    }
+   }
+  },
+  {
+   "path": "src/transport.rs",
+   "measures": {
+    "lines": {
+     "covered": 431,
+     "total": 447
+    },
+    "branches": {
+     "covered": 19,
+     "total": 24
+    },
+    "functions": {
+     "covered": 44,
+     "total": 45
+    },
+    "regions": {
+     "covered": 536,
+     "total": 636
+    }
+   }
+  },
+  {
+   "path": "src/update_helper.rs",
+   "measures": {
+    "lines": {
+     "covered": 120,
+     "total": 122
+    },
+    "regions": {
+     "covered": 173,
+     "total": 182
+    }
+   }
+  },
+  {
+   "path": "src/webxdc.rs",
+   "measures": {
+    "lines": {
+     "covered": 606,
+     "total": 643
+    },
+    "branches": {
+     "covered": 109,
+     "total": 122
+    },
+    "functions": {
+     "covered": 54,
+     "total": 62
+    },
+    "regions": {
+     "covered": 856,
+     "total": 956
+    }
+   }
+  },
+  {
+   "path": "src/webxdc/integration.rs",
+   "measures": {
+    "lines": {
+     "covered": 150,
+     "total": 153
+    },
+    "branches": {
+     "covered": 21,
+     "total": 22
+    },
+    "regions": {
+     "covered": 263,
+     "total": 292
+    }
+   }
+  },
+  {
+   "path": "src/webxdc/maps_integration.rs",
+   "measures": {
+    "lines": {
+     "covered": 165,
+     "total": 173
+    },
+    "branches": {
+     "covered": 10,
+     "total": 18
+    },
+    "regions": {
+     "covered": 294,
+     "total": 329
+    }
+   }
+  }
+ ],
+ "passed": false
+}
