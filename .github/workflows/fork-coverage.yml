@@ -254,16 +254,23 @@ jobs:
         if: always()
         env:
           FAKE_RELAY_DELAY_MS: ${{ inputs.relay_delay_ms || '0' }}
-        run: python3 scripts/summarize_suites.py "$RUNNER_TEMP/junit" --history suite-results.json
+        run: |
+          python3 scripts/summarize_suites.py "$RUNNER_TEMP/junit" --history suite-results.json
+          # One directory to upload: an artifact built from two unrelated
+          # absolute paths keeps their common ancestor, so a workspace file and
+          # a RUNNER_TEMP directory arrive as senyap/senyap/... and _temp/...,
+          # which is not what the record job looks for. This is why the first
+          # three runs recorded nothing.
+          mkdir -p suite-results-artifact
+          cp suite-results.json suite-results-artifact/
+          cp -r "$RUNNER_TEMP/junit" suite-results-artifact/junit
 
       - name: Keep the suite reports for the record
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: suite-results
-          path: |
-            suite-results.json
-            ${{ runner.temp }}/junit/
+          path: suite-results-artifact/
           if-no-files-found: warn
           retention-days: 7
 
@@ -304,7 +311,11 @@ jobs:
           FAKE_RELAY_DELAY_MS: ${{ inputs.relay_delay_ms || '0' }}
         run: |
           git config --local "url.https://x-access-token:${GITHUB_TOKEN}@github.com/.insteadOf" "https://github.com/"
-          test -d suite-results/junit || { echo "no JUnit reports came back, so nothing was recorded"; exit 1; }
+          test -d suite-results/junit || {
+            echo "no JUnit reports came back, so nothing was recorded. What did arrive:"
+            ls -R suite-results || true
+            exit 1
+          }
           cp suite-results/suite-results.json suite-results.json
           git config user.name irvan-putra
           git config user.email irvan.putra@gmail.com

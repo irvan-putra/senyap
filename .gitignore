@@ -58,3 +58,5 @@ result
 .envrc
 .direnv
 .aider*
+# the fork coverage run's suite record, packaged for the record job
+suite-results-artifact/

@@ -77,7 +77,7 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | --- | --- | --- |
 | `.github/workflows/build-rpc-server.yml` | new workflow | builds a static musl `deltachat-rpc-server` for linux x64 on demand and attaches it to a release |
 | `.github/workflows/coverage.yml` | new workflow | the workspace's own coverage run, reported through the fork's gate: `scripts/check-coverage.py` reads cargo-llvm-cov's summary and fails naming each Rust figure that is short of 100, so the job goes red on the figures rather than on a report the gate cannot parse |
-| `.gitignore` | two lines | the fork coverage run's `.coverage` data file and its JSON report are build output, not source |
+| `.gitignore` | three entries | the fork coverage run's `.coverage` data file, its JSON report and the directory it packages the suite record in are build output, not source |
 | `.github/workflows/deltachat-rpc-server.yml` | one line: the publish job's `if:` also requires the build to have succeeded | the publish workflow is disabled as a repository setting; the condition keeps a cancelled run from reporting a silent pass |
 | `scripts/wheel-rpc-server.py` | one line: the `x86_64-android` tag (`android_21_x86_64`) | saku builds the server for x86_64-android, so the release carries that wheel beside the arm64 one |
 | `.github/workflows/android-wheel.yml` | new workflow | builds `deltachat-rpc-server` for `aarch64-linux-android` with the NDK and attaches the wheel and its sha256 to a hand-made release, so a consumer can pin the URL and the hash without a PyPI project of the fork's own |
