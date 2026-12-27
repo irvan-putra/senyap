@@ -520,6 +520,14 @@ class RelayTest(unittest.TestCase):
         self.conn.command("zf", "SELECT INBOX")
         self.assertIn("BAD MOVE needs", self.conn.command("zg", "MOVE")[0])
 
+    def test_a_delivery_can_be_delayed_for_a_timing_experiment(self):
+        with mock.patch.dict(os.environ, {"FAKE_RELAY_DELAY_MS": "60"}):
+            start = time.monotonic()
+            self.deliver("delayed")
+            elapsed = time.monotonic() - start
+        self.assertGreaterEqual(elapsed, 0.06)
+        self.assertEqual(len(self.relay.inbox(self.address).messages), 1)
+
     def test_a_delivery_to_an_address_the_relay_does_not_hold_is_dropped(self):
         self.relay.store.deliver(b"Subject: x\r\n\r\nbody\r\n", ["nobody@_relay.test"])
         self.assertIsNone(self.relay.store.deliveries.get("nobody@_relay.test"))

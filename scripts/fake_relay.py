@@ -23,6 +23,7 @@ import base64
 import json
 import os
 import re
+import time
 import socket
 import socketserver
 import ssl
@@ -124,6 +125,9 @@ class Store:
         encrypted), so the `RCPT TO` list is the address, and headers are only a
         fallback for a submission that arrives without one.
         """
+        delay = delivery_delay()
+        if delay:
+            time.sleep(delay)
         addresses = {address.strip().strip("<>") for address in recipients if "@" in address}
         if not addresses:
             parsed = message_from_bytes(raw)
@@ -141,6 +145,19 @@ class Store:
                         print("DELIVER", address, "watchers", len(handlers), flush=True)
                     for handler in handlers:
                         handler.notify_exists(mailbox)
+
+
+def delivery_delay() -> float:
+    """Seconds a delivery waits before the message becomes visible.
+
+    Off unless `FAKE_RELAY_DELAY_MS` is set. It exists to tell a test that
+    assumes a relay with latency from code that is wrong: some upstream tests
+    arrange for two copies of one message to be waiting and expect core to
+    download only one, and a relay that answers instantly puts both copies in
+    front of core at the same moment. It is a knob for an experiment, never
+    something to switch on so that a test passes.
+    """
+    return float(os.environ.get("FAKE_RELAY_DELAY_MS", "0")) / 1000.0
 
 
 class ImapHandler(socketserver.StreamRequestHandler):

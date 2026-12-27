@@ -36,6 +36,10 @@ on:
       - main
   pull_request:
   workflow_dispatch:
+    inputs:
+      relay_delay_ms:
+        description: "Delay every delivery by this many milliseconds, to see whether a suite test assumes a relay with latency. 0 is the normal run."
+        default: "0"
 
 permissions:
   contents: read
@@ -180,6 +184,10 @@ jobs:
       - name: Run Delta Chat's own suites against the fake relay
         env:
           CHATMAIL_DOMAIN: _relay.test
+          # A dispatched run can slow every delivery down, which is how a test
+          # that assumes a relay with latency is told from code that is wrong.
+          # It is never set on a push.
+          FAKE_RELAY_DELAY_MS: ${{ inputs.relay_delay_ms || '0' }}
           # The backup transfer between two devices runs over iroh, and its
           # own logs are the only place that says why it does not finish.
           PYTHONPATH: ${{ github.workspace }}/python/src:${{ github.workspace }}/deltachat-rpc-client/src
