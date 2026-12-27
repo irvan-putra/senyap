@@ -185,23 +185,44 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/python/src:${{ github.workspace }}/deltachat-rpc-client/src
         run: |
           sources=$(python3 scripts/check-coverage.py --list-source-dirs)
-          # No -x. With it, the run stopped at upstream's
+          # One pytest per module, not one pytest over both suites.
+          #
+          # No -x: with it the run stopped at upstream's
           # `test_multidevice_sync_chat` timing out and every module after it in
-          # the file order never executed, so the total figure measured where
-          # the run stopped instead of what the code does. That test still fails
-          # and is still left unedited (the recorded decision on it), and it is
-          # now the only failure: every other module runs to the end.
+          # the file order never executed, so the total measured where the run
+          # stopped instead of what the code does.
+          #
+          # Per module, because the whole suite took 43 minutes in one step and
+          # a single summary line said neither which module cost the time nor
+          # which one failed. Each module now gets its own wall-clock line and
+          # its own result, and one module's failure cannot hide the others.
+          #
           # --timeout so a test waiting on the relay cannot hold the job to its
-          # own limit; --continue-on-collection-errors so one module that cannot
-          # be imported does not hide every module after it.
-          python3 -m coverage run --append --branch --source="$sources" \
-            -m pytest -p no:cacheprovider -q --timeout=120 \
-            --continue-on-collection-errors \
-            deltachat-rpc-client/tests python/tests || {
-              echo "---- the relay's last words ----"
-              tail -n 3000 "$RUNNER_TEMP/fake-relay.log"
-              exit 1
-            }
+          # own limit.
+          status=0
+          # test_*.py, because that is what pytest collected when the whole directory was passed:
+          # naming a file explicitly bypasses python_files, so *.py would have pulled in
+          # stress_test_db.py and bench_test_setup.py, which upstream keeps out of the default run.
+          for module in deltachat-rpc-client/tests/test_*.py python/tests/test_*.py; do
+            case "$module" in
+              */conftest.py|*/__init__.py) continue ;;
+            esac
+            start=$SECONDS
+            echo "::group::$module"
+            if python3 -m coverage run --append --branch --source="$sources" \
+                -m pytest -p no:cacheprovider -q --timeout=120 "$module"; then
+              echo "RESULT $(basename "$module"): passed in $((SECONDS - start))s"
+            else
+              echo "RESULT $(basename "$module"): FAILED in $((SECONDS - start))s"
+              status=1
+            fi
+            echo "::endgroup::"
+          done
+          if [ "$status" -ne 0 ]; then
+            echo "---- the relay's last words ----"
+            tail -n 3000 "$RUNNER_TEMP/fake-relay.log"
+            exit 1
+          fi
 
       - name: Stop the fake relay
         if: always()
