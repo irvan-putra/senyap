@@ -39,9 +39,6 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      starttls_ports:
-        description: "on (the relay answers on 143 and 587) or off (only 443, 993 and 465, as before it spoke STARTTLS). off is the experiment that tells whether opening those ports changed how core configures an account."
-        default: "on"
       relay_delay_ms:
         description: "Delay every delivery by this many milliseconds, to see whether a suite test assumes a relay with latency. 0 is the normal run."
         default: "0"
@@ -152,9 +149,7 @@ jobs:
       # lets core's own resolver find the domain.
       - name: Start the fake relay on chatmail's ports
         run: |
-          extra=""
-          if [ "${{ inputs.starttls_ports }}" = "off" ]; then extra="--no-starttls-ports"; fi
-          sudo FAKE_RELAY_VERBOSE=1 python3 scripts/fake_relay_serve.py --domain _relay.test $extra \
+          sudo FAKE_RELAY_VERBOSE=1 python3 scripts/fake_relay_serve.py --domain _relay.test \
             > "$RUNNER_TEMP/fake-relay.log" 2>&1 &
           for i in $(seq 1 30); do
             if sudo python3 scripts/fake_relay_serve.py --domain _relay.test --check-only; then

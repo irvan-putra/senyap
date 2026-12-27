@@ -112,14 +112,6 @@ def main() -> None:
     parser.add_argument("--imap-starttls-port", type=int, default=143)
     parser.add_argument("--smtp-starttls-port", type=int, default=587)
     parser.add_argument(
-        "--no-starttls-ports",
-        action="store_true",
-        help="serve only 443, 993 and 465, as the relay did before it spoke "
-        "STARTTLS. This exists to tell whether opening 143 and 587 changed how "
-        "core configures an account: one dispatched run with this flag answers "
-        "it without reverting the code.",
-    )
-    parser.add_argument(
         "--check-only",
         action="store_true",
         help="check the hosts entry and the ports of a relay that is already running",
@@ -143,8 +135,8 @@ def main() -> None:
                 imap_port=args.imap_port,
                 smtp_port=args.smtp_port,
                 https_port=args.https_port,
-                imap_starttls_port=None if args.no_starttls_ports else args.imap_starttls_port,
-                smtp_starttls_port=None if args.no_starttls_ports else args.smtp_starttls_port,
+                imap_starttls_port=args.imap_starttls_port,
+                smtp_starttls_port=args.smtp_starttls_port,
             )
         except OSError as e:
             fail(
@@ -157,9 +149,8 @@ def main() -> None:
 
     check_port(args.imap_port)
     check_port(args.smtp_port)
-    if not args.no_starttls_ports:
-        check_port(args.imap_starttls_port)
-        check_port(args.smtp_starttls_port)
+    check_port(args.imap_starttls_port)
+    check_port(args.smtp_starttls_port)
     check_https(args.domain, args.https_port)
 
     if args.check_only:
