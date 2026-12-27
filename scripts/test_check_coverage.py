@@ -420,6 +420,37 @@ class RustGate(unittest.TestCase):
         self.assertIn("deltachat-jsonrpc/", out)
         self.assertNotIn("deltachat-jsonrpc/src/lib.rs", err)
 
+    def test_the_rust_figure_is_written_with_both_numbers_named(self):
+        # Two numbers that both say what they are: the gated one the gate acted
+        # on, and the workspace one llvm-cov measured, which is what the history
+        # and any comparison with upstream mean.
+        with tempfile.TemporaryDirectory() as directory:
+            figure = Path(directory) / "coverage-figure-rust.json"
+            report = self.short_document(
+                [
+                    rust_entry("src/a.rs", lines=(9, 10), branches=(2, 2), functions=(2, 2), regions=(4, 4)),
+                    rust_entry("benches/b.rs", lines=(0, 10), branches=(0, 2), functions=(0, 2), regions=(0, 4)),
+                ],
+                lines=(9, 20),
+            )
+            with tempfile.TemporaryDirectory() as report_dir:
+                path = Path(report_dir) / "coverage-summary.json"
+                path.write_text(json.dumps(report))
+                out, err = io.StringIO(), io.StringIO()
+                with redirect_stdout(out), redirect_stderr(err):
+                    status = check_coverage.main(
+                        ["check-coverage.py", str(path), "--write-figure", str(figure)]
+                    )
+            written = json.loads(figure.read_text())
+        self.assertEqual(status, 1)
+        self.assertEqual(written["scope"], "rust")
+        self.assertEqual(written["files_gated"], 1)
+        self.assertEqual(written["measures"]["lines"], {"covered": 9, "total": 10, "percent": 90.0})
+        self.assertEqual(written["workspace"]["lines"], {"covered": 9, "total": 20, "percent": 45.0})
+        self.assertFalse(written["passed"])
+        self.assertEqual([entry["prefix"] for entry in written["out_of_scope"]], ["benches/"])
+        self.assertEqual(written["below_100"], [{"path": "src/a.rs", "measures": {"lines": {"covered": 9, "total": 10}}}])
+
     def test_every_excluded_prefix_has_a_reason(self):
         for prefix, reason in check_coverage.RUST_OUT_OF_SCOPE.items():
             self.assertTrue(reason)

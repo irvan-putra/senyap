@@ -125,7 +125,10 @@ jobs:
       # that the job is red.
       - name: Gate coverage at 100
         if: always()
-        run: python3 scripts/check-coverage.py coverage-summary.json
+        run: |
+          set +e
+          python3 scripts/check-coverage.py coverage-summary.json --write-figure coverage-figure-rust.json
+          exit $?
 
       - name: Upload coverage report
         if: always()
@@ -135,6 +138,7 @@ jobs:
           path: |
             lcov.info
             coverage-summary.json
+            coverage-figure-rust.json
             coverage-html/
           retention-days: 7
       - name: Record this run's coverage in the repository
@@ -154,7 +158,7 @@ jobs:
           python3 tools/coverage_point.py --lcov lcov.info
           git config user.name irvan-putra
           git config user.email irvan.putra@gmail.com
-          git add coverage-history.json
+          git add coverage-history.json coverage-figure-rust.json
           if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi
           git commit -q -m "chore: record this run's coverage"
           if git push -q; then echo pushed; exit 0; fi
@@ -163,6 +167,6 @@ jobs:
           git fetch -q origin main
           git checkout -q origin/main -- coverage-history.json
           python3 tools/coverage_point.py --lcov lcov.info
-          git add coverage-history.json
+          git add coverage-history.json coverage-figure-rust.json
           git commit -q -m "chore: record this run's coverage" || true
           git push

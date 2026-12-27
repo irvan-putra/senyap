@@ -335,7 +335,47 @@ def rust_file_rows(files: list[dict]) -> list[str]:
     return rows
 
 
-def gate_rust(report: dict, path: Path) -> int:
+def rust_figure_document(files: list[dict], out_of_scope: list[dict], gated: dict, workspace: dict, short: list) -> dict:
+    """The Rust figure as a document: the gated one, and the workspace's beside it.
+
+    Two numbers, each saying what it is. The gated figure is the one the gate
+    acts on, so it is the one a gate column should show; the workspace figure is
+    every file llvm-cov instrumented, which is what the history and any
+    comparison with upstream's own numbers mean.
+    """
+    def measures_of(block):
+        return {
+            measure: {"covered": covered, "total": total, "percent": round(percent(covered, total), 2)}
+            for measure, (covered, total) in rust_measures(block).items()
+        }
+
+    excluded = []
+    for prefix, reason in RUST_OUT_OF_SCOPE.items():
+        count = sum(1 for entry in out_of_scope if rust_scope(entry.get("filename", "")) == reason)
+        if count:
+            excluded.append({"prefix": prefix, "files": count, "reason": reason})
+    below = []
+    for entry in files:
+        measured = rust_measures(entry.get("summary") or {})
+        short_measures = {
+            measure: {"covered": covered, "total": total}
+            for measure, (covered, total) in measured.items()
+            if covered != total
+        }
+        if short_measures:
+            below.append({"path": rust_name(entry.get("filename", "?")), "measures": short_measures})
+    return {
+        "scope": "rust",
+        "files_gated": len(files),
+        "measures": measures_of(gated),
+        "workspace": measures_of(workspace),
+        "out_of_scope": excluded,
+        "below_100": below,
+        "passed": not short,
+    }
+
+
+def gate_rust(report: dict, path: Path, write_figure: str | None = None) -> int:
     """Gate cargo-llvm-cov's summary, naming each Rust figure it reports."""
     data = report["data"]
     if not data:
@@ -346,9 +386,14 @@ def gate_rust(report: dict, path: Path) -> int:
     files = [entry for entry in files if not rust_scope(entry.get("filename", ""))]
     # The totals are summed over the files in scope rather than taken from
     # llvm-cov's own block, which counts the excluded crates too.
-    totals = rust_totals(files) if out_of_scope else (data[0].get("totals") or {})
+    workspace_totals = data[0].get("totals") or {}
+    totals = rust_totals(files) if out_of_scope else workspace_totals
     measured = rust_measures(totals)
     lines, short = rust_rows(totals)
+    if write_figure:
+        Path(write_figure).write_text(
+            json.dumps(rust_figure_document(files, out_of_scope, totals, workspace_totals, short), indent=1) + "\n"
+        )
     if not lines:
         print(f"fork coverage gate: {path} reports no Rust figures", file=sys.stderr)
         return 2
@@ -444,7 +489,7 @@ def main(argv: list[str]) -> int:
         print(f"fork coverage gate: {path} is not a coverage.py JSON report: {error}", file=sys.stderr)
         return 2
     if is_rust_report(report):
-        return gate_rust(report, path)
+        return gate_rust(report, path, args.write_figure)
     try:
         files = report["files"]
     except (KeyError, TypeError) as error:
