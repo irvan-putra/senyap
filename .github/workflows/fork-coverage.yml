@@ -320,6 +320,10 @@ jobs:
           python3 scripts/check-coverage.py fork-coverage.json --write-figure coverage-figure.json
           status=$?
           if [ -f coverage-figure.json ]; then cp coverage-figure.json suite-results-artifact/; fi
+          # The report itself, so the run carries the exact lines and branches a
+          # figure leaves as a count. The summary says nine branches are short;
+          # only the report says which nine.
+          if [ -f fork-coverage.json ]; then cp fork-coverage.json suite-results-artifact/; fi
           exit $status
 
       # A cancelled run never reaches the summary step's own log copy: the

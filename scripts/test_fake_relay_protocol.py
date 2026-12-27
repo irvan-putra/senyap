@@ -861,10 +861,6 @@ class CertificateReuseTest(unittest.TestCase):
             relay.stop()
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class StartTls(unittest.TestCase):
     """The relay on 143 and 587, the ports core's own autoconfig asks for.
 
@@ -1006,19 +1002,24 @@ class Multiplexed443(unittest.TestCase):
     def tearDownClass(cls):
         cls.relay.stop()
 
-    def plaintext_tls(self):
+    def tls(self, alpn=None):
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
         context.check_hostname = False
         context.verify_mode = ssl.CERT_NONE
+        if alpn:
+            context.set_alpn_protocols([alpn])
         sock = context.wrap_socket(
             socket.create_connection(("127.0.0.1", self.relay.mux_port), timeout=10),
             server_hostname=DOMAIN,
         )
         return sock, sock.makefile("rb")
 
-    def test_an_imap_client_is_greeted_and_can_log_in(self):
-        sock, reader = self.plaintext_tls()
+    def test_an_imap_client_is_routed_by_alpn_and_can_log_in(self):
+        # Core asks for `imap` on a non-standard IMAP port, which is how the
+        # multiplexer knows before the greeting what it is talking to.
+        sock, reader = self.tls("imap")
         self.addCleanup(sock.close)
+        self.assertEqual(sock.selected_alpn_protocol(), "imap")
         self.assertEqual(reader.readline().decode().strip(), "* OK fake relay ready")
         address, password = self.relay.new_account()
         sock.sendall(('a1 LOGIN "%s" "%s"\r\n' % (address, password)).encode())
@@ -1027,11 +1028,15 @@ class Multiplexed443(unittest.TestCase):
         self.assertTrue(reader.readline().decode().startswith("* BYE"))
         sock.close()
 
-    def test_an_smtp_client_is_greeted_and_can_send(self):
-        sock, reader = self.plaintext_tls()
+    def test_an_smtp_client_is_routed_by_alpn_and_can_send(self):
+        # The greeting is the whole point: core's SMTP client reads it before it
+        # sends anything and bails on anything but a `220`
+        # (`src/smtp/connect.rs:214`), so an IMAP greeting on this port leaves
+        # `test_configure_alternative_port` hanging with progress at 850.
+        sock, reader = self.tls("smtp")
         self.addCleanup(sock.close)
-        self.assertTrue(reader.readline().decode().startswith("* OK"))
-        # An SMTP client does not check the greeting's text; it sends EHLO.
+        self.assertEqual(sock.selected_alpn_protocol(), "smtp")
+        self.assertTrue(reader.readline().decode().startswith("220 "))
         sock.sendall(b"EHLO tester\r\n")
         lines = []
         while True:
@@ -1049,25 +1054,18 @@ class Multiplexed443(unittest.TestCase):
         self.assertTrue(reader.readline().decode().startswith("221 "))
         sock.close()
 
-    def test_a_client_that_says_nothing_after_the_greeting_is_dropped(self):
-        # Nothing to dispatch to: the connection ends rather than hanging a
-        # handler on a socket that will never speak.
-        sock, reader = self.plaintext_tls()
-        self.assertTrue(reader.readline().decode().startswith("* OK"))
-        sock.close()
-
-    def test_a_partial_first_line_is_read_to_its_end(self):
-        # A client that sends half a line and closes gets the line read to EOF
-        # rather than a handler waiting forever on a socket with no more bytes.
-        sock, reader = self.plaintext_tls()
-        self.assertTrue(reader.readline().decode().startswith("* OK"))
-        sock.sendall(b"a1 NOO")
+    def test_a_client_that_asks_for_no_protocol_is_dropped(self):
+        # Nothing to dispatch to and nothing to read: the account endpoint reads
+        # a request line and the connection ends instead of hanging a handler on
+        # a socket that will never speak.
+        sock, _reader = self.tls()
         sock.close()
 
     def test_an_http_client_still_reaches_the_account_endpoint(self):
-        # The client speaks first, which is what tells HTTP from the two mail
-        # protocols, and the endpoint hands out an account.
-        sock, reader = self.plaintext_tls()
+        # A client that asks for neither protocol gets the account endpoint,
+        # which is what chatmail's nginx does with the connections its ALPN map
+        # does not name.
+        sock, reader = self.tls()
         self.addCleanup(sock.close)
         sock.sendall(b"POST /new HTTP/1.1\r\nHost: " + DOMAIN.encode() + b"\r\nContent-Length: 0\r\n\r\n")
         head = reader.readline().decode()
@@ -1080,3 +1078,10 @@ class Multiplexed443(unittest.TestCase):
         body = reader.read()
         self.assertIn(b"password", body)
         sock.close()
+
+
+if __name__ == "__main__":
+    # At the end of the file, not in the middle: `unittest.main()` collects the
+    # classes defined above it, so a guard placed before the last two classes
+    # ran 81 tests and silently skipped the STARTTLS and 443 ones.
+    unittest.main()

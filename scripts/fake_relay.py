@@ -291,11 +291,7 @@ class ImapHandler(socketserver.StreamRequestHandler):
     # -- plumbing -------------------------------------------------------
 
     def next_line(self) -> bytes:
-        """The next line the client sent, or b"" at end of stream.
-
-        The multiplexer on 443 reads the first line to tell IMAP from SMTP, so
-        the handler starts with that line instead of reading past it.
-        """
+        """The next line the client sent, or b"" at end of stream."""
         prefetched = getattr(self, "prefetched", None)
         if prefetched:
             return prefetched.pop(0)
@@ -992,52 +988,6 @@ class NewAccountHandler(socketserver.BaseRequestHandler):
         self.request.sendall(head + body)
 
 
-SMTP_VERBS = {
-    b"EHLO", b"HELO", b"MAIL", b"RCPT", b"DATA", b"AUTH", b"RSET", b"QUIT", b"STARTTLS", b"NOOP",
-}
-
-
-class MuxedImap(ImapHandler):
-    """An IMAP connection the multiplexer already greeted and read a line for."""
-
-    def __init__(self, request, client_address, server, prefetched):
-        self.greet = False
-        self.prefetched = list(prefetched)
-        super().__init__(request, client_address, server)
-
-
-class MuxedSmtp(SmtpHandler):
-    """An SMTP connection the multiplexer already greeted and read a line for."""
-
-    def __init__(self, request, client_address, server, prefetched):
-        self.greet = False
-        self.prefetched = list(prefetched)
-        super().__init__(request, client_address, server)
-
-
-def read_line(sock) -> bytes:
-    """One line off a socket, a byte at a time.
-
-    A buffered reader here would swallow whatever the client sent after its
-    first line, and the handler that takes over needs those bytes.
-    """
-    data = b""
-    while not data.endswith(b"\r\n"):
-        chunk = sock.recv(1)
-        if not chunk:
-            break
-        data += chunk
-    return data
-
-
-class MuxedHttp(NewAccountHandler):
-    """An HTTP request the multiplexer already started reading."""
-
-    def __init__(self, request, client_address, server, prefetched):
-        self.prefetched = prefetched
-        super().__init__(request, client_address, server)
-
-
 class MultiplexHandler(socketserver.BaseRequestHandler):
     """Port 443: the account endpoint and the mail protocols share one port.
 
@@ -1047,36 +997,27 @@ class MultiplexHandler(socketserver.BaseRequestHandler):
     configured account, so a relay that serves only the account endpoint there
     leaves core talking IMAP to an HTTP server until the test times out.
 
-    The three are told apart by who speaks first. An HTTP client sends its
-    request immediately. IMAP and SMTP both wait for the server, so the relay
-    greets with IMAP's line and reads what comes back: an SMTP client answers
-    with a verb, an IMAP client with a tagged command, and an SMTP client does
-    not check the greeting's text before it sends EHLO.
+    ALPN tells the three apart, the way chatmail's own relay does it. Core asks
+    for `imap` on a non-standard IMAP port and `smtp` on a non-standard SMTP
+    port, and the handshake is over before any of the protocols starts, so no
+    greeting has to be guessed at. A client that asks for neither is answered as
+    HTTP, which is also nginx's default on that port.
+
+    Guessing from the first line instead does not work: both mail clients wait
+    for the server to greet them, and the greeting that satisfies one is a
+    protocol error to the other. Core's SMTP client answers IMAP's `* OK` with
+    `Unexpected greeting` (`src/smtp/connect.rs:214`) and never sends EHLO.
     """
 
     def handle(self) -> None:
         sock = self.request
-        # An HTTP client sends its request as soon as the handshake is done; the
-        # two mail protocols wait for the server. A peek is not available on a
-        # TLS socket, so the first read is taken and replayed.
-        sock.settimeout(0.2)
-        try:
-            first = sock.recv(4096)
-        except (TimeoutError, socket.timeout):
-            first = b""
-        sock.settimeout(None)
-        if first:
-            MuxedHttp(sock, self.client_address, self.server, first)
-            return
-        sock.sendall(b"* OK fake relay ready" + CRLF)
-        line = read_line(sock)
-        if not line:
-            return
-        verb = line.strip().split(b" ")[0].upper()
-        if verb in SMTP_VERBS:
-            MuxedSmtp(sock, self.client_address, self.server, [line])
+        protocol = sock.selected_alpn_protocol()
+        if protocol == "smtp":
+            SmtpHandler(sock, self.client_address, self.server)
+        elif protocol == "imap":
+            ImapHandler(sock, self.client_address, self.server)
         else:
-            MuxedImap(sock, self.client_address, self.server, [line])
+            NewAccountHandler(sock, self.client_address, self.server)
 
 
 class Relay:
@@ -1125,6 +1066,15 @@ class Relay:
         )
         self.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         self.context.load_cert_chain(self.certificate, self.key)
+        # What the multiplexer on 443 routes by, and what chatmail's own relay
+        # routes by: nginx there maps `$ssl_preread_alpn_protocols` to the https,
+        # submissions or imaps port. Core asks for `imap` when the IMAP port is
+        # not 993 (`src/imap/client.rs:41`) and for `smtp` when the SMTP port is
+        # not 465 (`src/smtp/connect.rs:24`), so a client on 443 says which
+        # protocol it speaks before a byte of either one is exchanged. A client
+        # that asks for neither gets the account endpoint, which is nginx's
+        # default there too.
+        self.context.set_alpn_protocols(["imap", "smtp", "http/1.1"])
 
     def start(
         self,
