@@ -292,7 +292,7 @@ def get_core_python_env(tmp_path_factory):
 
 
 @pytest.fixture
-def alice_and_remote_bob(tmp_path, acf, get_core_python_env):
+def alice_and_remote_bob(tmp_path, acf, get_core_python_env, request=None):
     """return local Alice account, a contact to bob, and a remote 'eval' function for bob.
 
     The 'eval' function allows to remote-execute arbitrary expressions
@@ -301,9 +301,18 @@ def alice_and_remote_bob(tmp_path, acf, get_core_python_env):
     """
     from execnet import makegateway
 
+    # Every gateway this fixture opens is closed when the test ends. Without that, the gateway is
+    # only referenced by this local variable, so it is collected while the test still holds the
+    # channel: execnet closes the channel on collection, the next send raises OSError "cannot send
+    # to <Channel id=N closed>", and the remote process is left behind. A finalizer makes the close
+    # deterministic and reaps the process (run 52118556729, 2026-12-27: a cluster of cross-core
+    # failures with that exact OSError, plus one test timing out on a channel whose far end was gone).
+    gateways = []
+
     def factory(core_version):
         python, rpc_server_path = get_core_python_env(core_version)
         gw = makegateway(f"popen//python={python}")
+        gateways.append(gw)
 
         accounts_dir = str(tmp_path.joinpath("account1_venv1"))
         channel = gw.remote_exec(remote_bob_loop)
@@ -334,6 +343,14 @@ def alice_and_remote_bob(tmp_path, acf, get_core_python_env):
 
         eval.accounts_dir = accounts_dir
         return alice, alice_contact_bob, eval
+
+    if request is not None:
+
+        def close_gateways():
+            for gw in gateways:
+                gw.exit()
+
+        request.addfinalizer(close_gateways)
 
     return factory
 
@@ -374,7 +391,13 @@ def remote_bob_loop(channel):
         channel.send(bob.self_contact.make_vcard())
 
         while 1:
-            eval_str = channel.receive()
+            try:
+                eval_str = channel.receive()
+            except EOFError:
+                # The other side closed the channel: this is the end of the session, not an
+                # error. Waiting here forever is what left a test hanging until pytest-timeout
+                # killed it.
+                break
             res = eval(eval_str, ns)
             try:
                 channel.send(res)
