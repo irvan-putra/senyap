@@ -296,6 +296,37 @@ class RemoteBobTests(unittest.TestCase):
         bob.bring_online.assert_called_once()
 
 
+class RemoteBobLoopEnd(unittest.TestCase):
+    def test_the_remote_loop_ends_when_the_channel_closes(self):
+        # A closed channel is the end of the session, not something to wait on.
+        # Before this the loop sat on a channel whose far end was gone until
+        # pytest-timeout killed the test.
+        class ClosingChannel(RemoteBobTests.Channel):
+            def receive(self):
+                if not self.replies:
+                    raise EOFError
+                return super().receive()
+
+        channel = ClosingChannel([])
+        rpc = mock.MagicMock()
+        bob = mock.Mock()
+        bob.import_vcard.return_value = ["alice-contact"]
+        bob.self_contact.make_vcard.return_value = "bob-vcard"
+        dc = mock.Mock()
+        dc.add_account.return_value = bob
+        dc.rpc.get_system_info.return_value = {"deltachat_core_version": "2.69.0"}
+        module = mock.Mock()
+        module.Rpc = mock.Mock(return_value=rpc)
+        module.DeltaChat = mock.Mock(return_value=dc)
+        channel.replies = [
+            ("/tmp/accounts", "/tmp/venv/bin/deltachat-rpc-server", "dclogin://x"),
+            "alice-vcard",
+        ]
+        with mock.patch.dict(sys.modules, {"deltachat_rpc_client": module}):
+            pytestplugin.remote_bob_loop(channel)
+        bob.bring_online.assert_called_once()
+
+
 class FactoryFixtures(unittest.TestCase):
     def test_new_configured_account(self):
         factory = pytestplugin.RPCAccountFactory(mock.Mock())
@@ -374,6 +405,43 @@ class RemoteBobFactory(unittest.TestCase):
         self.assertTrue(callable(result[2]))
         sent = channel.send.call_args_list[0][0][0]
         self.assertIn("dclogin://", sent[2])
+
+    def test_the_fixture_closes_every_gateway_it_opened(self):
+        # The fixture opens one gateway per call and hands back only the eval
+        # closure, so nothing in the test holds the gateway. Without this
+        # finalizer execnet closed the channel when the gateway was collected,
+        # the next send raised "cannot send to <Channel id=N closed>", and the
+        # remote process was left behind.
+        gateways = []
+        for _ in range(2):
+            gateway = mock.Mock()
+            gateway.remote_exec.return_value = mock.Mock(
+                receive=mock.Mock(side_effect=["v2.69.0", "bob-vcard"]),
+            )
+            gateways.append(gateway)
+        execnet = types.ModuleType("execnet")
+        execnet.makegateway = mock.Mock(side_effect=gateways)
+        acf = mock.Mock()
+        acf.get_credentials.return_value = ("alice@relay.example", "pw")
+        alice = mock.Mock()
+        alice.import_vcard.return_value = [mock.Mock()]
+        acf.get_online_account.return_value = alice
+        request = mock.Mock()
+        with mock.patch.dict(sys.modules, {"execnet": execnet}), \
+                mock.patch.dict(os.environ, {"CHATMAIL_DOMAIN": "relay.example"}, clear=False):
+            factory = pytestplugin.alice_and_remote_bob.__wrapped__(
+                pathlib.Path("/tmp/remote-bob"),
+                acf,
+                mock.Mock(return_value=("/usr/bin/python", "/usr/bin/server")),
+                request,
+            )
+            factory("2.69.0")
+            factory("2.69.0")
+        request.addfinalizer.assert_called_once()
+        close = request.addfinalizer.call_args[0][0]
+        close()
+        for gateway in gateways:
+            gateway.exit.assert_called_once()
 
     def test_factory_adds_the_certificate_override_for_underscore_domains(self):
         channel = mock.Mock()
