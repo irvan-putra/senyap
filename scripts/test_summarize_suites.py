@@ -43,13 +43,19 @@ class Outcome(unittest.TestCase):
         element = ElementTree.fromstring(
             '<testcase><failure message="Failed: Timeout &gt;120.0s">traceback</failure></testcase>'
         )
-        self.assertEqual(summarize_suites.outcome_of(element), ("failed", "Failed: Timeout >120.0s"))
+        # The traceback's last line rides along with the message: a record that
+        # kept only the first line could not say why a test failed.
+        self.assertEqual(
+            summarize_suites.outcome_of(element), ("failed", "Failed: Timeout >120.0s ... traceback")
+        )
 
-    def test_an_error_without_a_message_attribute_uses_the_first_line(self):
+    def test_an_error_without_a_message_attribute_uses_the_first_line_and_the_last(self):
         import xml.etree.ElementTree as ElementTree
 
         element = ElementTree.fromstring("<testcase><error>\nModuleNotFoundError: no execnet\nmore\n</error></testcase>")
-        self.assertEqual(summarize_suites.outcome_of(element), ("error", "ModuleNotFoundError: no execnet"))
+        self.assertEqual(
+            summarize_suites.outcome_of(element), ("error", "ModuleNotFoundError: no execnet ... more")
+        )
 
     def test_a_skip_is_reported_as_a_skip(self):
         import xml.etree.ElementTree as ElementTree
@@ -70,6 +76,21 @@ class Outcome(unittest.TestCase):
 
         self.assertEqual(summarize_suites.outcome_of(ElementTree.fromstring("<testcase/>")), ("passed", ""))
 
+    def test_the_exception_line_is_kept_beside_the_message(self):
+        # execnet raised inside a released core and the record kept only the
+        # first frame of the traceback, which said nothing about why. The last
+        # line is the exception, and it goes with the message.
+        import xml.etree.ElementTree as ElementTree
+
+        element = ElementTree.fromstring(
+            "<failure message=\"RemoteError: Traceback (most recent call last)\">"
+            "Traceback (most recent call last):\n  File \"x.py\", line 1\nValueError: no relay on 443"
+            "</failure>"
+        )
+        message = summarize_suites.message_of(element)
+        self.assertIn("RemoteError", message)
+        self.assertIn("ValueError: no relay on 443", message)
+
     def test_a_message_with_nothing_in_it_is_empty(self):
         import xml.etree.ElementTree as ElementTree
 
@@ -78,7 +99,7 @@ class Outcome(unittest.TestCase):
     def test_a_long_message_is_cut_to_one_readable_line(self):
         import xml.etree.ElementTree as ElementTree
 
-        element = ElementTree.fromstring('<failure message="%s"></failure>' % ("x" * 400))
+        element = ElementTree.fromstring('<failure message="%s"></failure>' % ("x" * 800))
         self.assertEqual(len(summarize_suites.message_of(element)), summarize_suites.MESSAGE_CHARS)
 
 

@@ -199,9 +199,10 @@ class ImapHandler(socketserver.StreamRequestHandler):
         # client asks for TLS; one on the TLS port already is.
         self.tls = not getattr(self.server, "starttls", False)
         self.tag = f"{self.server.next_connection():03d}"
-        self.send(b"* OK fake relay ready")
+        if getattr(self, "greet", True):
+            self.send(b"* OK fake relay ready")
         while True:
-            line = self.rfile.readline()
+            line = self.next_line()
             if not line:
                 return
             line = line.rstrip(b"\r\n")
@@ -221,6 +222,17 @@ class ImapHandler(socketserver.StreamRequestHandler):
             handler(tag, rest)
 
     # -- plumbing -------------------------------------------------------
+
+    def next_line(self) -> bytes:
+        """The next line the client sent, or b"" at end of stream.
+
+        The multiplexer on 443 reads the first line to tell IMAP from SMTP, so
+        the handler starts with that line instead of reading past it.
+        """
+        prefetched = getattr(self, "prefetched", None)
+        if prefetched:
+            return prefetched.pop(0)
+        return self.rfile.readline()
 
     def parse(self, line: bytes):
         self.log("<<", line.decode(errors="replace"))
@@ -695,12 +707,14 @@ class SmtpHandler(socketserver.StreamRequestHandler):
         self.tag = f"s{self.server.next_connection():03d}"
         if os.environ.get("FAKE_RELAY_VERBOSE"):
             print(f"SMTP[{self.tag}] connection", flush=True)
-        self.send(b"220 fake relay ESMTP")
+        if getattr(self, "greet", True):
+            self.send(b"220 fake relay ESMTP")
         sender = None
         recipients: list[str] = []
         self.account = None
         while True:
-            line = self.rfile.readline()
+            prefetched = getattr(self, "prefetched", None)
+            line = prefetched.pop(0) if prefetched else self.rfile.readline()
             if not line:
                 return
             command = line.strip().decode(errors="replace")
@@ -817,7 +831,9 @@ class NewAccountHandler(socketserver.BaseRequestHandler):
     """
 
     def handle(self) -> None:
-        data = b""
+        # The multiplexer on 443 reads the start of the request to tell HTTP from
+        # the mail protocols, and hands those bytes over rather than dropping them.
+        data = getattr(self, "prefetched", b"")
         while b"\r\n\r\n" not in data:
             chunk = self.request.recv(4096)
             if not chunk:
@@ -904,6 +920,93 @@ class NewAccountHandler(socketserver.BaseRequestHandler):
         self.request.sendall(head + body)
 
 
+SMTP_VERBS = {
+    b"EHLO", b"HELO", b"MAIL", b"RCPT", b"DATA", b"AUTH", b"RSET", b"QUIT", b"STARTTLS", b"NOOP",
+}
+
+
+class MuxedImap(ImapHandler):
+    """An IMAP connection the multiplexer already greeted and read a line for."""
+
+    def __init__(self, request, client_address, server, prefetched):
+        self.greet = False
+        self.prefetched = list(prefetched)
+        super().__init__(request, client_address, server)
+
+
+class MuxedSmtp(SmtpHandler):
+    """An SMTP connection the multiplexer already greeted and read a line for."""
+
+    def __init__(self, request, client_address, server, prefetched):
+        self.greet = False
+        self.prefetched = list(prefetched)
+        super().__init__(request, client_address, server)
+
+
+def read_line(sock) -> bytes:
+    """One line off a socket, a byte at a time.
+
+    A buffered reader here would swallow whatever the client sent after its
+    first line, and the handler that takes over needs those bytes.
+    """
+    data = b""
+    while not data.endswith(b"\r\n"):
+        chunk = sock.recv(1)
+        if not chunk:
+            break
+        data += chunk
+    return data
+
+
+class MuxedHttp(NewAccountHandler):
+    """An HTTP request the multiplexer already started reading."""
+
+    def __init__(self, request, client_address, server, prefetched):
+        self.prefetched = prefetched
+        super().__init__(request, client_address, server)
+
+
+class MultiplexHandler(socketserver.BaseRequestHandler):
+    """Port 443: the account endpoint and the mail protocols share one port.
+
+    chatmail answers IMAP and SMTP on 443 as well as on their own ports, which is
+    what lets a client behind a network that allows only HTTPS configure at all.
+    `test_configure_alternative_port` sets both ports to 443 and expects a
+    configured account, so a relay that serves only the account endpoint there
+    leaves core talking IMAP to an HTTP server until the test times out.
+
+    The three are told apart by who speaks first. An HTTP client sends its
+    request immediately. IMAP and SMTP both wait for the server, so the relay
+    greets with IMAP's line and reads what comes back: an SMTP client answers
+    with a verb, an IMAP client with a tagged command, and an SMTP client does
+    not check the greeting's text before it sends EHLO.
+    """
+
+    def handle(self) -> None:
+        sock = self.request
+        # An HTTP client sends its request as soon as the handshake is done; the
+        # two mail protocols wait for the server. A peek is not available on a
+        # TLS socket, so the first read is taken and replayed.
+        sock.settimeout(0.2)
+        try:
+            first = sock.recv(4096)
+        except (TimeoutError, socket.timeout):
+            first = b""
+        sock.settimeout(None)
+        if first:
+            MuxedHttp(sock, self.client_address, self.server, first)
+            return
+        sock.sendall(b"* OK fake relay ready" + CRLF)
+        line = read_line(sock)
+        if not line:
+            return
+        verb = line.strip().split(b" ")[0].upper()
+        if verb in SMTP_VERBS:
+            MuxedSmtp(sock, self.client_address, self.server, [line])
+        else:
+            MuxedImap(sock, self.client_address, self.server, [line])
+
+
 class Relay:
     """The fake relay: an IMAP server and an SMTP server over TLS, on loopback."""
 
@@ -919,6 +1022,7 @@ class Relay:
         self.https = None
         self.imap_starttls = None
         self.smtp_starttls = None
+        self.mux = None
 
     def make_certificate(self) -> None:
         subprocess.run(
@@ -957,6 +1061,7 @@ class Relay:
         https_port=None,
         imap_starttls_port=None,
         smtp_starttls_port=None,
+        mux_port=None,
     ) -> None:
         """Start the servers.
 
@@ -980,6 +1085,8 @@ class Relay:
             self.imap_starttls = self.serve(ImapHandler, imap_starttls_port, starttls=True)
         if smtp_starttls_port is not None:
             self.smtp_starttls = self.serve(SmtpHandler, smtp_starttls_port, starttls=True)
+        if mux_port is not None:
+            self.mux = self.serve(MultiplexHandler, mux_port)
 
     def serve(self, handler, port: int = 0, starttls: bool = False):
         """Serve one handler on one port.
@@ -1030,6 +1137,10 @@ class Relay:
         return self.https.server_address[1]
 
     @property
+    def mux_port(self) -> int:
+        return self.mux.server_address[1]
+
+    @property
     def imap_starttls_port(self) -> int:
         return self.imap_starttls.server_address[1]
 
@@ -1048,7 +1159,7 @@ class Relay:
         return self.store.account(address).mailbox("INBOX")
 
     def stop(self) -> None:
-        for server in (self.imap, self.smtp, self.https, self.imap_starttls, self.smtp_starttls):
+        for server in (self.imap, self.smtp, self.https, self.imap_starttls, self.smtp_starttls, self.mux):
             if server is not None:
                 server.shutdown()
                 server.server_close()

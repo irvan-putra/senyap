@@ -106,7 +106,14 @@ def check_https(domain: str, port: int) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--domain", default=os.environ.get("CHATMAIL_DOMAIN", DEFAULT_DOMAIN))
-    parser.add_argument("--https-port", type=int, default=443)
+    parser.add_argument(
+        "--https-port",
+        type=int,
+        default=443,
+        help="the port the account endpoint answers on. IMAP and SMTP answer "
+        "there too, because chatmail serves all three on 443 and a client behind "
+        "an HTTPS-only network configures through it",
+    )
     parser.add_argument("--imap-port", type=int, default=993)
     parser.add_argument("--smtp-port", type=int, default=465)
     parser.add_argument("--imap-starttls-port", type=int, default=143)
@@ -134,7 +141,10 @@ def main() -> None:
             relay.start(
                 imap_port=args.imap_port,
                 smtp_port=args.smtp_port,
-                https_port=args.https_port,
+                # 443 is the multiplexer, not a bare HTTPS server: it answers the
+                # account endpoint, and IMAP and SMTP as well.
+                https_port=None,
+                mux_port=args.https_port,
                 imap_starttls_port=args.imap_starttls_port,
                 smtp_starttls_port=args.smtp_starttls_port,
             )

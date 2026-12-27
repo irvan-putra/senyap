@@ -273,7 +273,10 @@ class MainFlowTest(unittest.TestCase):
             {
                 "imap_port": 993,
                 "smtp_port": 465,
-                "https_port": 443,
+                # 443 is the multiplexer: it answers the account endpoint and
+                # both mail protocols, so there is no bare HTTPS server beside it.
+                "https_port": None,
+                "mux_port": 443,
                 "imap_starttls_port": 143,
                 "smtp_starttls_port": 587,
             },

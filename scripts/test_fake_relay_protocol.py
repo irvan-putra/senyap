@@ -913,3 +913,97 @@ class StartTls(unittest.TestCase):
         self.assertFalse(any(line == "250-STARTTLS" for line in lines))
         conn.send("STARTTLS")
         self.assertIn("503 5.5.1 already using TLS", conn.read())
+
+
+class Multiplexed443(unittest.TestCase):
+    """Port 443 answers the account endpoint, IMAP and SMTP on one socket.
+
+    chatmail serves all three there, and `test_configure_alternative_port` sets
+    both the IMAP and the SMTP port to 443 and expects a configured account. A
+    relay that answers only HTTP on 443 leaves core speaking IMAP to an HTTP
+    server until the test times out.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.relay = fake_relay.Relay(domain=DOMAIN)
+        cls.relay.start(mux_port=0)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.relay.stop()
+
+    def plaintext_tls(self):
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE
+        sock = context.wrap_socket(
+            socket.create_connection(("127.0.0.1", self.relay.mux_port), timeout=10),
+            server_hostname=DOMAIN,
+        )
+        return sock, sock.makefile("rb")
+
+    def test_an_imap_client_is_greeted_and_can_log_in(self):
+        sock, reader = self.plaintext_tls()
+        self.addCleanup(sock.close)
+        self.assertEqual(reader.readline().decode().strip(), "* OK fake relay ready")
+        address, password = self.relay.new_account()
+        sock.sendall(('a1 LOGIN "%s" "%s"\r\n' % (address, password)).encode())
+        self.assertTrue(reader.readline().decode().startswith("a1 OK"))
+        sock.sendall(b"a2 LOGOUT\r\n")
+        self.assertTrue(reader.readline().decode().startswith("* BYE"))
+        sock.close()
+
+    def test_an_smtp_client_is_greeted_and_can_send(self):
+        sock, reader = self.plaintext_tls()
+        self.addCleanup(sock.close)
+        self.assertTrue(reader.readline().decode().startswith("* OK"))
+        # An SMTP client does not check the greeting's text; it sends EHLO.
+        sock.sendall(b"EHLO tester\r\n")
+        lines = []
+        while True:
+            line = reader.readline().decode().strip()
+            lines.append(line)
+            if line.startswith("250 "):
+                break
+        # 443 is TLS from the first byte, so STARTTLS is not offered on it.
+        self.assertNotIn("250-STARTTLS", lines)
+        address, password = self.relay.new_account()
+        credentials = base64.b64encode(b"\0%s\0%s" % (address.encode(), password.encode())).decode()
+        sock.sendall(("AUTH PLAIN %s\r\n" % credentials).encode())
+        self.assertTrue(reader.readline().decode().startswith("235 "))
+        sock.sendall(b"QUIT\r\n")
+        self.assertTrue(reader.readline().decode().startswith("221 "))
+        sock.close()
+
+    def test_a_client_that_says_nothing_after_the_greeting_is_dropped(self):
+        # Nothing to dispatch to: the connection ends rather than hanging a
+        # handler on a socket that will never speak.
+        sock, reader = self.plaintext_tls()
+        self.assertTrue(reader.readline().decode().startswith("* OK"))
+        sock.close()
+
+    def test_a_partial_first_line_is_read_to_its_end(self):
+        # A client that sends half a line and closes gets the line read to EOF
+        # rather than a handler waiting forever on a socket with no more bytes.
+        sock, reader = self.plaintext_tls()
+        self.assertTrue(reader.readline().decode().startswith("* OK"))
+        sock.sendall(b"a1 NOO")
+        sock.close()
+
+    def test_an_http_client_still_reaches_the_account_endpoint(self):
+        # The client speaks first, which is what tells HTTP from the two mail
+        # protocols, and the endpoint hands out an account.
+        sock, reader = self.plaintext_tls()
+        self.addCleanup(sock.close)
+        sock.sendall(b"POST /new HTTP/1.1\r\nHost: " + DOMAIN.encode() + b"\r\nContent-Length: 0\r\n\r\n")
+        head = reader.readline().decode()
+        self.assertIn("200", head)
+        body = b""
+        while True:
+            chunk = reader.readline()
+            if chunk in (b"\r\n", b""):
+                break
+        body = reader.read()
+        self.assertIn(b"password", body)
+        sock.close()

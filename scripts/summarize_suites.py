@@ -52,17 +52,27 @@ DEFAULT_HISTORY = "suite-results.json"
 # rather than one that asserted something false.
 TIMED_OUT = re.compile(r"timeout\s*>\s*[\d.]+s|timed out", re.I)
 
-# Enough of a message to tell one failure from another; the traceback is in the
-# artifact, not here.
-MESSAGE_CHARS = 200
+# Enough of a message to tell one failure from another, including the line that
+# names the exception: a failure whose message is the first frame of a traceback
+# says nothing about why it failed, which is what 200 characters gave when
+# execnet raised inside a released core.
+MESSAGE_CHARS = 600
 
 
 def message_of(element):
-    """The one line that says what went wrong, from a failure, error or skip."""
-    message = element.get("message") or ""
-    if not message:
-        text = (element.text or "").strip()
-        message = text.splitlines()[0] if text else ""
+    """What went wrong, from a failure, error or skip.
+
+    The message attribute is usually the assertion; the element's text is the
+    traceback, whose last line names the exception. Both are worth keeping: the
+    first says where, the second says what, and a record with only the first is
+    a record that cannot be acted on.
+    """
+    lines = [line.strip() for line in (element.text or "").splitlines() if line.strip()]
+    message = (element.get("message") or "").strip()
+    if not message and lines:
+        message = lines[0]
+    if lines and lines[-1] != message:
+        message = "%s ... %s" % (message, lines[-1])
     return message.strip()[:MESSAGE_CHARS]
 
 
