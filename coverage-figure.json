@@ -1,53 +1,44 @@
 {
- "run_id": "52073488789",
- "sha": "7df14b3",
+ "run_id": "52111421076",
+ "sha": "1f38606",
  "files_to_cover": 51,
  "measures": {
   "statements": {
-   "covered": 5545,
-   "total": 5546,
+   "covered": 5523,
+   "total": 5524,
    "percent": 99.98
   },
   "branches": {
-   "covered": 1439,
+   "covered": 1447,
    "total": 1448,
-   "percent": 99.38
+   "percent": 99.93
   },
   "functions": {
-   "covered": 886,
-   "total": 886,
+   "covered": 883,
+   "total": 883,
    "percent": 100.0
   },
   "lines": {
-   "covered": 5545,
-   "total": 5546,
+   "covered": 5523,
+   "total": 5524,
    "percent": 99.98
   }
  },
  "below_100": [
   {
-   "path": "python/src/deltachat/direct_imap.py",
-   "measures": {
-    "branches": {
-     "covered": 28,
-     "total": 36
-    }
-   }
-  },
-  {
    "path": "scripts/fake_relay.py",
    "measures": {
     "statements": {
-     "covered": 779,
-     "total": 780
+     "covered": 757,
+     "total": 758
     },
     "branches": {
      "covered": 273,
      "total": 274
     },
     "lines": {
-     "covered": 779,
-     "total": 780
+     "covered": 757,
+     "total": 758
     }
    }
   }
