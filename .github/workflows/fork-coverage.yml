@@ -353,20 +353,11 @@ jobs:
           FAKE_RELAY_DELAY_MS: ${{ inputs.relay_delay_ms || '0' }}
         run: |
           git config --local "url.https://x-access-token:${GITHUB_TOKEN}@github.com/.insteadOf" "https://github.com/"
-          # A cancelled run has a relay log and, usually, no complete JUnit set:
-          # the figure is not recorded for it, the log is.
-          cancelled="${{ cancelled() }}"
-          if [ "$cancelled" = "true" ]; then
-            if [ ! -f suite-results/relay-log.txt ]; then
-              echo "this run was cancelled and no relay log came back, so there is nothing to record"
-              exit 0
-            fi
-            echo "this run was cancelled: its relay log is recorded, its figures are not"
-          elif [ ! -d suite-results/junit ]; then
+          test -d suite-results/junit || {
             echo "no JUnit reports came back, so nothing was recorded. What did arrive:"
             ls -R suite-results || true
             exit 1
-          fi
+          }
           git config user.name irvan-putra
           git config user.email irvan.putra@gmail.com
           # The record is written against the remote's head, never against the tree this run
@@ -384,25 +375,49 @@ jobs:
           while :; do
             git fetch -q origin main
             git reset -q --hard origin/main
-            if [ "$cancelled" != "true" ]; then
-              cp suite-results/suite-results.json suite-results.json
-              cp suite-results/coverage-figure.json coverage-figure.json
-            fi
+            cp suite-results/suite-results.json suite-results.json
+            cp suite-results/coverage-figure.json coverage-figure.json
             if [ -f suite-results/relay-log.txt ]; then cp suite-results/relay-log.txt relay-log.txt; fi
-            if [ "$cancelled" != "true" ]; then
-              python3 scripts/summarize_suites.py suite-results/junit --history suite-results.json
-              git add suite-results.json coverage-figure.json
-            fi
+            python3 scripts/summarize_suites.py suite-results/junit --history suite-results.json
+            git add suite-results.json coverage-figure.json
             if [ -f relay-log.txt ]; then git add relay-log.txt; fi
             if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi
-            if [ "$cancelled" = "true" ]; then
-              git commit -q -m "chore: record the relay log of a cancelled run"
-            else
-              git commit -q -m "chore: record this run's suite results"
-            fi
+            git commit -q -m "chore: record this run's suite results"
             if git push -q; then echo "pushed this run's record (attempt $attempt)"; exit 0; fi
             if [ "$attempt" -ge 5 ]; then
               echo "no record was pushed: $attempt attempts were rejected" >&2
+              exit 1
+            fi
+            attempt=$((attempt+1))
+          done
+        if: ${{ !cancelled() }}
+
+      # A cancelled run records its relay log and nothing else: the figures of a
+      # run stopped half way through the suites would look whole, and where it
+      # hung is what a cancelled run is worth.
+      - name: Commit the relay log of a cancelled run
+        if: cancelled()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config --local "url.https://x-access-token:${GITHUB_TOKEN}@github.com/.insteadOf" "https://github.com/"
+          if [ ! -f suite-results/relay-log.txt ]; then
+            echo "this run was cancelled and no relay log came back, so there is nothing to record"
+            exit 0
+          fi
+          git config user.name irvan-putra
+          git config user.email irvan.putra@gmail.com
+          attempt=1
+          while :; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            cp suite-results/relay-log.txt relay-log.txt
+            git add relay-log.txt
+            if git diff --cached --quiet; then echo "this run's relay log is already recorded"; exit 0; fi
+            git commit -q -m "chore: record the relay log of a cancelled run"
+            if git push -q; then echo "pushed this run's relay log (attempt $attempt)"; exit 0; fi
+            if [ "$attempt" -ge 5 ]; then
+              echo "no relay log was pushed: $attempt attempts were rejected" >&2
               exit 1
             fi
             attempt=$((attempt+1))
