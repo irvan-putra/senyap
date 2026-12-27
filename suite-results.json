@@ -1096,23 +1096,23 @@
    ]
   },
   {
-   "run_id": "52118317463",
-   "run_at": "2026-12-27T14:31:22Z",
-   "sha": "b4d61f9",
+   "run_id": "52118556729",
+   "run_at": "2026-12-27T14:39:37Z",
+   "sha": "7cea9bd",
    "relay_delay_ms": 0,
    "totals": {
     "tests": 256,
-    "passed": 224,
-    "failed": 23,
+    "passed": 223,
+    "failed": 24,
     "errors": 0,
     "skipped": 9,
-    "time": 1855.74
+    "time": 2131.68
    },
    "modules": [
     {
      "module": "deltachat-rpc-client_tests_test_account_events.py",
      "result": "passed",
-     "time": 0.308,
+     "time": 0.201,
      "tests": 1,
      "passed": 1,
      "failed": 0,
@@ -1122,7 +1122,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_calls.py",
      "result": "passed",
-     "time": 5.612,
+     "time": 5.062,
      "tests": 7,
      "passed": 7,
      "failed": 0,
@@ -1132,7 +1132,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_chatlist_events.py",
      "result": "FAILED",
-     "time": 124.387,
+     "time": 153.454,
      "tests": 5,
      "passed": 4,
      "failed": 1,
@@ -1142,7 +1142,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_cross_core.py",
      "result": "FAILED",
-     "time": 144.243,
+     "time": 139.889,
      "tests": 16,
      "passed": 2,
      "failed": 14,
@@ -1152,17 +1152,17 @@
     {
      "module": "deltachat-rpc-client_tests_test_folders.py",
      "result": "FAILED",
-     "time": 122.94,
+     "time": 241.604,
      "tests": 3,
-     "passed": 2,
-     "failed": 1,
+     "passed": 1,
+     "failed": 2,
      "errors": 0,
      "skipped": 0
     },
     {
      "module": "deltachat-rpc-client_tests_test_iroh_webxdc.py",
      "result": "passed",
-     "time": 0.047,
+     "time": 0.039,
      "tests": 7,
      "passed": 0,
      "failed": 0,
@@ -1172,7 +1172,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_location.py",
      "result": "passed",
-     "time": 0.743,
+     "time": 0.679,
      "tests": 2,
      "passed": 2,
      "failed": 0,
@@ -1182,7 +1182,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_memory.py",
      "result": "FAILED",
-     "time": 4.129,
+     "time": 3.588,
      "tests": 1,
      "passed": 0,
      "failed": 1,
@@ -1192,7 +1192,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_multidevice.py",
      "result": "passed",
-     "time": 34.884,
+     "time": 33.948,
      "tests": 4,
      "passed": 4,
      "failed": 0,
@@ -1202,7 +1202,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_multitransport.py",
      "result": "FAILED",
-     "time": 110.16,
+     "time": 108.714,
      "tests": 19,
      "passed": 18,
      "failed": 1,
@@ -1212,7 +1212,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_securejoin.py",
      "result": "FAILED",
-     "time": 562.31,
+     "time": 677.697,
      "tests": 16,
      "passed": 12,
      "failed": 3,
@@ -1221,18 +1221,18 @@
     },
     {
      "module": "deltachat-rpc-client_tests_test_something.py",
-     "result": "passed",
-     "time": 402.183,
+     "result": "FAILED",
+     "time": 487.188,
      "tests": 57,
-     "passed": 57,
-     "failed": 0,
+     "passed": 56,
+     "failed": 1,
      "errors": 0,
      "skipped": 0
     },
     {
      "module": "deltachat-rpc-client_tests_test_sql_schema_docs.py",
      "result": "passed",
-     "time": 0.12,
+     "time": 0.089,
      "tests": 2,
      "passed": 2,
      "failed": 0,
@@ -1242,7 +1242,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_vcard.py",
      "result": "passed",
-     "time": 0.948,
+     "time": 0.846,
      "tests": 1,
      "passed": 1,
      "failed": 0,
@@ -1252,7 +1252,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_webxdc.py",
      "result": "passed",
-     "time": 3.118,
+     "time": 2.76,
      "tests": 2,
      "passed": 2,
      "failed": 0,
@@ -1262,17 +1262,17 @@
     {
      "module": "python_tests_test_0_complex_or_slow.py",
      "result": "FAILED",
-     "time": 255.149,
+     "time": 166.478,
      "tests": 6,
-     "passed": 4,
-     "failed": 2,
+     "passed": 5,
+     "failed": 1,
      "errors": 0,
      "skipped": 0
     },
     {
      "module": "python_tests_test_1_online.py",
      "result": "passed",
-     "time": 77.055,
+     "time": 103.724,
      "tests": 42,
      "passed": 42,
      "failed": 0,
@@ -1282,7 +1282,7 @@
     {
      "module": "python_tests_test_3_offline.py",
      "result": "passed",
-     "time": 6.812,
+     "time": 5.267,
      "tests": 51,
      "passed": 50,
      "failed": 0,
@@ -1292,7 +1292,7 @@
     {
      "module": "python_tests_test_4_lowlevel.py",
      "result": "passed",
-     "time": 0.59,
+     "time": 0.457,
      "tests": 14,
      "passed": 14,
      "failed": 0,
@@ -1305,7 +1305,7 @@
      "module": "deltachat-rpc-client_tests_test_chatlist_events.py",
      "test": "deltachat-rpc-client_tests_test_chatlist_events.py::test_multidevice_sync_chat",
      "outcome": "failed",
-     "time": 120.046,
+     "time": 120.01,
      "timed_out": false,
      "message": "Failed: Timeout (>120.0s) from pytest-timeout. ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py:359: Failed"
     },
@@ -1313,7 +1313,7 @@
      "module": "deltachat-rpc-client_tests_test_cross_core.py",
      "test": "deltachat-rpc-client_tests_test_cross_core.py::test_qr_setup_contact[2.24.0]",
      "outcome": "failed",
-     "time": 0.798,
+     "time": 0.457,
      "timed_out": false,
      "message": "execnet.gateway_base.RemoteError: Traceback (most recent call last):\n  File \"<string>\", line 1295, in executetask\n  File \"/home/runner/work/senyap/senyap/deltachat-rpc-client/src/deltachat_rpc_client/pytestplugin.py\", line 369, in remote_bob_loop\n    bob.bring_online()\n    ~~~~~~~~~~~~~~~~^^\n  File \"/home/runner/work/senyap/senyap/deltachat-rpc-client/src/deltachat_rpc_client/account.py\", line 174, in bring_online\n    self._rpc.wait_for_all_work_done(self.id)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"/home/runner/work/senyap/senyap/deltachat-rpc-client/src/deltachat_rpc_client/rpc."
     },
@@ -1321,23 +1321,23 @@
      "module": "deltachat-rpc-client_tests_test_cross_core.py",
      "test": "deltachat-rpc-client_tests_test_cross_core.py::test_qr_setup_contact_multitransport[2.24.0]",
      "outcome": "failed",
-     "time": 0.495,
+     "time": 0.435,
      "timed_out": false,
-     "message": "execnet.gateway_base.RemoteError: Traceback (most recent call last):\n  File \"<string>\", line 1295, in executetask\n  File \"/home/runner/work/senyap/senyap/deltachat-rpc-client/src/deltachat_rpc_client/pytestplugin.py\", line 369, in remote_bob_loop\n    bob.bring_online()\n    ~~~~~~~~~~~~~~~~^^\n  File \"/home/runner/work/senyap/senyap/deltachat-rpc-client/src/deltachat_rpc_client/account.py\", line 174, in bring_online\n    self._rpc.wait_for_all_work_done(self.id)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"/home/runner/work/senyap/senyap/deltachat-rpc-client/src/deltachat_rpc_client/rpc."
+     "message": "OSError: cannot send to <Channel id=1 closed> ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/execnet/gateway_base.py:911: OSError"
     },
     {
      "module": "deltachat-rpc-client_tests_test_cross_core.py",
      "test": "deltachat-rpc-client_tests_test_cross_core.py::test_send_and_receive_message",
      "outcome": "failed",
-     "time": 4.34,
+     "time": 3.475,
      "timed_out": false,
-     "message": "execnet.gateway_base.RemoteError: Traceback (most recent call last):\n  File \"<string>\", line 1295, in executetask\n  File \"/home/runner/work/senyap/senyap/deltachat-rpc-client/src/deltachat_rpc_client/pytestplugin.py\", line 369, in remote_bob_loop\n    bob.bring_online()\n    ~~~~~~~~~~~~~~~~^^\n  File \"/home/runner/work/senyap/senyap/deltachat-rpc-client/src/deltachat_rpc_client/account.py\", line 174, in bring_online\n    self._rpc.wait_for_all_work_done(self.id)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"/home/runner/work/senyap/senyap/deltachat-rpc-client/src/deltachat_rpc_client/rpc."
+     "message": "OSError: cannot send to <Channel id=1 closed> ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/execnet/gateway_base.py:911: OSError"
     },
     {
      "module": "deltachat-rpc-client_tests_test_cross_core.py",
      "test": "deltachat-rpc-client_tests_test_cross_core.py::test_old_core_mdn",
      "outcome": "failed",
-     "time": 0.617,
+     "time": 0.434,
      "timed_out": false,
      "message": "execnet.gateway_base.RemoteError: Traceback (most recent call last):\n  File \"<string>\", line 1295, in executetask\n  File \"/home/runner/work/senyap/senyap/deltachat-rpc-client/src/deltachat_rpc_client/pytestplugin.py\", line 369, in remote_bob_loop\n    bob.bring_online()\n    ~~~~~~~~~~~~~~~~^^\n  File \"/home/runner/work/senyap/senyap/deltachat-rpc-client/src/deltachat_rpc_client/account.py\", line 174, in bring_online\n    self._rpc.wait_for_all_work_done(self.id)\n    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^\n  File \"/home/runner/work/senyap/senyap/deltachat-rpc-client/src/deltachat_rpc_client/rpc."
     },
@@ -1345,7 +1345,7 @@
      "module": "deltachat-rpc-client_tests_test_cross_core.py",
      "test": "deltachat-rpc-client_tests_test_cross_core.py::test_second_device",
      "outcome": "failed",
-     "time": 0.662,
+     "time": 0.433,
      "timed_out": false,
      "message": "OSError: cannot send to <Channel id=1 closed> ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/execnet/gateway_base.py:911: OSError"
     },
@@ -1353,7 +1353,7 @@
      "module": "deltachat-rpc-client_tests_test_cross_core.py",
      "test": "deltachat-rpc-client_tests_test_cross_core.py::test_keyupdate_against_core_2_48_march_2026[add]",
      "outcome": "failed",
-     "time": 4.077,
+     "time": 3.478,
      "timed_out": false,
      "message": "OSError: cannot send to <Channel id=1 closed> ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/execnet/gateway_base.py:911: OSError"
     },
@@ -1361,7 +1361,7 @@
      "module": "deltachat-rpc-client_tests_test_cross_core.py",
      "test": "deltachat-rpc-client_tests_test_cross_core.py::test_keyupdate_against_core_2_48_march_2026[replace]",
      "outcome": "failed",
-     "time": 0.47,
+     "time": 0.438,
      "timed_out": false,
      "message": "OSError: cannot send to <Channel id=1 closed> ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/execnet/gateway_base.py:911: OSError"
     },
@@ -1377,7 +1377,7 @@
      "module": "deltachat-rpc-client_tests_test_cross_core.py",
      "test": "deltachat-rpc-client_tests_test_cross_core.py::test_securejoin_invite[local-invites-contact-2.48.0]",
      "outcome": "failed",
-     "time": 0.478,
+     "time": 0.436,
      "timed_out": false,
      "message": "OSError: cannot send to <Channel id=1 closed> ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/execnet/gateway_base.py:911: OSError"
     },
@@ -1385,7 +1385,7 @@
      "module": "deltachat-rpc-client_tests_test_cross_core.py",
      "test": "deltachat-rpc-client_tests_test_cross_core.py::test_securejoin_invite[local-invites-group-2.48.0]",
      "outcome": "failed",
-     "time": 0.479,
+     "time": 0.431,
      "timed_out": false,
      "message": "OSError: cannot send to <Channel id=1 closed> ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/execnet/gateway_base.py:911: OSError"
     },
@@ -1393,7 +1393,7 @@
      "module": "deltachat-rpc-client_tests_test_cross_core.py",
      "test": "deltachat-rpc-client_tests_test_cross_core.py::test_securejoin_invite[local-invites-broadcast-2.48.0]",
      "outcome": "failed",
-     "time": 0.482,
+     "time": 0.431,
      "timed_out": false,
      "message": "OSError: cannot send to <Channel id=1 closed> ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/execnet/gateway_base.py:911: OSError"
     },
@@ -1401,7 +1401,7 @@
      "module": "deltachat-rpc-client_tests_test_cross_core.py",
      "test": "deltachat-rpc-client_tests_test_cross_core.py::test_securejoin_invite[remote-invites-contact-2.48.0]",
      "outcome": "failed",
-     "time": 0.471,
+     "time": 0.439,
      "timed_out": false,
      "message": "OSError: cannot send to <Channel id=1 closed> ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/execnet/gateway_base.py:911: OSError"
     },
@@ -1409,7 +1409,7 @@
      "module": "deltachat-rpc-client_tests_test_cross_core.py",
      "test": "deltachat-rpc-client_tests_test_cross_core.py::test_securejoin_invite[remote-invites-group-2.48.0]",
      "outcome": "failed",
-     "time": 0.479,
+     "time": 0.442,
      "timed_out": false,
      "message": "OSError: cannot send to <Channel id=1 closed> ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/execnet/gateway_base.py:911: OSError"
     },
@@ -1417,7 +1417,7 @@
      "module": "deltachat-rpc-client_tests_test_cross_core.py",
      "test": "deltachat-rpc-client_tests_test_cross_core.py::test_securejoin_invite[remote-invites-broadcast-2.48.0]",
      "outcome": "failed",
-     "time": 0.483,
+     "time": 0.428,
      "timed_out": false,
      "message": "OSError: cannot send to <Channel id=1 closed> ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/execnet/gateway_base.py:911: OSError"
     },
@@ -1425,23 +1425,31 @@
      "module": "deltachat-rpc-client_tests_test_folders.py",
      "test": "deltachat-rpc-client_tests_test_folders.py::test_moved_markseen",
      "outcome": "failed",
-     "time": 120.009,
+     "time": 120.007,
      "timed_out": false,
      "message": "Failed: Timeout (>120.0s) from pytest-timeout. ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/imap_tools/idle.py:27: Failed"
+    },
+    {
+     "module": "deltachat-rpc-client_tests_test_folders.py",
+     "test": "deltachat-rpc-client_tests_test_folders.py::test_trash_multiple_messages",
+     "outcome": "failed",
+     "time": 120.006,
+     "timed_out": false,
+     "message": "Failed: Timeout (>120.0s) from pytest-timeout. ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py:359: Failed"
     },
     {
      "module": "deltachat-rpc-client_tests_test_memory.py",
      "test": "deltachat-rpc-client_tests_test_memory.py::test_attachment_memory_is_returned",
      "outcome": "failed",
-     "time": 4.088,
+     "time": 3.548,
      "timed_out": false,
-     "message": "AssertionError: the server kept 79 MiB after two 20 MiB attachments\nassert 79 < 64 ... deltachat-rpc-client/tests/test_memory.py:33: AssertionError"
+     "message": "AssertionError: the server kept 65 MiB after two 20 MiB attachments\nassert 65 < 64 ... deltachat-rpc-client/tests/test_memory.py:33: AssertionError"
     },
     {
      "module": "deltachat-rpc-client_tests_test_multitransport.py",
      "test": "deltachat-rpc-client_tests_test_multitransport.py::test_post_msg_downloaded_once",
      "outcome": "failed",
-     "time": 1.869,
+     "time": 1.831,
      "timed_out": false,
      "message": "assert 2 == 1 ... deltachat-rpc-client/tests/test_multitransport.py:429: AssertionError"
     },
@@ -1449,7 +1457,7 @@
      "module": "deltachat-rpc-client_tests_test_securejoin.py",
      "test": "deltachat-rpc-client_tests_test_securejoin.py::test_qr_securejoin",
      "outcome": "failed",
-     "time": 120.013,
+     "time": 120.009,
      "timed_out": false,
      "message": "Failed: Timeout (>120.0s) from pytest-timeout. ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py:359: Failed"
     },
@@ -1457,23 +1465,23 @@
      "module": "deltachat-rpc-client_tests_test_securejoin.py",
      "test": "deltachat-rpc-client_tests_test_securejoin.py::test_qr_securejoin_request_deleted_on_all_transports",
      "outcome": "failed",
-     "time": 120.01,
+     "time": 120.008,
      "timed_out": false,
      "message": "Failed: Timeout (>120.0s) from pytest-timeout. ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py:359: Failed"
     },
     {
      "module": "deltachat-rpc-client_tests_test_securejoin.py",
-     "test": "deltachat-rpc-client_tests_test_securejoin.py::test_qr_readreceipt",
+     "test": "deltachat-rpc-client_tests_test_securejoin.py::test_qr_securejoin_broadcast[False]",
      "outcome": "failed",
-     "time": 120.05,
+     "time": 120.012,
      "timed_out": false,
      "message": "Failed: Timeout (>120.0s) from pytest-timeout. ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py:359: Failed"
     },
     {
-     "module": "python_tests_test_0_complex_or_slow.py",
-     "test": "python_tests_test_0_complex_or_slow.py::test_qr_group_join_and_chatting",
+     "module": "deltachat-rpc-client_tests_test_something.py",
+     "test": "deltachat-rpc-client_tests_test_something.py::test_no_markseen_in_team_profile[False]",
      "outcome": "failed",
-     "time": 120.025,
+     "time": 120.008,
      "timed_out": false,
      "message": "Failed: Timeout (>120.0s) from pytest-timeout. ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py:359: Failed"
     },
@@ -1481,7 +1489,7 @@
      "module": "python_tests_test_0_complex_or_slow.py",
      "test": "python_tests_test_0_complex_or_slow.py::test_see_new_member_after_going_online",
      "outcome": "failed",
-     "time": 120.009,
+     "time": 120.008,
      "timed_out": false,
      "message": "Failed: Timeout (>120.0s) from pytest-timeout. ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py:359: Failed"
     }
