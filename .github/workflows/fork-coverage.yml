@@ -45,6 +45,9 @@ on:
       relay_delay_ms:
         description: "Delay every delivery by this many milliseconds, to see whether a suite test assumes a relay with latency. 0 is the normal run."
         default: "0"
+      only:
+        description: "Run one test instead of the suites, as a pytest node id: deltachat-rpc-client/tests/test_multitransport.py::test_post_msg_downloaded_once. A narrowed run records its relay log and nothing else, because one test's result is not the suite's record and the coverage one test measures is not the repository's figure. It exists because the committed log is the last 3000 lines of a 256-test run, and a question about how two connections interleaved cannot be read out of that. Empty is the normal run."
+        default: ""
 
 permissions:
   contents: read
@@ -178,6 +181,9 @@ jobs:
       # something from both transfers being resident at once - the question
       # upstream's 117-MiB-against-64-MiB figure leaves open.
       - name: Measure the second device and the attachment memory
+        # Not for a narrowed run: these are minutes of measurement about two
+        # other questions, and a narrowed run is one test's traffic.
+        if: inputs.only == ''
         env:
           CHATMAIL_DOMAIN: _relay.test
           PYTHONPATH: ${{ github.workspace }}/python/src:${{ github.workspace }}/deltachat-rpc-client/src
@@ -203,6 +209,7 @@ jobs:
           # that assumes a relay with latency is told from code that is wrong.
           # It is never set on a push.
           FAKE_RELAY_DELAY_MS: ${{ inputs.relay_delay_ms || '0' }}
+          ONLY: ${{ inputs.only }}
           # The backup transfer between two devices runs over iroh, and its
           # own logs are the only place that says why it does not finish.
           PYTHONPATH: ${{ github.workspace }}/python/src:${{ github.workspace }}/deltachat-rpc-client/src
@@ -224,10 +231,15 @@ jobs:
           # own limit.
           status=0
           mkdir -p "$RUNNER_TEMP/junit"
+          targets=$(ls deltachat-rpc-client/tests/test_*.py python/tests/test_*.py)
+          if [ -n "$ONLY" ]; then
+            targets="$ONLY"
+            echo "this run is narrowed to: $targets"
+          fi
           # test_*.py, because that is what pytest collected when the whole directory was passed:
           # naming a file explicitly bypasses python_files, so *.py would have pulled in
           # stress_test_db.py and bench_test_setup.py, which upstream keeps out of the default run.
-          for module in deltachat-rpc-client/tests/test_*.py python/tests/test_*.py; do
+          for module in $targets; do
             case "$module" in
               */conftest.py|*/__init__.py) continue ;;
             esac
@@ -259,7 +271,20 @@ jobs:
         if: always()
         env:
           FAKE_RELAY_DELAY_MS: ${{ inputs.relay_delay_ms || '0' }}
+          ONLY: ${{ inputs.only }}
         run: |
+          # A narrowed run's record is its relay log and nothing else, the same
+          # shape a cancelled run is recorded in and for the same reason: one
+          # test's result is not the suite's record, and the coverage one test
+          # measures is not the repository's figure.
+          if [ -n "$ONLY" ]; then
+            mkdir -p suite-results-artifact
+            if [ -f "$RUNNER_TEMP/fake-relay.log" ]; then
+              tail -n 3000 "$RUNNER_TEMP/fake-relay.log" > suite-results-artifact/relay-log.txt
+            fi
+            echo "this run was narrowed to $ONLY: its relay log is recorded, its figures are not"
+            exit 0
+          fi
           python3 scripts/summarize_suites.py "$RUNNER_TEMP/junit" --history suite-results.json
           # One directory to upload: an artifact built from two unrelated
           # absolute paths keeps their common ancestor, so a workspace file and
@@ -287,7 +312,9 @@ jobs:
       # cannot be read without a credential, so the same figure is written where
       # the record job can commit it. The exit status is still the gate's.
       - name: Gate the fork's own code at 100
-        if: always()
+        # Not for a narrowed run: the figure from one test is not the
+        # repository's coverage and must not be written as if it were.
+        if: always() && inputs.only == ''
         run: |
           set +e
           python3 scripts/check-coverage.py fork-coverage.json --write-figure coverage-figure.json
@@ -351,9 +378,20 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           FAKE_RELAY_DELAY_MS: ${{ inputs.relay_delay_ms || '0' }}
+          ONLY: ${{ inputs.only }}
         run: |
           git config --local "url.https://x-access-token:${GITHUB_TOKEN}@github.com/.insteadOf" "https://github.com/"
-          test -d suite-results/junit || {
+          # A run narrowed to one test has no JUnit set of its own, and a run that
+          # was cancelled has none either: both record their relay log and no figure.
+          narrowed=false
+          if [ -n "$ONLY" ]; then narrowed=true; fi
+          if [ "$narrowed" = "true" ]; then
+            if [ ! -f suite-results/relay-log.txt ]; then
+              echo "this run was narrowed to $ONLY and no relay log came back, so there is nothing to record"
+              exit 0
+            fi
+            echo "this run was narrowed to $ONLY: its relay log is recorded, its figures are not"
+          elif [ ! -d suite-results/junit ]; then
             echo "no JUnit reports came back, so nothing was recorded. What did arrive:"
             ls -R suite-results || true
             exit 1
@@ -375,14 +413,22 @@ jobs:
           while :; do
             git fetch -q origin main
             git reset -q --hard origin/main
-            cp suite-results/suite-results.json suite-results.json
-            cp suite-results/coverage-figure.json coverage-figure.json
+            if [ "$narrowed" != "true" ]; then
+              cp suite-results/suite-results.json suite-results.json
+              cp suite-results/coverage-figure.json coverage-figure.json
+            fi
             if [ -f suite-results/relay-log.txt ]; then cp suite-results/relay-log.txt relay-log.txt; fi
-            python3 scripts/summarize_suites.py suite-results/junit --history suite-results.json
-            git add suite-results.json coverage-figure.json
+            if [ "$narrowed" != "true" ]; then
+              python3 scripts/summarize_suites.py suite-results/junit --history suite-results.json
+              git add suite-results.json coverage-figure.json
+            fi
             if [ -f relay-log.txt ]; then git add relay-log.txt; fi
             if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi
-            git commit -q -m "chore: record this run's suite results"
+            if [ "$narrowed" = "true" ]; then
+              git commit -q -m "chore: record the relay log of a narrowed run"
+            else
+              git commit -q -m "chore: record this run's suite results"
+            fi
             if git push -q; then echo "pushed this run's record (attempt $attempt)"; exit 0; fi
             if [ "$attempt" -ge 5 ]; then
               echo "no record was pushed: $attempt attempts were rejected" >&2
