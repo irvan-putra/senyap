@@ -1,17 +1,17 @@
 {
- "run_id": "52111581848",
- "sha": "d696b5a",
+ "run_id": "52118317463",
+ "sha": "b4d61f9",
  "files_to_cover": 51,
  "measures": {
   "statements": {
-   "covered": 5523,
+   "covered": 5524,
    "total": 5524,
-   "percent": 99.98
+   "percent": 100.0
   },
   "branches": {
-   "covered": 1447,
+   "covered": 1448,
    "total": 1448,
-   "percent": 99.93
+   "percent": 100.0
   },
   "functions": {
    "covered": 883,
@@ -19,29 +19,11 @@
    "percent": 100.0
   },
   "lines": {
-   "covered": 5523,
+   "covered": 5524,
    "total": 5524,
-   "percent": 99.98
+   "percent": 100.0
   }
  },
- "below_100": [
-  {
-   "path": "scripts/fake_relay.py",
-   "measures": {
-    "statements": {
-     "covered": 757,
-     "total": 758
-    },
-    "branches": {
-     "covered": 273,
-     "total": 274
-    },
-    "lines": {
-     "covered": 757,
-     "total": 758
-    }
-   }
-  }
- ],
- "passed": false
+ "below_100": [],
+ "passed": true
 }
