@@ -87,6 +87,17 @@ class FolderTests(unittest.TestCase):
         self.assertEqual(self.imap.select_config_folder("mvbox"), ("OK", ["1"]))
         self.assertIsNone(self.imap.select_config_folder("other"))
 
+    def test_select_config_folder_takes_a_full_config_name(self):
+        # A name that already carries an underscore is a config key, not a folder
+        # kind that needs `configured_..._folder` built around it.
+        self.imap.account.get_config.side_effect = lambda key: (
+            "Configured" if key == "configured_mvbox_folder" else None
+        )
+        self.conn.folder.set.return_value = ("OK", ["1"])
+        self.assertEqual(
+            self.imap.select_config_folder("configured_mvbox_folder"), ("OK", ["1"])
+        )
+
     def test_list_folders(self):
         self.conn.folder.list.return_value = [mock.Mock(name="INBOX"), mock.Mock(name="Sent")]
         self.conn.folder.list.return_value[0].name = "INBOX"
@@ -146,6 +157,12 @@ class MessageTests(unittest.TestCase):
         payload = self.conn.append.call_args[0][0]
         self.assertEqual(payload, b"Subject: x\nbody")
 
+    def test_append_without_a_leading_newline(self):
+        # Only a message that starts with one loses it; a header line stays.
+        self.imap.append("INBOX", "Subject: x\n  body")
+        payload = self.conn.append.call_args[0][0]
+        self.assertEqual(payload, b"Subject: x\nbody")
+
     def test_uid_by_message_id(self):
         self.conn.fetch.return_value = [mock.Mock(uid="7")]
         self.assertEqual(self.imap.get_uid_by_message_id("<id@example>"), "7")
@@ -183,6 +200,27 @@ class DumpTests(unittest.TestCase):
         logfile.write.assert_called()
 
 
+    def test_dump_without_empty_folders(self):
+        # Every folder has a message, so the empty-folder line is never written.
+        import tempfile
+
+        self.conn.folder.list.return_value = [mock.Mock()]
+        self.conn.folder.list.return_value[0].name = "Inbox"
+        message = mock.Mock(uid="1", flags="(Seen)")
+        message.obj.text = b"hello"
+        message.obj.html = None
+        message.obj.get.return_value = "<id@example>"
+        self.conn.fetch.return_value = [message]
+        logfile = mock.Mock()
+        with tempfile.TemporaryDirectory() as tmp:
+            self.imap.dump_imap_structures(tmp, logfile)
+        # print() writes the text and the newline separately, so the whole log is
+        # every write joined rather than the last one.
+        written = "".join(call.args[0] for call in logfile.write.call_args_list)
+        self.assertNotIn("EMPTY FOLDERS", written)
+        self.assertIn("Inbox", written)
+
+
 class IdleTests(unittest.TestCase):
     def setUp(self):
         self.imap, self.mailbox = make_imap()
@@ -203,6 +241,29 @@ class IdleTests(unittest.TestCase):
         self.conn.idle.poll.side_effect = [[b"1 RECENT"]]
         manager = IdleManager(self.imap)
         self.assertEqual(manager.wait_for_new_message(), b"1 RECENT")
+
+    def test_wait_for_new_message_ignores_other_events(self):
+        # A poll that times out comes back empty, and a flag change arrives
+        # before the message does: neither is a message.
+        self.conn.idle.poll.side_effect = [
+            [],
+            [b"* 1 FETCH (FLAGS ())"],
+            [b"1 EXISTS"],
+        ]
+        manager = IdleManager(self.imap)
+        self.assertEqual(manager.wait_for_new_message(), b"1 EXISTS")
+
+    def test_wait_for_seen_ignores_other_events(self):
+        # Same for the seen stream: an empty poll, an event that is not a fetch,
+        # and a fetch whose flags are not \\Seen all come before the one that is.
+        self.conn.idle.poll.side_effect = [
+            [],
+            [b"1 EXISTS"],
+            [b"* 1 FETCH (FLAGS ())"],
+            [b"* 2 FETCH (FLAGS (\\Seen))"],
+        ]
+        manager = IdleManager(self.imap)
+        self.assertEqual(manager.wait_for_seen(), 2)
 
     def test_wait_for_seen(self):
         self.conn.idle.poll.side_effect = [[b"* 3 FETCH (FLAGS (\\Seen))"]]
