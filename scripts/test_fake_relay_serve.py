@@ -285,6 +285,16 @@ class MainFlowTest(unittest.TestCase):
         https.assert_called_once_with("_relay.test", 443)
         relay.stop.assert_called_once_with()
 
+    def test_the_starttls_ports_can_be_left_off(self):
+        # The experiment that tells whether opening 143 and 587 changed how core
+        # configures: same code, without those two listeners.
+        started, _added, _hosts, port, _https, _relay = self.run_main(
+            ["--domain", "_relay.test", "--no-starttls-ports"]
+        )
+        self.assertIsNone(started["imap_starttls_port"])
+        self.assertIsNone(started["smtp_starttls_port"])
+        self.assertEqual([call.args[0] for call in port.call_args_list], [993, 465])
+
     def test_check_only_serves_nothing_and_returns(self):
         started, added, _hosts, _port, https, relay = self.run_main(
             ["--domain", "_relay.test", "--check-only"]
