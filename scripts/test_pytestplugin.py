@@ -396,8 +396,8 @@ class RemoteBobFactory(unittest.TestCase):
         get_env = mock.Mock(return_value=("/usr/bin/python", "/usr/bin/deltachat-rpc-server"))
         with mock.patch.dict(sys.modules, {"execnet": execnet}), \
                 mock.patch.dict(os.environ, {"CHATMAIL_DOMAIN": "relay.example"}, clear=False):
-            factory = pytestplugin.alice_and_remote_bob.__wrapped__(
-                tmp_path, acf, get_env
+            factory = pytestplugin._remote_bob_factory(
+                tmp_path, acf, get_env, []
             )
             result = factory("2.69.0")
         self.assertEqual(result[0], alice)
@@ -435,8 +435,8 @@ class RemoteBobFactory(unittest.TestCase):
         environment["CHATMAIL_DOMAIN"] = "relay.example"
         with mock.patch.dict(sys.modules, {"execnet": execnet}), \
                 mock.patch.dict(os.environ, environment, clear=True):
-            factory = pytestplugin.alice_and_remote_bob.__wrapped__(
-                pathlib.Path("/tmp/remote-bob"), acf, get_env
+            factory = pytestplugin._remote_bob_factory(
+                pathlib.Path("/tmp/remote-bob"), acf, get_env, []
             )
             factory("2.69.0")
             # Put back: the gate still measures the tree everywhere else.
@@ -448,8 +448,8 @@ class RemoteBobFactory(unittest.TestCase):
         environment.pop("PYTHONPATH")
         with mock.patch.dict(sys.modules, {"execnet": execnet}), \
                 mock.patch.dict(os.environ, environment, clear=True):
-            factory = pytestplugin.alice_and_remote_bob.__wrapped__(
-                pathlib.Path("/tmp/remote-bob"), acf, get_env
+            factory = pytestplugin._remote_bob_factory(
+                pathlib.Path("/tmp/remote-bob"), acf, get_env, []
             )
             factory("2.69.0")
             self.assertNotIn("PYTHONPATH", os.environ)
@@ -474,20 +474,23 @@ class RemoteBobFactory(unittest.TestCase):
         alice = mock.Mock()
         alice.import_vcard.return_value = [mock.Mock()]
         acf.get_online_account.return_value = alice
-        request = mock.Mock()
+        opened = []
         with mock.patch.dict(sys.modules, {"execnet": execnet}), \
                 mock.patch.dict(os.environ, {"CHATMAIL_DOMAIN": "relay.example"}, clear=False):
-            factory = pytestplugin.alice_and_remote_bob.__wrapped__(
+            # The fixture yields the factory and closes every gateway it opened when
+            # the test ends; driving the generator is what a fixture does for pytest.
+            fixture = pytestplugin.alice_and_remote_bob.__wrapped__(
                 pathlib.Path("/tmp/remote-bob"),
                 acf,
                 mock.Mock(return_value=("/usr/bin/python", "/usr/bin/server")),
-                request,
             )
+            factory = next(fixture)
             factory("2.69.0")
             factory("2.69.0")
-        request.addfinalizer.assert_called_once()
-        close = request.addfinalizer.call_args[0][0]
-        close()
+            for gateway in gateways:
+                gateway.exit.assert_not_called()
+            with self.assertRaises(StopIteration):
+                next(fixture)
         for gateway in gateways:
             gateway.exit.assert_called_once()
 
@@ -505,7 +508,7 @@ class RemoteBobFactory(unittest.TestCase):
         acf.get_online_account.return_value = alice
         with mock.patch.dict(sys.modules, {"execnet": execnet}), \
                 mock.patch.dict(os.environ, {"CHATMAIL_DOMAIN": "_test.example"}, clear=False):
-            factory = pytestplugin.alice_and_remote_bob.__wrapped__(
+            factory = pytestplugin._remote_bob_factory(
                 pathlib.Path("/tmp/remote-bob"),
                 acf,
                 mock.Mock(return_value=("/usr/bin/python", "/usr/bin/server")),
@@ -597,8 +600,8 @@ class RemoteBobEval(unittest.TestCase):
         get_env = mock.Mock(return_value=("/venv/python", "/venv/deltachat-rpc-server"))
         with mock.patch.dict(sys.modules, {"execnet": execnet}), \
                 mock.patch.dict(os.environ, {"CHATMAIL_DOMAIN": "relay.example"}, clear=False):
-            factory = pytestplugin.alice_and_remote_bob.__wrapped__(
-                pathlib.Path("/tmp/remote-bob"), acf, get_env
+            factory = pytestplugin._remote_bob_factory(
+                pathlib.Path("/tmp/remote-bob"), acf, get_env, []
             )
             account, contact, evaluate = factory("2.70.0")
         self.assertIs(account, alice)

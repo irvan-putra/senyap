@@ -292,22 +292,36 @@ def get_core_python_env(tmp_path_factory):
 
 
 @pytest.fixture
-def alice_and_remote_bob(tmp_path, acf, get_core_python_env, request=None):
+def alice_and_remote_bob(tmp_path, acf, get_core_python_env):
     """return local Alice account, a contact to bob, and a remote 'eval' function for bob.
 
     The 'eval' function allows to remote-execute arbitrary expressions
     that can use the `bob` online account, and the `bob_contact_alice`.
     Its `accounts_dir` attribute is the accounts directory of the remote core.
     """
-    from execnet import makegateway
-
-    # Every gateway this fixture opens is closed when the test ends. Without that, the gateway is
-    # only referenced by this local variable, so it is collected while the test still holds the
-    # channel: execnet closes the channel on collection, the next send raises OSError "cannot send
-    # to <Channel id=N closed>", and the remote process is left behind. A finalizer makes the close
-    # deterministic and reaps the process (run 52118556729, 2026-12-27: a cluster of cross-core
-    # failures with that exact OSError, plus one test timing out on a channel whose far end was gone).
     gateways = []
+    yield _remote_bob_factory(tmp_path, acf, get_core_python_env, gateways)
+    # Every gateway this fixture opened is closed when the test ends. Without that, a gateway is
+    # only referenced by the factory's local variable, so it is collected while the test still holds
+    # the channel: execnet closes the channel on collection, the next send raises OSError "cannot
+    # send to <Channel id=N closed>", and the remote process is left behind. Closing here makes the
+    # close deterministic and reaps the process (run 52118556729, 2026-12-27: a cluster of
+    # cross-core failures with that exact OSError, plus one test timing out on a channel whose far
+    # end was gone). It is a yield rather than request.addfinalizer because the fixture hands back a
+    # factory and two tests call this function directly, so there is no request object to register
+    # against - and flake8-pytest-style asks for exactly this shape.
+    for gw in gateways:
+        gw.exit()
+
+
+def _remote_bob_factory(tmp_path, acf, get_core_python_env, gateways=None):
+    """Build the factory the fixture above yields; every gateway it opens is appended to gateways.
+
+    Called without a list it keeps its own, which is how the tests that drive the
+    factory directly call it: they hold no fixture, so nothing closes for them.
+    """
+    gateways = [] if gateways is None else gateways
+    from execnet import makegateway
 
     def factory(core_version):
         python, rpc_server_path = get_core_python_env(core_version)
@@ -357,14 +371,6 @@ def alice_and_remote_bob(tmp_path, acf, get_core_python_env, request=None):
 
         eval.accounts_dir = accounts_dir
         return alice, alice_contact_bob, eval
-
-    if request is not None:
-
-        def close_gateways():
-            for gw in gateways:
-                gw.exit()
-
-        request.addfinalizer(close_gateways)
 
     return factory
 
