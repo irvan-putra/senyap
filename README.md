@@ -219,3 +219,5 @@ or its language bindings:
 - [Telepathy](https://code.ur.gs/lupine/telepathy-padfoot/)
 - [Ubuntu Touch](https://codeberg.org/lk108/deltatouch)
 - several **Bots**
+
+The work on this repository is tracked in its [issues](https://github.com/irvan-putra/senyap/issues).
