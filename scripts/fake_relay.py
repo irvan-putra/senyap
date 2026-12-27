@@ -390,35 +390,48 @@ class ImapHandler(socketserver.StreamRequestHandler):
             return
         handler(tag, tail)
 
+    @staticmethod
+    def wanted(sequence: str, largest: int) -> set:
+        """The numbers an IMAP sequence set names.
+
+        RFC 3501 makes a set comma-separated parts, each a number, `*` for the
+        largest one, or a range of two of those in either order. The client
+        sends sets like `2,4` and `1:3,5`, and a relay that only understands a
+        single number or a single range answers nothing for them: the client
+        then reports "Missed UID 2 in the server response" and retries, which
+        is what made the same message download twice.
+        """
+        wanted = set()
+        for part in sequence.strip('"').split(","):
+            part = part.strip()
+            if not part:
+                continue
+            first, sep, last = part.partition(":")
+            try:
+                start = largest if first in ("", "*") else int(first)
+                end = largest if (sep and last in ("", "*")) else (int(last) if sep else start)
+            except ValueError:
+                # A set this relay cannot read names nothing, which is what the
+                # old single-number parse did with anything unexpected.
+                continue
+            low, high = (start, end) if start <= end else (end, start)
+            wanted.update(range(low, high + 1))
+        return wanted
+
     def select_messages(self, sequence: str):
         # Every caller has already been through require_selected, so there is
         # no mailbox-less case to answer for here.
-        sequence = sequence.strip('"')
-        if sequence in ("1:*", "*"):
-            return list(self.selected.messages)
-        if ":" in sequence:
-            start, _, end = sequence.partition(":")
-            start = 1 if start in ("", "*") else int(start)
-            end = len(self.selected.messages) if end in ("", "*") else int(end)
-            return self.selected.messages[start - 1 : end]
-        if sequence.isdigit():
-            index = int(sequence) - 1
-            return self.selected.messages[index : index + 1]
-        return []
+        wanted = self.wanted(sequence, len(self.selected.messages))
+        return [
+            message
+            for index, message in enumerate(self.selected.messages, 1)
+            if index in wanted
+        ]
 
     def uid_messages(self, sequence: str):
-        sequence = sequence.strip('"')
-        if sequence in ("1:*", "*"):
-            return list(self.selected.messages)
-        if ":" in sequence:
-            start, _, end = sequence.partition(":")
-            start = int(start) if start not in ("", "*") else 0
-            end = int(end) if end not in ("", "*") else 1 << 31
-            return [m for m in self.selected.messages if start <= m.uid <= end]
-        if sequence.isdigit():
-            found = self.selected.find(int(sequence))
-            return [found] if found else []
-        return []
+        largest = max((m.uid for m in self.selected.messages), default=0)
+        wanted = self.wanted(sequence, largest)
+        return [m for m in self.selected.messages if m.uid in wanted]
 
     def send_fetch(self, tag: str, message: Message, items: str, by_uid: bool = False) -> None:
         items_upper = items.upper()

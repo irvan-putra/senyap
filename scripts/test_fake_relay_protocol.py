@@ -471,6 +471,31 @@ class RelayTest(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_a_sequence_set_names_every_part_it_lists(self):
+        # The client sends sets like "2,4" and "1:3,5"; a relay that only reads
+        # a single number or a single range answers nothing and the client
+        # reports "Missed UID 2 in the server response".
+        for text in ("one", "two", "three"):
+            self.deliver(text)
+        self.conn.command("q1", "SELECT INBOX")
+        lines = self.conn.command("q2", "FETCH 1,3 (UID)")
+        self.assertTrue(any("* 1 FETCH" in line for line in lines), lines)
+        self.assertTrue(any("* 3 FETCH" in line for line in lines), lines)
+        self.assertFalse(any("* 2 FETCH" in line for line in lines), lines)
+        lines = self.conn.command("q3", "UID FETCH 2,4 (FLAGS)")
+        self.assertTrue(any("UID 2" in line for line in lines), lines)
+        lines = self.conn.command("q4", "UID FETCH 1:2,3 (FLAGS)")
+        self.assertEqual(sum(1 for line in lines if "FETCH" in line and line.startswith("* ")), 3)
+
+    def test_a_reversed_range_and_a_star_name_the_same_messages(self):
+        for text in ("one", "two", "three"):
+            self.deliver(text)
+        self.conn.command("q5", "SELECT INBOX")
+        lines = self.conn.command("q6", "FETCH 3:1 (UID)")
+        self.assertEqual(sum(1 for line in lines if line.startswith("* ") and "FETCH" in line), 3)
+        lines = self.conn.command("q7", "UID FETCH * (FLAGS)")
+        self.assertEqual(sum(1 for line in lines if line.startswith("* ") and "FETCH" in line), 1)
+
     def test_a_sequence_that_is_not_a_number_finds_nothing(self):
         self.deliver()
         self.conn.command("z7", "SELECT INBOX")
