@@ -288,6 +288,14 @@ class MainFlowTest(unittest.TestCase):
         https.assert_called_once_with("_relay.test", 443)
         relay.stop.assert_called_once_with()
 
+    def test_verbose_turns_the_protocol_log_on_inside_the_process(self):
+        # sudo resets the environment, so the variable the relay reads has to be
+        # set by the runner itself or the sessions are never logged.
+        saved = os.environ.pop("FAKE_RELAY_VERBOSE", None)
+        self.addCleanup(lambda: os.environ.pop("FAKE_RELAY_VERBOSE", None))
+        self.run_main(["--domain", "_relay.test", "--verbose", "--check-only"])
+        self.assertEqual(os.environ.get("FAKE_RELAY_VERBOSE"), "1")
+
     def test_check_only_serves_nothing_and_returns(self):
         started, added, _hosts, _port, https, relay = self.run_main(
             ["--domain", "_relay.test", "--check-only"]

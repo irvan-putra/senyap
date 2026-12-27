@@ -102,12 +102,32 @@ class Store:
             return sum(1 for handler in self.watchers.get(address, ()) if handler.idling)
 
     def account(self, address: str, password: str = "") -> Account:
+        """The account for an address, created if the relay has not seen it.
+
+        The password is only used when the account is created: an existing
+        account keeps its own, so nothing here can reset one.
+        """
         with self.lock:
             if address not in self.accounts:
                 self.accounts[address] = Account(address, password)
-            account = self.accounts[address]
-            if password:
-                account.password = password
+            return self.accounts[address]
+
+    def login(self, address: str, password: str = "") -> Account | None:
+        """The account for these credentials, or None when they are refused.
+
+        An address the relay has not seen is created on first login, which is how
+        a test picks its own addresses. An address it knows needs its own
+        password: a wrong one is refused instead of quietly resetting the account,
+        which is what a real relay does and what core's configure error paths wait
+        for - `test_configure_error_msgs_wrong_pw` and
+        `TestOnlineConfigureFails` both expect an authentication failure.
+        """
+        with self.lock:
+            account = self.accounts.get(address)
+            if account is None:
+                account = self.accounts[address] = Account(address, password)
+            elif password and account.password and account.password != password:
+                return None
             return account
 
     def deliver(self, raw: bytes, recipients=()) -> None:
@@ -311,7 +331,10 @@ class ImapHandler(socketserver.StreamRequestHandler):
             return
         user = user.strip('"')
         password = password.strip('"')
-        self.account = self.store.account(user, password)
+        self.account = self.store.login(user, password)
+        if self.account is None:
+            self.send(f"{tag} NO [AUTHENTICATIONFAILED] authentication failed".encode())
+            return
         self.store.watch(self.account.address, self)
         self.send(f"{tag} OK LOGIN completed".encode())
 
@@ -807,10 +830,8 @@ class SmtpHandler(socketserver.StreamRequestHandler):
         in advance. An account it does know needs its own password, so a wrong
         password is still refused.
         """
-        account = self.server.store.accounts.get(user)
+        account = self.server.store.login(user, password)
         if account is None:
-            account = self.server.store.account(user, password)
-        elif account.password and account.password != password:
             self.send(b"535 5.7.8 authentication failed")
             return
         self.account = account

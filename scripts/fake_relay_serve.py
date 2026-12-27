@@ -119,11 +119,22 @@ def main() -> None:
     parser.add_argument("--imap-starttls-port", type=int, default=143)
     parser.add_argument("--smtp-starttls-port", type=int, default=587)
     parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="log every protocol line of every session. The environment variable "
+        "FAKE_RELAY_VERBOSE does the same, but this survives sudo's environment "
+        "reset, and a run that cannot see its sessions cannot say why a test "
+        "downloaded a message twice",
+    )
+    parser.add_argument(
         "--check-only",
         action="store_true",
         help="check the hosts entry and the ports of a relay that is already running",
     )
     args = parser.parse_args()
+
+    if args.verbose:
+        os.environ["FAKE_RELAY_VERBOSE"] = "1"
 
     if not args.domain.startswith("_"):
         fail(

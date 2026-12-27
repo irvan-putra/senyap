@@ -154,7 +154,7 @@ jobs:
         run: |
           extra=""
           if [ "${{ inputs.starttls_ports }}" = "off" ]; then extra="--no-starttls-ports"; fi
-          sudo FAKE_RELAY_VERBOSE=1 python3 scripts/fake_relay_serve.py --domain _relay.test $extra \
+          sudo python3 scripts/fake_relay_serve.py --domain _relay.test --verbose $extra \
             > "$RUNNER_TEMP/fake-relay.log" 2>&1 &
           for i in $(seq 1 30); do
             if sudo python3 scripts/fake_relay_serve.py --domain _relay.test --check-only; then
@@ -269,6 +269,13 @@ jobs:
           mkdir -p suite-results-artifact
           cp suite-results.json suite-results-artifact/
           cp -r "$RUNNER_TEMP/junit" suite-results-artifact/junit
+          # A red run's protocol log is the only place that says what the relay
+          # and core said to each other. It goes with the record only when there
+          # is a failure to explain, so a green run commits nothing extra.
+          failed=$(python3 -c "import json;d=json.load(open('suite-results.json'));print(1 if d['runs'] and d['runs'][-1]['failures'] else 0)")
+          if [ "$failed" = "1" ] && [ -f "$RUNNER_TEMP/fake-relay.log" ]; then
+            tail -n 3000 "$RUNNER_TEMP/fake-relay.log" > suite-results-artifact/relay-log.txt
+          fi
 
       - name: Stop the fake relay
         if: always()
@@ -334,9 +341,11 @@ jobs:
           }
           cp suite-results/suite-results.json suite-results.json
           cp suite-results/coverage-figure.json coverage-figure.json
+          if [ -f suite-results/relay-log.txt ]; then cp suite-results/relay-log.txt relay-log.txt; fi
           git config user.name irvan-putra
           git config user.email irvan.putra@gmail.com
           git add suite-results.json coverage-figure.json
+          if [ -f relay-log.txt ]; then git add relay-log.txt; fi
           if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi
           git commit -q -m "chore: record this run's suite results"
           if git push -q; then echo pushed; exit 0; fi
@@ -344,9 +353,11 @@ jobs:
           # remote record, re-apply this run's point (the appender is idempotent
           # on the run id), push again.
           git fetch -q origin main
-          git checkout -q origin/main -- suite-results.json coverage-figure.json || true
+          git checkout -q origin/main -- suite-results.json coverage-figure.json relay-log.txt || true
           python3 scripts/summarize_suites.py suite-results/junit --history suite-results.json
           cp suite-results/coverage-figure.json coverage-figure.json
+          if [ -f suite-results/relay-log.txt ]; then cp suite-results/relay-log.txt relay-log.txt; fi
           git add suite-results.json coverage-figure.json
+          if [ -f relay-log.txt ]; then git add relay-log.txt; fi
           git commit -q -m "chore: record this run's suite results" || true
           git push

@@ -111,6 +111,17 @@ class RelayTest(unittest.TestCase):
         self.assertIn("* CAPABILITY", lines[0])
         self.assertTrue(lines[-1].startswith("c1 OK"))
 
+    def test_a_wrong_password_is_refused_and_changes_nothing(self):
+        # core's configure error paths wait for exactly this: an authentication
+        # failure, not a silent reset of the account's password.
+        address, password = self.relay.new_account()
+        conn = Connection(self.relay.imap_port)
+        self.addCleanup(conn.close)
+        lines = conn.command("w1", 'LOGIN "%s" "wrong"' % address)
+        self.assertIn("[AUTHENTICATIONFAILED]", lines[-1])
+        lines = conn.command("w2", 'LOGIN "%s" "%s"' % (address, password))
+        self.assertTrue(lines[-1].startswith("w2 OK"))
+
     def test_noop_and_id_and_namespace_answer(self):
         self.assertTrue(self.conn.command("n1", "NOOP")[-1].startswith("n1 OK"))
         self.assertTrue(self.conn.command("n2", 'ID ("name" "x")')[-1].startswith("n2 OK"))
