@@ -104,6 +104,19 @@ class Store:
         with self.lock:
             self.watchers.setdefault(address, []).append(handler)
 
+    def unwatch(self, address: str, handler) -> None:
+        """Forget a connection whose session is over.
+
+        The list used to only ever grow, so every session that had ever logged
+        in for an account stayed in it and was written to for the life of the
+        relay: the write failed, the failure was swallowed, and the log counted
+        it as a delivery. A real server drops the session, and a client that is
+        told about mail through a socket that is gone never learns there is any.
+        """
+        with self.lock:
+            handlers = self.watchers.get(address, [])
+            handlers[:] = [watcher for watcher in handlers if watcher is not handler]
+
     def announce(self, address: str, mailbox, kind: str, message=None, skip=None) -> None:
         """Tell an address's connections about a change inside a mailbox.
 
@@ -817,9 +830,13 @@ class ImapHandler(socketserver.StreamRequestHandler):
         self.send(f"{tag} NO METADATA not supported".encode())
 
     def finish(self) -> None:
-        # A closed session must stop counting as idling: the store keeps the
-        # handler, so the flag is what says whether the connection is still there.
+        # A session that has ended must stop counting as idling, and must stop
+        # being announced to: the store hands a delivery to every watcher of an
+        # address, and a handler that is still in that list after its socket is
+        # closed is written to, fails, and is logged as if the client had been
+        # told. Registered in at LOGIN, so it goes out here.
         self.idling = False
+        self.store.unwatch(self.account.address if self.account else "", self)
         super().finish()
 
     def notify_exists(self, mailbox) -> None:
@@ -858,7 +875,9 @@ class ImapHandler(socketserver.StreamRequestHandler):
         try:
             self.send(line.encode())
         except OSError:
-            pass
+            # The write failed, so this session is over whatever its thread has
+            # noticed yet: drop it rather than count the announcement as made.
+            self.store.unwatch(self.account.address if self.account else "", self)
 
     def do_idle(self, tag: str, rest: str) -> None:
         if not self.require_selected(tag):

@@ -332,6 +332,27 @@ class RelayTest(unittest.TestCase):
             other.command("o2", f'SELECT "{mailbox}"')
         return other
 
+    def test_a_session_that_ends_stops_being_a_watcher(self):
+        # The watcher list is what a delivery walks. A session that stays in it
+        # after its socket is closed is written to, the write fails, and the log
+        # counts it as a delivery the client never received.
+        #
+        # `finish` is called here rather than by closing a socket and waiting:
+        # it runs on the connection's own thread when that thread notices the
+        # socket is gone, so a socket-level test would have to sleep and hope,
+        # and the list is correct the moment the call returns.
+        account = self.relay.store.account(self.address, self.password)
+        handler = object.__new__(fake_relay.ImapHandler)
+        handler.server = self.relay.imap
+        handler.account = account
+        handler.idling = True
+        handler.wfile = io.BytesIO()
+        handler.rfile = io.BytesIO()
+        self.relay.store.watch(self.address, handler)
+        self.assertIn(handler, self.relay.store.watchers[self.address])
+        handler.finish()
+        self.assertNotIn(handler, self.relay.store.watchers[self.address])
+
     def test_a_move_tells_another_connection_that_the_mailbox_grew(self):
         # A client idling on a mailbox hears about new mail from SMTP and used
         # to hear nothing about a message that arrived by MOVE.
@@ -633,6 +654,7 @@ class RelayTest(unittest.TestCase):
         # must not travel back into whoever delivered the message.
         handler = object.__new__(fake_relay.ImapHandler)
         handler.account = None
+        handler.server = self.relay.imap
         handler.selected = self.relay.store.account(self.address, self.password).mailbox("INBOX")
         handler.idling = False
 
