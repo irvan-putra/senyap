@@ -229,6 +229,14 @@ class Main(unittest.TestCase):
         self.reports = os.path.join(self.directory.name, "junit")
         os.mkdir(self.reports)
         self.history = os.path.join(self.directory.name, "suite-results.json")
+        # A re-run of the workflow exports GITHUB_RUN_ATTEMPT=2 to every test here,
+        # and the recorder appends it to whatever run id it is given, so a test that
+        # named its own run id recorded "52031564114.2" and failed on a second
+        # attempt and nowhere else - the same leak tests/test_coverage_point.py had.
+        for key in ("GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT"):
+            previous = os.environ.pop(key, None)
+            if previous is not None:
+                self.addCleanup(os.environ.__setitem__, key, previous)
 
     def run_main(self, *extra):
         out, err = io.StringIO(), io.StringIO()
@@ -250,6 +258,16 @@ class Main(unittest.TestCase):
         self.assertEqual(len(point["failures"]), 1)
         self.assertIn("2 tests, 1 passed, 1 failed", out)
         self.assertIn("FAILED deltachat-rpc-client/tests/test_x.py::test_two", out)
+
+    def test_an_ambient_attempt_is_recorded_as_its_own_point(self):
+        """The rule the setUp above isolates: the attempt is part of the key, so a
+        re-run is a second point rather than a silent replacement of the first."""
+        os.environ["GITHUB_RUN_ATTEMPT"] = "2"
+        self.addCleanup(os.environ.pop, "GITHUB_RUN_ATTEMPT", None)
+        status, _, err = self.run_main("--run-id", "52031564114", "--delay-ms", "0")
+        self.assertEqual(status, 0, err)
+        with open(self.history, encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["runs"][0]["run_id"], "52031564114.2")
 
     def test_the_delay_is_recorded_as_a_number(self):
         status, _, err = self.run_main("--run-id", "1", "--delay-ms", "200")
