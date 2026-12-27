@@ -6,6 +6,7 @@ directly, so every command the relay answers is exercised the way a client
 would: one TLS connection, tagged commands, and the replies read back.
 """
 
+import base64
 import importlib.util
 import json
 import pathlib
@@ -496,6 +497,17 @@ class RelayTest(unittest.TestCase):
         lines = self.conn.command("q7", "UID FETCH * (FLAGS)")
         self.assertEqual(sum(1 for line in lines if line.startswith("* ") and "FETCH" in line), 1)
 
+    def test_an_empty_part_of_a_sequence_set_names_nothing(self):
+        # "1,,3" is malformed, but a client can send it, and the empty part must
+        # not shift the parts around it.
+        for text in ("one", "two", "three"):
+            self.deliver(text)
+        self.conn.command("qe", "SELECT INBOX")
+        lines = self.conn.command("qf", "FETCH 1,,3 (UID)")
+        self.assertTrue(any("* 1 FETCH" in line for line in lines), lines)
+        self.assertTrue(any("* 3 FETCH" in line for line in lines), lines)
+        self.assertFalse(any("* 2 FETCH" in line for line in lines), lines)
+
     def test_a_sequence_that_is_not_a_number_finds_nothing(self):
         self.deliver()
         self.conn.command("z7", "SELECT INBOX")
@@ -782,3 +794,126 @@ class CertificateReuseTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StartTls(unittest.TestCase):
+    """The relay on 143 and 587, the ports core's own autoconfig asks for.
+
+    A real chatmail relay answers on all four ports: 993 and 465 with TLS from
+    the first byte, and 143 and 587 in plaintext until the client sends
+    STARTTLS. Core's autoconfig will not send a password over a plaintext
+    connection, so a relay with only the TLS ports is a relay core cannot find -
+    which is what made `test_configure_starttls` report "Could not find your
+    mail server" instead of testing the path it exists to test.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.relay = fake_relay.Relay(domain=DOMAIN)
+        cls.relay.start(imap_starttls_port=0, smtp_starttls_port=0)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.relay.stop()
+
+    def plaintext(self, port):
+        """A plaintext connection and its reader, for the STARTTLS ports."""
+        sock = socket.create_connection(("127.0.0.1", port), timeout=10)
+        return sock, sock.makefile("rb")
+
+    def upgrade(self, sock):
+        """Wrap the client end the way a client does after the go-ahead."""
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE
+        wrapped = context.wrap_socket(sock, server_hostname=DOMAIN)
+        return wrapped, wrapped.makefile("rb")
+
+    def test_imap_offers_starttls_and_takes_it(self):
+        sock, reader = self.plaintext(self.relay.imap_starttls_port)
+        self.addCleanup(sock.close)
+        self.assertEqual(reader.readline().decode().strip(), "* OK fake relay ready")
+        sock.sendall(b"a1 CAPABILITY\r\n")
+        lines = []
+        while True:
+            line = reader.readline().decode().strip()
+            lines.append(line)
+            if line.startswith("a1 "):
+                break
+        self.assertIn("STARTTLS", lines[0])
+
+        sock.sendall(b"a2 STARTTLS\r\n")
+        self.assertEqual(reader.readline().decode().strip(), "a2 OK begin TLS negotiation")
+
+        sock, reader = self.upgrade(sock)
+        address, password = self.relay.new_account()
+        sock.sendall(b"a3 CAPABILITY\r\n")
+        lines = []
+        while True:
+            line = reader.readline().decode().strip()
+            lines.append(line)
+            if line.startswith("a3 "):
+                break
+        self.assertNotIn("STARTTLS", lines[0])
+
+        sock.sendall(('a4 LOGIN "%s" "%s"\r\n' % (address, password)).encode())
+        self.assertTrue(reader.readline().decode().startswith("a4 OK"))
+        sock.sendall(b"a5 LOGOUT\r\n")
+        self.assertTrue(reader.readline().decode().startswith("* BYE"))
+        sock.close()
+
+    def test_imap_refuses_starttls_when_it_is_already_on(self):
+        conn = Connection(self.relay.imap_port)
+        self.addCleanup(conn.close)
+        lines = conn.command("s1", "STARTTLS")
+        self.assertIn("BAD already using TLS", lines[-1])
+
+    def test_smtp_offers_starttls_and_takes_it(self):
+        sock, reader = self.plaintext(self.relay.smtp_starttls_port)
+        self.addCleanup(sock.close)
+        self.assertTrue(reader.readline().decode().startswith("220 "))
+        sock.sendall(b"EHLO tester\r\n")
+        lines = []
+        while True:
+            line = reader.readline().decode().strip()
+            lines.append(line)
+            if line.startswith("250 "):
+                break
+        self.assertTrue(any(line == "250-STARTTLS" for line in lines))
+
+        sock.sendall(b"STARTTLS\r\n")
+        self.assertEqual(reader.readline().decode().strip(), "220 2.0.0 ready to start TLS")
+
+        sock, reader = self.upgrade(sock)
+        sock.sendall(b"EHLO tester\r\n")
+        lines = []
+        while True:
+            line = reader.readline().decode().strip()
+            lines.append(line)
+            if line.startswith("250 "):
+                break
+        self.assertFalse(any(line == "250-STARTTLS" for line in lines))
+
+        address, password = self.relay.new_account()
+        credentials = base64.b64encode(b"\0%s\0%s" % (address.encode(), password.encode())).decode()
+        sock.sendall(("AUTH PLAIN %s\r\n" % credentials).encode())
+        self.assertTrue(reader.readline().decode().startswith("235 "))
+        sock.sendall(("MAIL FROM:<%s>\r\n" % address).encode())
+        self.assertTrue(reader.readline().decode().startswith("250 "))
+        sock.sendall(b"QUIT\r\n")
+        self.assertTrue(reader.readline().decode().startswith("221 "))
+        sock.close()
+
+    def test_smtp_refuses_starttls_when_it_is_already_on(self):
+        conn = Connection(self.relay.smtp_port, smtp=True)
+        self.addCleanup(conn.close)
+        conn.send("EHLO tester")
+        lines = []
+        while True:
+            line = conn.read()
+            lines.append(line)
+            if line.startswith("250 "):
+                break
+        self.assertFalse(any(line == "250-STARTTLS" for line in lines))
+        conn.send("STARTTLS")
+        self.assertIn("503 5.5.1 already using TLS", conn.read())

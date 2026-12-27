@@ -160,6 +160,25 @@ def delivery_delay() -> float:
     return float(os.environ.get("FAKE_RELAY_DELAY_MS", "0")) / 1000.0
 
 
+def start_tls(handler, reply: bytes) -> None:
+    """Send the go-ahead and turn the connection into TLS mid-stream.
+
+    STARTTLS is the same socket before and after: the plaintext greeting and the
+    command that asks for TLS are already read, then everything after them is
+    wrapped. `rfile` and `wfile` are made again over the wrapped socket, because
+    the buffered ones the handler was given read the raw stream.
+
+    No client may send anything between its STARTTLS command and the handshake
+    (RFC 2595, RFC 3207), so nothing buffered is lost by dropping them.
+    """
+    handler.send(reply)
+    handler.request = handler.server.relay.context.wrap_socket(handler.request, server_side=True)
+    handler.connection = handler.request
+    handler.rfile = handler.request.makefile("rb")
+    handler.wfile = handler.request.makefile("wb")
+    handler.tls = True
+
+
 class ImapHandler(socketserver.StreamRequestHandler):
     """One IMAP connection."""
 
@@ -183,6 +202,9 @@ class ImapHandler(socketserver.StreamRequestHandler):
         # SMTP thread while the IMAP thread may be writing, and two threads
         # writing one TLS socket corrupt the stream (bad record mac).
         self.write_lock = threading.Lock()
+        # A connection that arrived on the STARTTLS port is plaintext until the
+        # client asks for TLS; one on the TLS port already is.
+        self.tls = not getattr(self.server, "starttls", False)
         self.tag = f"{self.server.next_connection():03d}"
         self.send(b"* OK fake relay ready")
         while True:
@@ -249,11 +271,21 @@ class ImapHandler(socketserver.StreamRequestHandler):
     # -- commands -------------------------------------------------------
 
     def do_capability(self, tag: str, rest: str) -> None:
+        # STARTTLS is advertised only while the connection is plaintext: core
+        # asks for it before it will send a password, and offering it after the
+        # handshake would be a lie a client could act on.
+        offer = b" STARTTLS" if not self.tls else b""
         self.send(
             b"* CAPABILITY IMAP4rev1 IDLE MOVE UIDPLUS SORT NAMESPACE METADATA "
-            b"BINARY UNSELECT"
+            b"BINARY UNSELECT" + offer
         )
         self.send(f"{tag} OK CAPABILITY completed".encode())
+
+    def do_starttls(self, tag: str, rest: str) -> None:
+        if self.tls:
+            self.send(f"{tag} BAD already using TLS".encode())
+            return
+        start_tls(self, f"{tag} OK begin TLS negotiation".encode())
 
     def do_noop(self, tag: str, rest: str) -> None:
         self.send(f"{tag} OK NOOP completed".encode())
@@ -666,6 +698,7 @@ class SmtpHandler(socketserver.StreamRequestHandler):
     """One SMTP submission connection."""
 
     def handle(self) -> None:
+        self.tls = not getattr(self.server, "starttls", False)
         self.tag = f"s{self.server.next_connection():03d}"
         if os.environ.get("FAKE_RELAY_VERBOSE"):
             print(f"SMTP[{self.tag}] connection", flush=True)
@@ -685,7 +718,14 @@ class SmtpHandler(socketserver.StreamRequestHandler):
                 self.send(b"250-fake relay")
                 self.send(b"250-SIZE 52428800")
                 self.send(b"250-8BITMIME")
+                if not self.tls:
+                    self.send(b"250-STARTTLS")
                 self.send(b"250 AUTH PLAIN LOGIN")
+            elif upper == "STARTTLS":
+                if self.tls:
+                    self.send(b"503 5.5.1 already using TLS")
+                    continue
+                start_tls(self, b"220 2.0.0 ready to start TLS")
             elif upper.startswith("AUTH PLAIN"):
                 parts = command.split(" ", 2)
                 if len(parts) > 2:
@@ -884,6 +924,8 @@ class Relay:
         self.imap = None
         self.smtp = None
         self.https = None
+        self.imap_starttls = None
+        self.smtp_starttls = None
 
     def make_certificate(self) -> None:
         subprocess.run(
@@ -915,13 +957,25 @@ class Relay:
         self.context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         self.context.load_cert_chain(self.certificate, self.key)
 
-    def start(self, imap_port: int = 0, smtp_port: int = 0, https_port=None) -> None:
+    def start(
+        self,
+        imap_port: int = 0,
+        smtp_port: int = 0,
+        https_port=None,
+        imap_starttls_port=None,
+        smtp_starttls_port=None,
+    ) -> None:
         """Start the servers.
 
         Ports default to zero, which lets the kernel pick them, so a test can
         run the relay without privileges. The account endpoint only starts when
         `https_port` is given, because the client only needs it for a
         `dcaccount:` QR code, and that QR code needs the standard ports anyway.
+
+        The STARTTLS listeners only start when their port is given. A real
+        chatmail relay answers on 143 and 587 as well as on 993 and 465, and
+        core's own autoconfig asks for STARTTLS before it will send a password;
+        a relay with only the TLS ports is a relay core cannot find.
         """
         if self.context is None:
             self.make_certificate()
@@ -929,8 +983,18 @@ class Relay:
         self.smtp = self.serve(SmtpHandler, smtp_port)
         if https_port is not None:
             self.https = self.serve(NewAccountHandler, https_port)
+        if imap_starttls_port is not None:
+            self.imap_starttls = self.serve(ImapHandler, imap_starttls_port, starttls=True)
+        if smtp_starttls_port is not None:
+            self.smtp_starttls = self.serve(SmtpHandler, smtp_starttls_port, starttls=True)
 
-    def serve(self, handler, port: int = 0):
+    def serve(self, handler, port: int = 0, starttls: bool = False):
+        """Serve one handler on one port.
+
+        `starttls` leaves the socket plaintext until the handler upgrades it,
+        which is what the 143 and 587 listeners do; without it the socket is
+        wrapped before the handler sees it, which is what 993 and 465 do.
+        """
         relay = self
 
         class Server(socketserver.ThreadingTCPServer):
@@ -948,9 +1012,12 @@ class Relay:
 
             def get_request(self):
                 sock, address = self.socket.accept()
+                if starttls:
+                    return sock, address
                 return relay.context.wrap_socket(sock, server_side=True), address
 
         server = Server(("127.0.0.1", port), handler)
+        server.starttls = starttls
         server.store = self.store
         server.relay = relay
         thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -969,6 +1036,14 @@ class Relay:
     def https_port(self) -> int:
         return self.https.server_address[1]
 
+    @property
+    def imap_starttls_port(self) -> int:
+        return self.imap_starttls.server_address[1]
+
+    @property
+    def smtp_starttls_port(self) -> int:
+        return self.smtp_starttls.server_address[1]
+
     def new_account(self, name: str | None = None) -> tuple[str, str]:
         name = name or f"user{len(self.store.accounts) + 1}"
         address = f"{name}@{self.domain}"
@@ -980,7 +1055,7 @@ class Relay:
         return self.store.account(address).mailbox("INBOX")
 
     def stop(self) -> None:
-        for server in (self.imap, self.smtp, self.https):
+        for server in (self.imap, self.smtp, self.https, self.imap_starttls, self.smtp_starttls):
             if server is not None:
                 server.shutdown()
                 server.server_close()

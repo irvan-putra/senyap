@@ -2,14 +2,18 @@
 
 Upstream's suite configures accounts from a `dcaccount:` QR code, which means
 core posts to `https://<domain>/new` and then talks IMAP and SMTP to the
-standard ports of that domain: 993 and 465, TLS first. The in-process relay
-in `fake_relay.py` picks its own ports, which is right for the fork's own
-tests but useless here: core derives the ports from the address, not from the
-test.
+standard ports of that domain: 993 and 465 TLS first, and 143 and 587 in
+plaintext until the client sends STARTTLS. Both kinds are needed, not only the
+TLS pair: core's own autoconfig offers STARTTLS before it will send a password,
+and with nothing listening on 143 and 587 it gives up with "Could not find your
+mail server" - which is how `test_configure_starttls` failed while testing
+nothing at all. The in-process relay in `fake_relay.py` picks its own ports,
+which is right for the fork's own tests but useless here: core derives the
+ports from the address, not from the test.
 
 So this runner does the parts a test process cannot do for itself:
 
-  * binds 443, 993 and 465 (all privileged, so it wants root or the
+  * binds 443, 993, 465, 143 and 587 (all privileged, so it wants root or the
     capability),
   * points the relay's domain at loopback through /etc/hosts, so core's own
     resolver finds it,
@@ -105,6 +109,8 @@ def main() -> None:
     parser.add_argument("--https-port", type=int, default=443)
     parser.add_argument("--imap-port", type=int, default=993)
     parser.add_argument("--smtp-port", type=int, default=465)
+    parser.add_argument("--imap-starttls-port", type=int, default=143)
+    parser.add_argument("--smtp-starttls-port", type=int, default=587)
     parser.add_argument(
         "--check-only",
         action="store_true",
@@ -129,10 +135,13 @@ def main() -> None:
                 imap_port=args.imap_port,
                 smtp_port=args.smtp_port,
                 https_port=args.https_port,
+                imap_starttls_port=args.imap_starttls_port,
+                smtp_starttls_port=args.smtp_starttls_port,
             )
         except OSError as e:
             fail(
-                f"cannot bind ports {args.imap_port}/{args.smtp_port}/{args.https_port}: {e}. "
+                f"cannot bind ports {args.imap_port}/{args.smtp_port}/{args.https_port} "
+                f"or the STARTTLS pair {args.imap_starttls_port}/{args.smtp_starttls_port}: {e}. "
                 "A privileged port needs root or CAP_NET_BIND_SERVICE; the suite "
                 "cannot configure an account without them."
             )
@@ -140,6 +149,8 @@ def main() -> None:
 
     check_port(args.imap_port)
     check_port(args.smtp_port)
+    check_port(args.imap_starttls_port)
+    check_port(args.smtp_starttls_port)
     check_https(args.domain, args.https_port)
 
     if args.check_only:

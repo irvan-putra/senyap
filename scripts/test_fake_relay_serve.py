@@ -268,8 +268,20 @@ class MainFlowTest(unittest.TestCase):
         started, added, hosts, port, https, relay = self.run_main(["--domain", "_relay.test"])
         added.assert_called_once_with("_relay.test")
         hosts.assert_called_once_with("_relay.test")
-        self.assertEqual(started, {"imap_port": 993, "smtp_port": 465, "https_port": 443})
-        self.assertEqual([call.args[0] for call in port.call_args_list], [993, 465])
+        self.assertEqual(
+            started,
+            {
+                "imap_port": 993,
+                "smtp_port": 465,
+                "https_port": 443,
+                "imap_starttls_port": 143,
+                "smtp_starttls_port": 587,
+            },
+        )
+        # Both pairs, because core's autoconfig offers STARTTLS on 143 and 587
+        # before it will send a password: a relay on only 993 and 465 is one it
+        # cannot find.
+        self.assertEqual([call.args[0] for call in port.call_args_list], [993, 465, 143, 587])
         https.assert_called_once_with("_relay.test", 443)
         relay.stop.assert_called_once_with()
 
