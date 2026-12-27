@@ -1,51 +1,29 @@
 {
- "run_id": "52125370558",
- "sha": "fb18e5a",
+ "run_id": "52130474151",
+ "sha": "04a0fd6",
  "files_to_cover": 51,
  "measures": {
   "statements": {
-   "covered": 5529,
+   "covered": 5534,
    "total": 5534,
-   "percent": 99.91
+   "percent": 100.0
   },
   "branches": {
-   "covered": 1449,
+   "covered": 1452,
    "total": 1452,
-   "percent": 99.79
+   "percent": 100.0
   },
   "functions": {
-   "covered": 883,
+   "covered": 884,
    "total": 884,
-   "percent": 99.89
+   "percent": 100.0
   },
   "lines": {
-   "covered": 5529,
+   "covered": 5534,
    "total": 5534,
-   "percent": 99.91
+   "percent": 100.0
   }
  },
- "below_100": [
-  {
-   "path": "deltachat-rpc-client/src/deltachat_rpc_client/pytestplugin.py",
-   "measures": {
-    "statements": {
-     "covered": 226,
-     "total": 231
-    },
-    "branches": {
-     "covered": 33,
-     "total": 36
-    },
-    "functions": {
-     "covered": 35,
-     "total": 36
-    },
-    "lines": {
-     "covered": 226,
-     "total": 231
-    }
-   }
-  }
- ],
- "passed": false
+ "below_100": [],
+ "passed": true
 }
