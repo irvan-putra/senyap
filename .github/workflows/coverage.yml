@@ -55,8 +55,15 @@ jobs:
       # The gate decides whether every other check is enough, so its own tests
       # run first and fast: a broken gate that silently passes is worse than no
       # gate, and this step fails in seconds instead of after the build.
+      #
+      # Only the gate's own tests, named. This job installs no Python bindings,
+      # and discovering every scripts/test_*.py pulled in four modules that
+      # import deltachat and deltachat_rpc_client: that turned this step into 75
+      # ModuleNotFoundError and stopped the job measuring anything at all
+      # (e7f11425, 2026-12-27). The whole scripts suite still runs, with the
+      # bindings present, in the Fork coverage job's own discovery.
       - name: Test the coverage gate
-        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+        run: python3 -m unittest scripts.test_check_coverage scripts.test_coverage_point
 
       - name: Install Rust with llvm-tools
         run: |
