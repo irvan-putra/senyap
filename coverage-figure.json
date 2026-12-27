@@ -2,23 +2,23 @@
  "files_to_cover": 51,
  "measures": {
   "statements": {
-   "covered": 5499,
-   "total": 5500,
+   "covered": 5544,
+   "total": 5545,
    "percent": 99.98
   },
   "branches": {
-   "covered": 1409,
-   "total": 1418,
-   "percent": 99.37
+   "covered": 1438,
+   "total": 1448,
+   "percent": 99.31
   },
   "functions": {
-   "covered": 883,
-   "total": 883,
+   "covered": 886,
+   "total": 886,
    "percent": 100.0
   },
   "lines": {
-   "covered": 5499,
-   "total": 5500,
+   "covered": 5544,
+   "total": 5545,
    "percent": 99.98
   }
  },
@@ -29,6 +29,15 @@
     "branches": {
      "covered": 28,
      "total": 36
+    }
+   }
+  },
+  {
+   "path": "scripts/check-coverage.py",
+   "measures": {
+    "branches": {
+     "covered": 105,
+     "total": 106
     }
    }
   },
