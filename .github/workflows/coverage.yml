@@ -163,12 +163,29 @@ jobs:
           if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi
           git commit -q -m "chore: record this run's coverage"
           if git push -q; then echo pushed; exit 0; fi
-          # Two runs of the same commit can race for this one file; take the remote record,
-          # re-apply this run's point (the appender is idempotent on the run id), push again.
-          git fetch -q origin main
-          git checkout -q origin/main -- coverage-history.json
-          python3 tools/coverage_point.py --lcov lcov.info
-          git add coverage-history.json
-          if [ -f coverage-figure-rust.json ]; then git add coverage-figure-rust.json; fi
-          git commit -q -m "chore: record this run's coverage" || true
-          git push
+          # A record step that cannot land when main moves under it is worse than no record: the
+          # commit is made on the checkout's parent, the push is rejected, and the old retry
+          # restored the file without moving the branch, so the second push was rejected too and
+          # the point was computed and thrown away. senyap's suite record had the same shape and
+          # was fixed there in a43955c4b; this is that fix.
+          #
+          # Each attempt resets onto origin/main and re-applies this run's point. The appender is
+          # idempotent on the run id, so an attempt after a push that did land records nothing
+          # twice. Exits non-zero only when every attempt was rejected.
+          attempt=1
+          while [ "${attempt}" -le 5 ]; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            python3 tools/coverage_point.py --lcov lcov.info
+            git config user.name irvan-putra
+            git config user.email irvan.putra@gmail.com
+            git add coverage-history.json
+            if [ -f coverage-figure-rust.json ]; then git add coverage-figure-rust.json; fi
+            if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi
+            git commit -q -m "chore: record this run's coverage"
+            if git push -q; then echo "pushed on attempt ${attempt}"; exit 0; fi
+            echo "attempt ${attempt} was rejected, retrying onto the new head"
+            attempt=$((attempt + 1))
+          done
+          echo "::error::the coverage record could not be pushed after 5 attempts"
+          exit 1
