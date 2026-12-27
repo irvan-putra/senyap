@@ -893,8 +893,9 @@ class NewAccountHandler(socketserver.BaseRequestHandler):
     """
 
     def handle(self) -> None:
-        # The multiplexer on 443 reads the start of the request to tell HTTP from
-        # the mail protocols, and hands those bytes over rather than dropping them.
+        # Read the request head. A client that closes before it is complete
+        # leaves this loop on EOF rather than holding a handler open on a socket
+        # that will never speak again.
         data = b""
         while b"\r\n\r\n" not in data:
             chunk = self.request.recv(4096)

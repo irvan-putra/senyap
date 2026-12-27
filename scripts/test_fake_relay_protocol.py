@@ -1054,6 +1054,24 @@ class Multiplexed443(unittest.TestCase):
         self.assertTrue(reader.readline().decode().startswith("221 "))
         sock.close()
 
+    def test_a_request_head_that_ends_early_is_dropped(self):
+        # Half a request head and then a close: the endpoint reads to EOF and
+        # returns rather than holding a handler open on a socket that will never
+        # speak again. The bytes go first, because a client that closes straight
+        # after the handshake races the handler and the handler may never start.
+        sock, _reader = self.tls()
+        sock.sendall(b"GET /mail/config-v1.1.xml HTTP/1.1\r\nHost: x")
+        sock.close()
+        time.sleep(0.2)
+        # The relay is still serving: a complete request after the half one is
+        # answered normally.
+        sock, reader = self.tls()
+        self.addCleanup(sock.close)
+        sock.sendall(
+            b"POST /new HTTP/1.1\r\nHost: " + DOMAIN.encode() + b"\r\nContent-Length: 0\r\n\r\n"
+        )
+        self.assertIn("200", reader.readline().decode())
+
     def test_a_client_that_asks_for_no_protocol_is_dropped(self):
         # Nothing to dispatch to and nothing to read: the account endpoint reads
         # a request line and the connection ends instead of hanging a handler on
