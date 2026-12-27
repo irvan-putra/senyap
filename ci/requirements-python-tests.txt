@@ -47,6 +47,15 @@ pkgconfig==1.6.0 \
 wheel==0.48.0 \
     --hash=sha256:3217dcc807155e45db462d7ef2431f5ddda0d7273b700d05a67b271ceb1287ab
 
+# Delta Chat's cross-core suite runs the second core in a subprocess over
+# execnet: `deltachat_rpc_client/pytestplugin.py` imports `makegateway` inside
+# its `alice_and_remote_bob` fixture. Upstream gets execnet as a dependency of
+# pytest-xdist; this job installs neither xdist nor anything else that carries
+# it, so the fifteen tests that use that fixture errored with
+# `ModuleNotFoundError: No module named 'execnet'` at both relay delays.
+execnet==2.1.2 \
+    --hash=sha256:67fba928dd5a544b783f6056f449e5e3931a5c378b128bc18501f7ea79e296ec
+
 # Delta Chat's own suites wait on a relay. A test that waits on something that
 # never comes would otherwise hold the job until its own timeout, which is what
 # happened: the run was cancelled at sixty minutes with the suite still going.

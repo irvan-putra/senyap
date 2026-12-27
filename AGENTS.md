@@ -126,7 +126,7 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | `MAINTAINERS` | new file | the maintainer entry the identity files read |
 | `CONTRIBUTORS` | new file | the addresses allowed besides the maintainer's |
 | `AGENTS.md` | new file | the rules above and this table |
-| `ci/requirements-python-tests.txt` | new file | pins `pytest` and its dependencies by hash, so the coverage job can import Delta Chat's own pytest suites and the pytest plugin they load instead of leaving them at 0% for a tooling reason |
+| `ci/requirements-python-tests.txt` | new file | pins `pytest` and its dependencies by hash, so the coverage job can import Delta Chat's own pytest suites and the pytest plugin they load instead of leaving them at 0% for a tooling reason; `execnet` is pinned there too, because the plugin's cross-core fixture imports it and nothing else in the job carries it |
 | `.github/workflows/jsonrpc-client-release.yml` | new workflow | packs the TypeScript client and attaches the tarball and its sha256 to a release, because the fork publishes nothing to npm |
 | `scripts/test_client.py` | new script | drives the client event loop, hooks and command parsing with a fake account, so those files are measured without a relay |
 | `scripts/test_client_helpers.py` | new script | tests for the client's event filters and system-message parsers |
