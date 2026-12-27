@@ -349,7 +349,11 @@ class ImapHandler(socketserver.StreamRequestHandler):
         password = password.strip('"')
         self.account = self.store.login(user, password)
         if self.account is None:
-            self.send(f"{tag} NO [AUTHENTICATIONFAILED] authentication failed".encode())
+            # "Authentication failed" as a real relay writes it, capital and all:
+            # core puts the server's text into the configure error it reports,
+            # and `test_configure_error_msgs_wrong_pw` reads that text looking for
+            # "Authentication". Lowercase here is a wording that no relay sends.
+            self.send(f"{tag} NO [AUTHENTICATIONFAILED] Authentication failed".encode())
             return
         self.store.watch(self.account.address, self)
         self.send(f"{tag} OK LOGIN completed".encode())
@@ -834,7 +838,7 @@ class SmtpHandler(socketserver.StreamRequestHandler):
         decoded = self.decode(argument.encode())
         parts = decoded.split("\0")
         if len(parts) < 3:
-            self.send(b"535 5.7.8 authentication failed")
+            self.send(b"535 5.7.8 Authentication failed")
             return
         self.accept_credentials(parts[1], parts[2])
 
@@ -848,7 +852,7 @@ class SmtpHandler(socketserver.StreamRequestHandler):
         """
         account = self.server.store.login(user, password)
         if account is None:
-            self.send(b"535 5.7.8 authentication failed")
+            self.send(b"535 5.7.8 Authentication failed")
             return
         self.account = account
         self.send(b"235 2.7.0 authentication successful")
