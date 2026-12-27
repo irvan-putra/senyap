@@ -155,6 +155,38 @@ def figures(files: dict[str, dict]) -> dict[str, dict[str, tuple[int, int]]]:
     return {"coverage": figure(list(covered.values()))}
 
 
+def figure_document(measured_files: dict[str, dict], measured: dict, short: list) -> dict:
+    """The figure as a document, for the run to record.
+
+    The gate's numbers live in its output, and the output of a job is a log,
+    which cannot be read without a credential. This is the same figure written
+    where the repository can hold it: the four measures over the files that must
+    be covered, and which files are short.
+    """
+    totals = {}
+    for measure, (covered, total) in measured["coverage"].items():
+        totals[measure] = {
+            "covered": covered,
+            "total": total,
+            "percent": round(percent(covered, total), 2),
+        }
+    files = []
+    for path in sorted(measured_files):
+        below = {
+            measure: {"covered": covered, "total": total}
+            for measure, (covered, total) in measures(measured_files[path]).items()
+            if covered != total
+        }
+        if below:
+            files.append({"path": path, "measures": below})
+    return {
+        "files_to_cover": len(measured_files),
+        "measures": totals,
+        "below_100": files,
+        "passed": not short,
+    }
+
+
 def rows(measured: dict[str, dict[str, tuple[int, int]]]) -> tuple[list[str], list[tuple]]:
     """One row per measure, and the rows that are below 100."""
     lines = []
@@ -308,6 +340,12 @@ def main(argv: list[str]) -> int:
         help="print the files the run has to measure, one per line, and exit",
     )
     parser.add_argument(
+        "--write-figure",
+        metavar="PATH",
+        help="also write the figure as JSON to PATH, so the run can record it "
+        "where it can be read without the job log",
+    )
+    parser.add_argument(
         "--list-source-dirs",
         action="store_true",
         help="print the comma-separated `coverage --source` argument and exit",
@@ -368,6 +406,10 @@ def main(argv: list[str]) -> int:
     measured_files = {name: files[name] for name in tracked if not is_test_file(name)}
     measured = figures(measured_files)
     lines, short = rows(measured)
+    if args.write_figure:
+        Path(args.write_figure).write_text(
+            json.dumps(figure_document(measured_files, measured, short), indent=1) + "\n"
+        )
     print(f"fork coverage gate: {len(measured_files)} files to cover, {path}")
     print("\n".join(lines))
     print()

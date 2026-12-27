@@ -39,6 +39,9 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
+      starttls_ports:
+        description: "on (the relay answers on 143 and 587) or off (only 443, 993 and 465, as before it spoke STARTTLS). off is the experiment that tells whether opening those ports changed how core configures an account."
+        default: "on"
       relay_delay_ms:
         description: "Delay every delivery by this many milliseconds, to see whether a suite test assumes a relay with latency. 0 is the normal run."
         default: "0"
@@ -149,7 +152,9 @@ jobs:
       # lets core's own resolver find the domain.
       - name: Start the fake relay on chatmail's ports
         run: |
-          sudo FAKE_RELAY_VERBOSE=1 python3 scripts/fake_relay_serve.py --domain _relay.test \
+          extra=""
+          if [ "${{ inputs.starttls_ports }}" = "off" ]; then extra="--no-starttls-ports"; fi
+          sudo FAKE_RELAY_VERBOSE=1 python3 scripts/fake_relay_serve.py --domain _relay.test $extra \
             > "$RUNNER_TEMP/fake-relay.log" 2>&1 &
           for i in $(seq 1 30); do
             if sudo python3 scripts/fake_relay_serve.py --domain _relay.test --check-only; then
@@ -265,6 +270,27 @@ jobs:
           cp suite-results.json suite-results-artifact/
           cp -r "$RUNNER_TEMP/junit" suite-results-artifact/junit
 
+      - name: Stop the fake relay
+        if: always()
+        run: sudo pkill -f fake_relay_serve.py || true
+
+      # Runs even when the tests failed: a report that is missing or partial is
+      # itself a failed gate, and the message says which file and which measure.
+      # The figure this prints would otherwise live only in the job log, which
+      # cannot be read without a credential, so the same figure is written where
+      # the record job can commit it. The exit status is still the gate's.
+      - name: Gate the fork's own code at 100
+        if: always()
+        run: |
+          set +e
+          python3 scripts/check-coverage.py fork-coverage.json --write-figure coverage-figure.json
+          status=$?
+          if [ -f coverage-figure.json ]; then cp coverage-figure.json suite-results-artifact/; fi
+          exit $status
+
+      # After the gate, so the figure is in the artifact: upload-artifact keeps
+      # whatever exists when it runs, and the figure does not exist until the
+      # gate has run.
       - name: Keep the suite reports for the record
         if: always()
         uses: actions/upload-artifact@v7
@@ -273,16 +299,6 @@ jobs:
           path: suite-results-artifact/
           if-no-files-found: warn
           retention-days: 7
-
-      - name: Stop the fake relay
-        if: always()
-        run: sudo pkill -f fake_relay_serve.py || true
-
-      # Runs even when the tests failed: a report that is missing or partial is
-      # itself a failed gate, and the message says which file and which measure.
-      - name: Gate the fork's own code at 100
-        if: always()
-        run: python3 scripts/check-coverage.py fork-coverage.json
 
   record:
     name: Record the suite results
@@ -317,9 +333,10 @@ jobs:
             exit 1
           }
           cp suite-results/suite-results.json suite-results.json
+          cp suite-results/coverage-figure.json coverage-figure.json
           git config user.name irvan-putra
           git config user.email irvan.putra@gmail.com
-          git add suite-results.json
+          git add suite-results.json coverage-figure.json
           if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi
           git commit -q -m "chore: record this run's suite results"
           if git push -q; then echo pushed; exit 0; fi
@@ -327,8 +344,9 @@ jobs:
           # remote record, re-apply this run's point (the appender is idempotent
           # on the run id), push again.
           git fetch -q origin main
-          git checkout -q origin/main -- suite-results.json || true
+          git checkout -q origin/main -- suite-results.json coverage-figure.json || true
           python3 scripts/summarize_suites.py suite-results/junit --history suite-results.json
-          git add suite-results.json
+          cp suite-results/coverage-figure.json coverage-figure.json
+          git add suite-results.json coverage-figure.json
           git commit -q -m "chore: record this run's suite results" || true
           git push

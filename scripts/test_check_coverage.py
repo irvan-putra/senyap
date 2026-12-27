@@ -229,6 +229,37 @@ class Gate(unittest.TestCase):
         status, out, err = self.run_gate(document({"scripts/a.py": complete()}))
         self.assertEqual(status, 0, err)
 
+    def test_the_figure_can_be_written_for_the_run_to_record(self):
+        # The gate's numbers otherwise live only in the job log, and a log is not
+        # readable without a credential. This is the same figure, in a file.
+        with tempfile.TemporaryDirectory() as directory:
+            figure = Path(directory) / "coverage-figure.json"
+            status, _, err = self.run_gate(
+                document({"scripts/a.py": entry(statements=(9, 10)), "scripts/test_a.py": complete()}),
+                extra=("--write-figure", str(figure)),
+            )
+            self.assertEqual(status, 1)
+            written = json.loads(figure.read_text())
+        self.assertEqual(written["files_to_cover"], 1)
+        self.assertFalse(written["passed"])
+        self.assertEqual(written["measures"]["statements"], {"covered": 9, "total": 10, "percent": 90.0})
+        self.assertEqual(written["measures"]["branches"]["percent"], 100.0)
+        self.assertEqual(written["below_100"], [
+            {"path": "scripts/a.py", "measures": {"statements": {"covered": 9, "total": 10},
+                                                  "lines": {"covered": 12, "total": 13}}}
+        ])
+
+    def test_the_written_figure_says_when_the_gate_passed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            figure = Path(directory) / "coverage-figure.json"
+            status, _, err = self.run_gate(
+                document({"scripts/a.py": complete()}), extra=("--write-figure", str(figure))
+            )
+            self.assertEqual(status, 0, err)
+            written = json.loads(figure.read_text())
+        self.assertTrue(written["passed"])
+        self.assertEqual(written["below_100"], [])
+
     def test_a_missing_report_fails_loudly(self):
         status, _, err = self.run_gate(None)
         self.assertEqual(status, 2)
