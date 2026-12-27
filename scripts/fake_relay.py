@@ -104,6 +104,23 @@ class Store:
         with self.lock:
             self.watchers.setdefault(address, []).append(handler)
 
+    def announce(self, address: str, mailbox, kind: str, message=None, skip=None) -> None:
+        """Tell an address's connections about a change inside a mailbox.
+
+        Delivery has always done this, and only delivery did: a message that
+        arrives by COPY or MOVE, or a flag that changes, is the same news to a
+        client, and a client that is not told waits for it. A real server sends
+        these unsolicited responses to every connection that has the mailbox
+        open, so a fake one has to as well or every test written against it
+        learns the wrong thing about what the server reports.
+        """
+        with self.lock:
+            handlers = list(self.watchers.get(address, ()))
+        for handler in handlers:
+            if handler is skip:
+                continue
+            handler.announce(mailbox, kind, message)
+
     def idling(self, address: str) -> int:
         """How many of an address's connections are sitting in IDLE right now."""
         with self.lock:
@@ -616,6 +633,7 @@ class ImapHandler(socketserver.StreamRequestHandler):
                 message.flags = wanted
             if not silent:
                 self.send_fetch(tag, message, "FLAGS")
+            self.store.announce(self.account.address, self.selected, "flags", message, skip=self)
         self.send(f"{tag} OK STORE completed".encode())
 
     def uid_store(self, tag: str, rest: str) -> None:
@@ -637,6 +655,7 @@ class ImapHandler(socketserver.StreamRequestHandler):
                 message.flags = wanted
             if not silent:
                 self.send_fetch(tag, message, "FLAGS")
+            self.store.announce(self.account.address, self.selected, "flags", message, skip=self)
         self.send(f"{tag} OK UID STORE completed".encode())
 
     def do_search(self, tag: str, rest: str) -> None:
@@ -712,19 +731,83 @@ class ImapHandler(socketserver.StreamRequestHandler):
             self.send(f"{tag} BAD MOVE needs a sequence and a mailbox".encode())
             return
         sequence, name = match.group(1), match.group(2)
+        source = self.selected
         target = self.account.mailbox(name)
         messages = self.uid_messages(sequence) if by_uid else self.select_messages(sequence)
-        for message in list(messages):
-            self.selected.messages.remove(message)
-            target.add(message.raw, message.flags)
+        moved = []
+        for message in messages:
+            index = source.messages.index(message) + 1
+            moved.append((index, message.uid, target.add(message.raw, set(message.flags)).uid))
+        for index, _uid, _new_uid in sorted(moved, reverse=True):
+            source.messages.pop(index - 1)
+        if moved:
+            # RFC 4315: a server that advertises UIDPLUS reports the source and
+            # destination UIDs of what it moved, and RFC 6851: a MOVE answers
+            # with the EXPUNGE responses for the messages that left the mailbox.
+            self.send(
+                (
+                    "* OK [COPYUID %d %s %s] Moved"
+                    % (
+                        source.uidvalidity,
+                        ",".join(str(uid) for _index, uid, _new in sorted(moved, key=lambda row: row[1])),
+                        ",".join(str(new) for _index, _uid, new in sorted(moved, key=lambda row: row[2])),
+                    )
+                ).encode()
+            )
+            for index, _uid, _new_uid in sorted(moved, reverse=True):
+                self.send(f"* {index} EXPUNGE".encode())
         self.send(f"{tag} OK MOVE completed".encode())
+        if target is not source:
+            self.store.announce(self.account.address, target, "exists", skip=self)
+
+    def do_copy(self, tag: str, rest: str) -> None:
+        self.copy(tag, rest, by_uid=False)
+
+    def uid_copy(self, tag: str, rest: str) -> None:
+        self.copy(tag, rest, by_uid=True)
+
+    def copy(self, tag: str, rest: str, by_uid: bool) -> None:
+        """Copy messages into another mailbox, leaving the originals where they are."""
+        if not self.require_selected(tag):
+            return
+        match = re.match(r'(\S+)\s+"?([^"\s]+)"?', rest)
+        if not match:
+            self.send(f"{tag} BAD COPY needs a sequence and a mailbox".encode())
+            return
+        sequence, name = match.group(1), match.group(2)
+        source = self.selected
+        target = self.account.mailbox(name)
+        messages = self.uid_messages(sequence) if by_uid else self.select_messages(sequence)
+        copied = [(message.uid, target.add(message.raw, set(message.flags)).uid) for message in messages]
+        if copied:
+            self.send(
+                (
+                    "* OK [COPYUID %d %s %s] Copied"
+                    % (
+                        source.uidvalidity,
+                        ",".join(str(uid) for uid, _new in sorted(copied)),
+                        ",".join(str(new) for _uid, new in sorted(copied, key=lambda row: row[1])),
+                    )
+                ).encode()
+            )
+        self.send(f"{tag} OK COPY completed".encode())
+        self.store.announce(self.account.address, target, "exists", skip=self)
 
     def do_expunge(self, tag: str, rest: str) -> None:
         if not self.require_selected(tag):
             return
-        for message in list(self.selected.messages):
-            if "\\Deleted" in message.flags:
-                self.selected.messages.remove(message)
+        removed = [
+            (index, message)
+            for index, message in enumerate(self.selected.messages, 1)
+            if "\\Deleted" in message.flags
+        ]
+        for _index, message in removed:
+            self.selected.messages.remove(message)
+        # RFC 3501 7.4.1: one untagged response per message removed, and the
+        # numbers are the ones the client still holds, so they go out highest
+        # first or every number after the first one has already shifted.
+        for index, _message in sorted(removed, reverse=True):
+            self.send(f"* {index} EXPUNGE".encode())
         self.send(f"{tag} OK EXPUNGE completed".encode())
 
     def do_getmetadata(self, tag: str, rest: str) -> None:
@@ -748,11 +831,34 @@ class ImapHandler(socketserver.StreamRequestHandler):
         """
         if os.environ.get("FAKE_RELAY_VERBOSE"):
             print("NOTIFY", self.account.address if self.account else "?", "selected", bool(self.selected is mailbox), "idling", self.idling, flush=True)
-        if self.selected is mailbox:
+        self.announce(mailbox, "exists")
+
+    def announce(self, mailbox, kind: str, message=None) -> None:
+        """Send an unsolicited response about `mailbox`, if this connection has it open.
+
+        RFC 3501 allows these at any point in the session, and a client between
+        commands needs them as much as one sitting in IDLE: the numbering and
+        the flags it holds are only as good as what the server reports.
+        """
+        if self.selected is not mailbox:
+            return
+        if kind == "exists":
+            line = f"* {len(mailbox.messages)} EXISTS"
+        else:
             try:
-                self.send(f"* {len(mailbox.messages)} EXISTS".encode())
-            except OSError:
-                pass
+                index = mailbox.messages.index(message) + 1
+            except ValueError:
+                # The message left this mailbox before the news reached this
+                # connection; there is nothing to report about it.
+                return
+            line = (
+                f"* {index} FETCH (UID {message.uid} "
+                f"FLAGS ({' '.join(sorted(message.flags))}))"
+            )
+        try:
+            self.send(line.encode())
+        except OSError:
+            pass
 
     def do_idle(self, tag: str, rest: str) -> None:
         if not self.require_selected(tag):

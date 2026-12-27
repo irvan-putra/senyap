@@ -292,6 +292,67 @@ class RelayTest(unittest.TestCase):
         lines = self.conn.command("e2", "EXPUNGE")
         self.assertTrue(any("EXPUNGE" in line for line in lines))
 
+    def test_expunge_reports_each_message_it_removed(self):
+        # RFC 3501 7.4.1: a client numbers its messages by what the server
+        # reports, so an EXPUNGE with no untagged response leaves it holding a
+        # message the server has already dropped.
+        self.deliver("keep")
+        self.deliver("drop")
+        self.conn.command("ee1", "SELECT INBOX")
+        self.conn.command("ee2", "STORE 2 +FLAGS (\\Deleted)")
+        self.assertIn("* 2 EXPUNGE", self.conn.command("ee3", "EXPUNGE"))
+
+    def test_move_reports_the_new_uid_and_the_expunge(self):
+        # UIDPLUS and MOVE are advertised in CAPABILITY, so the responses they
+        # promise have to arrive: the new UID in the target and the removal
+        # from the source.
+        self.deliver()
+        self.conn.command("mv1", "SELECT INBOX")
+        self.conn.command("mv2", "CREATE Archive")
+        lines = self.conn.command("mv3", 'UID MOVE 1 "Archive"')
+        self.assertTrue(any(line.startswith("* OK [COPYUID 1 1 1]") for line in lines))
+        self.assertIn("* 1 EXPUNGE", lines)
+
+    def test_copy_leaves_the_original_and_reports_the_new_uid(self):
+        self.deliver()
+        self.conn.command("cp1", "SELECT INBOX")
+        self.conn.command("cp2", "CREATE Archive")
+        lines = self.conn.command("cp3", 'COPY 1 "Archive"')
+        self.assertTrue(any(line.startswith("* OK [COPYUID 1 1 1]") for line in lines))
+        self.assertEqual(len(self.relay.inbox(self.address).messages), 1)
+        archive = self.relay.store.account(self.address).mailbox("Archive")
+        self.assertEqual(len(archive.messages), 1)
+
+    def other_connection(self, mailbox=None):
+        """A second connection for the same account, optionally with a mailbox open."""
+        other = Connection(self.relay.imap_port)
+        self.addCleanup(other.close)
+        other.command("o1", f'LOGIN "{self.address}" "{self.password}"')
+        if mailbox is not None:
+            other.command("o2", f'SELECT "{mailbox}"')
+        return other
+
+    def test_a_move_tells_another_connection_that_the_mailbox_grew(self):
+        # A client idling on a mailbox hears about new mail from SMTP and used
+        # to hear nothing about a message that arrived by MOVE.
+        self.conn.command("mx1", "CREATE Archive")
+        other = self.other_connection("Archive")
+        self.deliver()
+        self.conn.command("mx2", "SELECT INBOX")
+        self.conn.command("mx3", 'UID MOVE 1 "Archive"')
+        self.assertEqual(other.read(), "* 1 EXISTS")
+
+    def test_a_flag_change_reaches_another_connection(self):
+        # Same for a flag: the other device's copy of the mailbox is stale until
+        # the server reports the change.
+        self.deliver()
+        other = self.other_connection("INBOX")
+        self.conn.command("fx1", "SELECT INBOX")
+        self.conn.command("fx2", "STORE 1 +FLAGS (\\Seen)")
+        line = other.read()
+        self.assertIn("* 1 FETCH", line)
+        self.assertIn("\\Seen", line)
+
     def test_expunge_keeps_the_messages_that_are_not_deleted(self):
         self.deliver("keep")
         self.deliver("drop")
