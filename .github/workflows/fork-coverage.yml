@@ -218,6 +218,7 @@ jobs:
           # --timeout so a test waiting on the relay cannot hold the job to its
           # own limit.
           status=0
+          mkdir -p "$RUNNER_TEMP/junit"
           # test_*.py, because that is what pytest collected when the whole directory was passed:
           # naming a file explicitly bypasses python_files, so *.py would have pulled in
           # stress_test_db.py and bench_test_setup.py, which upstream keeps out of the default run.
@@ -228,7 +229,8 @@ jobs:
             start=$SECONDS
             echo "::group::$module"
             if python3 -m coverage run --append --branch --source="$sources" \
-                -m pytest -p no:cacheprovider -q --timeout=120 "$module"; then
+                -m pytest -p no:cacheprovider -q --timeout=120 \
+                --junitxml="$RUNNER_TEMP/junit/$(echo "$module" | tr '/' '_').xml" "$module"; then
               echo "RESULT $(basename "$module"): passed in $((SECONDS - start))s"
             else
               echo "RESULT $(basename "$module"): FAILED in $((SECONDS - start))s"
@@ -242,6 +244,29 @@ jobs:
             exit 1
           fi
 
+      # What the suites learned goes into the job log, and the job log cannot be
+      # read without a credential: on 2026-12-27 `GET /actions/jobs/<id>/logs`
+      # answered 403 for this public repository, so a red run said "exit code 1"
+      # and nothing about which tests failed or how long a module took. Each
+      # module now writes a JUnit report and this step writes the same facts into
+      # the repository, where `suite-results.json` answers that question from git.
+      - name: Summarize the suites
+        if: always()
+        env:
+          FAKE_RELAY_DELAY_MS: ${{ inputs.relay_delay_ms || '0' }}
+        run: python3 scripts/summarize_suites.py "$RUNNER_TEMP/junit" --history suite-results.json
+
+      - name: Keep the suite reports for the record
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: suite-results
+          path: |
+            suite-results.json
+            ${{ runner.temp }}/junit/
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Stop the fake relay
         if: always()
         run: sudo pkill -f fake_relay_serve.py || true
@@ -251,3 +276,48 @@ jobs:
       - name: Gate the fork's own code at 100
         if: always()
         run: python3 scripts/check-coverage.py fork-coverage.json
+
+  record:
+    name: Record the suite results
+    needs: coverage
+    # always(): a red run is the one whose record matters most. Not on
+    # pull_request: a PR head is a merge commit in a detached checkout, so there
+    # is nothing to push to.
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # This job checks out with persist-credentials: false, so the token is
+          # pointed at origin for the record step only and is never written to a
+          # remote that outlives the job.
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: suite-results
+          path: suite-results
+      - name: Commit the record
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          FAKE_RELAY_DELAY_MS: ${{ inputs.relay_delay_ms || '0' }}
+        run: |
+          git config --local "url.https://x-access-token:${GITHUB_TOKEN}@github.com/.insteadOf" "https://github.com/"
+          test -d suite-results/junit || { echo "no JUnit reports came back, so nothing was recorded"; exit 1; }
+          cp suite-results/suite-results.json suite-results.json
+          git config user.name irvan-putra
+          git config user.email irvan.putra@gmail.com
+          git add suite-results.json
+          if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi
+          git commit -q -m "chore: record this run's suite results"
+          if git push -q; then echo pushed; exit 0; fi
+          # Two runs of the same commit can race for this one file; take the
+          # remote record, re-apply this run's point (the appender is idempotent
+          # on the run id), push again.
+          git fetch -q origin main
+          git checkout -q origin/main -- suite-results.json || true
+          python3 scripts/summarize_suites.py suite-results/junit --history suite-results.json
+          git add suite-results.json
+          git commit -q -m "chore: record this run's suite results" || true
+          git push
