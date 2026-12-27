@@ -180,15 +180,45 @@ class Main(unittest.TestCase):
         self.directory.cleanup()
 
     def run_main(self, *args, env=None):
+        # Both keys are always cleared, not only when a test passes env: a re-run
+        # of the workflow exports GITHUB_RUN_ATTEMPT=2 to every test in this file,
+        # and a test that named its own run id got the attempt appended and went
+        # red on the second attempt of a run - which is why the suite passed for
+        # as long as every run was a first attempt.
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             with mock.patch.dict(os.environ, env or {}, clear=False):
-                if env is not None:
-                    for key in ("GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT"):
-                        os.environ.pop(key, None)
-                    os.environ.update(env)
+                for key in ("GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT"):
+                    os.environ.pop(key, None)
+                os.environ.update(env or {})
                 status = coverage_point.main(["--history", str(self.history), *args])
         return status, out.getvalue(), err.getvalue()
+
+    def test_an_ambient_attempt_does_not_reach_a_test_that_passes_no_env(self):
+        # The guard for the helper itself: this file runs under attempt 2 whenever
+        # the workflow is re-run, and that attempt used to reach every test below.
+        with mock.patch.dict(os.environ, {"GITHUB_RUN_ATTEMPT": "2"}, clear=False):
+            status, out, _ = self.run_main(
+                "--lcov", self.write("lcov.info", LCOV), "--run-id", "11", "--now", "2026-01-01T00:00:00Z"
+            )
+        self.assertEqual(status, 0)
+        self.assertIn("recorded run 11 ", out)
+        self.assertEqual(json.loads(self.history.read_text())["points"][0]["run_id"], "11")
+
+    def test_an_explicit_run_id_still_carries_an_ambient_attempt(self):
+        # The rule the helper above isolates: the attempt is part of the key, so a
+        # re-run is a second point rather than a silent replacement of the first.
+        # Called without the helper's clearing so the ambient attempt is the input.
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            with mock.patch.dict(os.environ, {"GITHUB_RUN_ATTEMPT": "2"}, clear=False):
+                status = coverage_point.main(
+                    ["--history", str(self.history), "--lcov", self.write("lcov.info", LCOV),
+                     "--run-id", "11", "--now", "2026-01-01T00:00:00Z"]
+                )
+        self.assertEqual(status, 0)
+        self.assertIn("recorded run 11.2", out.getvalue())
+        self.assertEqual(json.loads(self.history.read_text())["points"][0]["run_id"], "11.2")
 
     def write(self, name, text):
         path = self.root / name
