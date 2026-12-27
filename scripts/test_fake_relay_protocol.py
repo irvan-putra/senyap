@@ -744,16 +744,30 @@ class SmtpTest(unittest.TestCase):
         self.assertIn("535", conn.read())
         conn.close()
 
-    def test_a_login_the_relay_has_never_seen_is_created_on_first_use(self):
+    def test_a_login_the_relay_has_never_seen_is_refused(self):
+        # An account exists because `POST /new` made it. A relay that creates one
+        # on first login accepts `TestOnlineConfigureFails`'s invalid user and
+        # password, so core's configure succeeds and the test waits forever for a
+        # failure that never comes - which is what run 52073492867's log shows.
         import base64
 
         address = "never-seen-before@_relay.test"
         conn = self.connect()
         token = base64.b64encode(f"\0{address}\0whatever".encode()).decode()
         conn.send(f"AUTH PLAIN {token}")
+        self.assertIn("535", conn.read())
+        conn.close()
+        self.assertNotIn(address, self.relay.store.accounts)
+
+    def test_a_login_ignores_the_case_of_the_address(self):
+        # `test_lowercase_address` configures an existing account with its
+        # address uppercased, and a real relay accepts that.
+        address, password = self.relay.new_account()
+        conn = self.connect()
+        token = base64.b64encode(f"\0{address.upper()}\0{password}".encode()).decode()
+        conn.send(f"AUTH PLAIN {token}")
         self.assertIn("235", conn.read())
         conn.close()
-        self.assertIn(address, self.relay.store.accounts)
 
     def test_the_smtp_log_names_the_connection_and_each_command(self):
         with mock.patch.dict(os.environ, {"FAKE_RELAY_VERBOSE": "1"}), \

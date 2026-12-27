@@ -115,18 +115,29 @@ class Store:
     def login(self, address: str, password: str = "") -> Account | None:
         """The account for these credentials, or None when they are refused.
 
-        An address the relay has not seen is created on first login, which is how
-        a test picks its own addresses. An address it knows needs its own
-        password: a wrong one is refused instead of quietly resetting the account,
-        which is what a real relay does and what core's configure error paths wait
-        for - `test_configure_error_msgs_wrong_pw` and
-        `TestOnlineConfigureFails` both expect an authentication failure.
+        An account exists here only because `POST /new` made it, which is how a
+        chatmail relay hands out addresses and how every test that configures
+        successfully gets one. Anything else is refused, and the relay log of run
+        52073492867 shows why that matters: `TestOnlineConfigureFails` logs in as
+        `ci-59jdm3@_relay.test` with the password `123` and as
+        `$ci-7pdv5c@_relay.test`, and a relay that creates an account on first
+        login accepts both, so core's configure succeeds and the test waits
+        forever for a failure that never comes.
+
+        The lookup ignores case: `test_lowercase_address` configures an existing
+        account with its address uppercased, which a real relay accepts.
         """
         with self.lock:
             account = self.accounts.get(address)
             if account is None:
-                account = self.accounts[address] = Account(address, password)
-            elif password and account.password and account.password != password:
+                lowered = address.lower()
+                for known, candidate in self.accounts.items():
+                    if known.lower() == lowered:
+                        account = candidate
+                        break
+            if account is None:
+                return None
+            if password and account.password and account.password != password:
                 return None
             return account
 
