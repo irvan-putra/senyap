@@ -4,10 +4,9 @@
 # so that syncing chatmail/core into this fork never conflicts with it.
 #
 # The gate is `scripts/check-coverage.py`: it fails the job unless lines,
-# branches, functions and regions (instructions) are all 100, for the total and
-# for the product-only figure, and its failure names each figure that is short.
-# Two figures because test code is covered by definition: the total alone would
-# stay green while product coverage rotted.
+# branches, functions and regions (instructions) are all 100, and its failure
+# names each measure that is short. Test code is not in it: what has to be
+# covered is the code, not the tests.
 #
 # The gate was added while coverage was far below 100, so this job is red on
 # purpose until the coverage work closes it. That is the point of the gate: the
@@ -122,7 +121,7 @@ jobs:
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Runs even when the tests failed: a missing or partial report is itself a
-      # failed gate, and the message says which figure is short rather than only
+      # failed gate, and the message says which measure is short rather than only
       # that the job is red.
       - name: Gate coverage at 100
         if: always()

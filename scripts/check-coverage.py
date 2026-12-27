@@ -25,12 +25,13 @@ branches are the arcs the tracer took. A function with no statements at all - an
 abstract method, a pluggy hook specification - has no body that could run, so it
 is complete by definition rather than a gap.
 
-Two figures, because they answer different questions:
-
-* `total` - every tracked file, the tests included. Test code is covered by
-  definition, so this figure alone would stay green while the code it tests
-  rotted.
-* `product-only` - the same measures with the test files removed.
+One figure, over every tracked file that is not a test file: the code that has
+to be covered. Test code is not in it, which is what the other forks' runners do
+as well - jacoco measures main sources, jest instruments what the tests load,
+Go's profile leaves `_test.go` out, and bayang's c8 excludes its test directory
+by name. A test file that is counted as code to cover measures the tests
+themselves, and upstream's test modules can only be "covered" by writing tests
+for tests.
 
 The gate fails when any figure is below 100 and names each figure, each file and
 each measure that is short, so the failure says what to write rather than only
@@ -63,7 +64,7 @@ LABELS = {
     "functions": "functions",
     "lines": "lines",
 }
-FIGURES = ("total", "product-only")
+FIGURES = ("coverage",)
 RUST_MEASURES = ("lines", "branches", "functions", "regions")
 RUST_FILE_ROWS = 20
 DEFAULT_REPORT = "fork-coverage.json"
@@ -149,16 +150,13 @@ def percent(covered: int, total: int) -> float:
 
 
 def figures(files: dict[str, dict]) -> dict[str, dict[str, tuple[int, int]]]:
-    """Both figures, each as measure -> (covered, total)."""
-    product = {path: entry for path, entry in files.items() if not is_test_file(path)}
-    return {
-        "total": figure(list(files.values())),
-        "product-only": figure(list(product.values())),
-    }
+    """The one figure: measure -> (covered, total) over the files that must be covered."""
+    covered = {path: entry for path, entry in files.items() if not is_test_file(path)}
+    return {"coverage": figure(list(covered.values()))}
 
 
 def rows(measured: dict[str, dict[str, tuple[int, int]]]) -> tuple[list[str], list[tuple]]:
-    """The eight table rows, and the rows that are below 100."""
+    """One row per measure, and the rows that are below 100."""
     lines = []
     short = []
     for name in FIGURES:
@@ -349,7 +347,9 @@ def main(argv: list[str]) -> int:
         print(f"fork coverage gate: {path} is not a coverage.py JSON report: {error}", file=sys.stderr)
         return 2
 
-    unmeasured = [name for name in tracked if name not in files]
+    # Test files are not code to cover, so a test module the run did not measure
+    # is not a gap. Everything else must be in the report.
+    unmeasured = [name for name in tracked if not is_test_file(name) and name not in files]
     if unmeasured:
         print(
             "fork coverage gate: these files are tracked but the run did not measure them, "
@@ -365,18 +365,18 @@ def main(argv: list[str]) -> int:
         )
         return 2
 
-    measured_files = {name: files[name] for name in tracked}
+    measured_files = {name: files[name] for name in tracked if not is_test_file(name)}
     measured = figures(measured_files)
     lines, short = rows(measured)
-    print(f"fork coverage gate: {len(measured_files)} tracked files, {path}")
+    print(f"fork coverage gate: {len(measured_files)} files to cover, {path}")
     print("\n".join(lines))
     print()
 
     if not short:
-        print("fork coverage gate: all eight figures are 100")
+        print("fork coverage gate: every measure is 100")
         return 0
 
-    print(f"fork coverage gate: {len(short)} of 8 figures are below 100", file=sys.stderr)
+    print(f"fork coverage gate: {len(short)} of {len(MEASURES)} measures are below 100", file=sys.stderr)
     for name, measure, value, covered, total in short:
         print(
             f"  {name:<12} {LABELS[measure]:<12} {value:7.2f}%  {total - covered} of {total} uncovered",
@@ -386,9 +386,9 @@ def main(argv: list[str]) -> int:
     print("\nFiles below 100:", file=sys.stderr)
     print("\n".join(detail), file=sys.stderr)
     print(
-        "\nEvery figure must be 100: the total and the product-only figure, on statements, "
-        "branches, functions and lines. Cover the code, or delete it when it is dead; do not "
-        "lower the gate.",
+        "\nEvery measure must be 100 on every tracked file that is not a test file: "
+        "statements, branches, functions and lines. Cover the code, or delete it when it is "
+        "dead; do not lower the gate.",
         file=sys.stderr,
     )
     return 1

@@ -38,10 +38,10 @@ is not upstream, and it must not behave like it. Read this file before you chang
 - `.github/workflows/fork-coverage.yml` - every Python file in the repository under
   `coverage.py`, gated at 100. `scripts/check-coverage.py` is the gate: it takes its file list
   from `git ls-files '*.py'`, so Delta Chat's client files are in scope beside the fork's own
-  scripts, and fails unless statements, branches, functions and lines are all 100 for the total
-  and for the product-only figure (test files removed), naming each figure, file and measure that
-  is short. A tracked file the run did not measure at all fails it too: a gap is reported, not
-  exempted. `scripts/test_check_coverage.py` tests the gate itself, because a gate that silently
+  scripts, and fails unless statements, branches, functions and lines are all 100, naming each
+  file and measure that is short. Test files are not in the measured set: test code is not code to
+  cover, which is what the other forks' runners do too. A tracked file that is not a test file and
+  that the run did not measure at all fails it: a gap is reported, not exempted. `scripts/test_check_coverage.py` tests the gate itself, because a gate that silently
   passes is worse than no gate.
 - upstream's `.github/workflows/ci.yml` - format, clippy, docs, typos and the test suites.
 
@@ -82,7 +82,7 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | `scripts/wheel-rpc-server.py` | one line: the `x86_64-android` tag (`android_21_x86_64`) | saku builds the server for x86_64-android, so the release carries that wheel beside the arm64 one |
 | `.github/workflows/android-wheel.yml` | new workflow | builds `deltachat-rpc-server` for `aarch64-linux-android` with the NDK and attaches the wheel and its sha256 to a hand-made release, so a consumer can pin the URL and the hash without a PyPI project of the fork's own |
 | `ci/requirements.txt` | new file | pins the `deltachat-rpc-server` binary the relay test drives, by hash, so a changed wheel cannot arrive unnoticed |
-| `.github/workflows/fork-coverage.yml` | new workflow | runs the fork's tests and Delta Chat's own suites under `coverage.py` and gates every Python file at 100 on statements, branches, functions and lines, for the total and the product-only figure; the suites run without `-x` so every module executes and the total measures the code rather than where the run stopped |
+| `.github/workflows/fork-coverage.yml` | new workflow | runs the fork's tests and Delta Chat's own suites under `coverage.py` and gates every tracked Python file that is not a test file at 100 on statements, branches, functions and lines; the suites run without `-x` so every module executes and the total measures the code rather than where the run stopped |
 | `scripts/check-coverage.py` | new script | the gate: every tracked Python file at 100 on all four measures for both figures, naming each figure, file and measure that is short, and failing on a tracked file the run did not measure; a function with no statements (an abstract method, a pluggy hook specification) is complete by definition, because no line of it could ever run; it also reads cargo-llvm-cov's summary for the Rust workspace, naming lines, branches, functions and regions, and failing when the report did not collect one of them |
 | `scripts/test_check_coverage.py` | new script | tests for the coverage gate |
 | `.github/workflows/event-types.yml` | new workflow | runs `scripts/check-event-types.py` on every push |

@@ -1,7 +1,9 @@
 name: Fork coverage
 
-# Every Python file in the repository, gated at 100 on statements, branches,
-# functions and lines, for the total and for the product-only figure.
+# Every tracked Python file that is not a test file, gated at 100 on statements,
+# branches, functions and lines. One figure, the same shape the other forks gate:
+# test modules are not code to cover, and jacoco, jest, Go's profile and bayang's
+# c8 all leave them out the same way.
 #
 # Delta Chat's own client files are in scope, not only the fork's scripts: the
 # fork's test drives the client through a fake relay instead of a real one, so
@@ -27,8 +29,8 @@ name: Fork coverage
 #
 # Red from the first run on purpose. Most of this repository has no Python test
 # yet, and a gate added only once it can pass hides the gap for exactly as long as
-# the work takes; the failure names each figure, each file and each measure that is
-# short, so the red run says what to write.
+# the work takes; the failure names each file and each measure that is short, so the
+# red run says what to write.
 
 on:
   push:
@@ -245,7 +247,7 @@ jobs:
         run: sudo pkill -f fake_relay_serve.py || true
 
       # Runs even when the tests failed: a report that is missing or partial is
-      # itself a failed gate, and the message says which figure and which file.
+      # itself a failed gate, and the message says which file and which measure.
       - name: Gate the fork's own code at 100
         if: always()
         run: python3 scripts/check-coverage.py fork-coverage.json

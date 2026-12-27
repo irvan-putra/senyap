@@ -143,23 +143,26 @@ class Measures(unittest.TestCase):
         self.assertEqual(check_coverage.percent(0, 0), 100.0)
         self.assertEqual(check_coverage.percent(1, 4), 25.0)
 
-    def test_figures_are_summed_and_split(self):
+    def test_the_figure_leaves_test_files_out(self):
+        # Test code is not code to cover: the figure sums the files that are,
+        # and a half-executed test module does not move it.
         files = {
             "scripts/a.py": entry(statements=(4, 8)),
-            "scripts/test_a.py": entry(statements=(8, 8)),
+            "scripts/test_a.py": entry(statements=(2, 8)),
         }
         measured = check_coverage.figures(files)
-        self.assertEqual(measured["total"]["statements"], (12, 16))
-        self.assertEqual(measured["product-only"]["statements"], (4, 8))
+        self.assertEqual(list(measured), ["coverage"])
+        self.assertEqual(measured["coverage"]["statements"], (4, 8))
 
 
 class Rows(unittest.TestCase):
-    def test_every_figure_is_listed(self):
+    def test_every_measure_is_listed(self):
         lines, short = check_coverage.rows(check_coverage.figures({"scripts/a.py": complete()}))
-        self.assertEqual(len(lines), 8)
+        self.assertEqual(len(lines), 4)
         self.assertEqual(short, [])
-        self.assertIn("total        statements", lines[0])
-        self.assertIn("product-only lines", lines[7])
+        self.assertIn("coverage", lines[0])
+        self.assertIn("statements", lines[0])
+        self.assertIn("lines", lines[3])
 
     def test_per_file_rows_only_name_files_below_100(self):
         files = {
@@ -191,37 +194,40 @@ class Gate(unittest.TestCase):
                 status = check_coverage.main(["check-coverage.py", str(path), *extra])
         return status, out.getvalue(), err.getvalue()
 
-    def test_all_eight_at_100_passes(self):
+    def test_every_measure_at_100_passes(self):
         status, out, err = self.run_gate(
             document({"scripts/a.py": complete(), "scripts/test_a.py": complete()})
         )
         self.assertEqual(status, 0, err)
-        self.assertIn("all eight figures are 100", out)
+        self.assertIn("every measure is 100", out)
 
     def test_a_short_measure_fails_and_is_named(self):
         status, _, err = self.run_gate(
             document({"scripts/a.py": entry(statements=(9, 10)), "scripts/test_a.py": complete()})
         )
         self.assertEqual(status, 1)
-        self.assertIn("4 of 8 figures are below 100", err)
-        self.assertIn("product-only statements", err)
+        self.assertIn("2 of 4 measures are below 100", err)
         self.assertIn("1 of 10 uncovered", err)
 
-    def test_the_product_figure_is_judged_apart_from_the_total(self):
-        # Test files are covered by definition, so a gap in one product file
-        # shows up smaller in the total than in the product-only figure, and the
-        # failure names both.
-        files = {"scripts/a.py": entry(branches=(7, 8)), "scripts/test_a.py": complete()}
-        status, _, err = self.run_gate(document(files))
-        self.assertEqual(status, 1)
-        self.assertIn("total        branches", err)
-        self.assertIn("product-only branches", err)
+    def test_a_test_file_below_100_does_not_fail(self):
+        # A test module the run left half executed is not a gap in the code it
+        # tests, so it does not reach the figure or the gate.
+        files = {"scripts/a.py": complete(), "scripts/test_a.py": entry(branches=(1, 8))}
+        status, out, err = self.run_gate(document(files))
+        self.assertEqual(status, 0, err)
+        self.assertIn("every measure is 100", out)
 
     def test_a_file_the_run_did_not_measure_fails(self):
+        check_coverage.tracked_python = lambda: ["scripts/a.py", "scripts/b.py", "scripts/test_a.py"]
         status, _, err = self.run_gate(document({"scripts/a.py": complete()}))
         self.assertEqual(status, 2)
         self.assertIn("did not measure them", err)
-        self.assertIn("scripts/test_a.py", err)
+        self.assertIn("scripts/b.py", err)
+        self.assertNotIn("scripts/test_a.py", err)
+
+    def test_a_test_file_the_run_did_not_measure_is_not_a_gap(self):
+        status, out, err = self.run_gate(document({"scripts/a.py": complete()}))
+        self.assertEqual(status, 0, err)
 
     def test_a_missing_report_fails_loudly(self):
         status, _, err = self.run_gate(None)
