@@ -36,32 +36,28 @@ at 0 ms and one at 50 ms, and the same assertion each time:
 | 52073488789 | `7df14b3` | 0 ms | 82.5 s, 1 of 19 failed | failed in 2.006 s, `assert 2 == 1` |
 | 52073492867 | `7df14b3` | 50 ms | 109.4 s, 1 of 19 failed | failed in 1.827 s, `assert 2 == 1` |
 
-## What the code does, as far as reading it goes
+## Where to look
 
-Read, not observed: I did not watch the interleaving, and the shape below is what the code allows
-rather than something I have caught in the act.
+Read, not observed: I have not instrumented core, so this is where the guards are
+rather than a claim about which one fails.
 
-- `MsgId::download_full` (`src/download.rs:63`) sets the message to `InProgress` and inserts one
-  row into `download`, keyed on `rfc724_mid`, which is that table's `PRIMARY KEY`
-  (`src/sql/migrations.rs:2307`).
-- `download_msgs` (`src/download.rs:273`) walks that table, takes `fetch_msgs_mutex` per mid
-  (`:283`), re-checks that the row is still there, fetches, and deletes the row (`:306`).
-- `download_known_post_messages_without_pre_message` (`:346`) skips a mid whose message already
-  exists (`:363`).
-- The prefetch in `src/imap.rs` is the other way in: a post-message over the limit goes to
-  `download_later` (`:674`), and the same prefetch then inserts it with
-  `INSERT OR IGNORE INTO download (rfc724_mid, msg_id) VALUES (?,0)` (`:780`). That insert is not
-  under `fetch_msgs_mutex`, and the decision above it (`prefetch_should_download`, `:1553`, which
-  asks `rfc724_mid_fetch_tried`, `src/message.rs:2199`) is a read of the message's state taken
-  earlier in the same prefetch.
+- `MsgId::download_full` (`src/download.rs:63`) sets the message to `InProgress`
+  and inserts one row into `download`, keyed on `rfc724_mid`, which is that
+  table's `PRIMARY KEY` (`src/sql/migrations.rs:2307`).
+- `download_msgs` (`src/download.rs:273`) walks that table, takes
+  `fetch_msgs_mutex` per mid (`:283`), re-checks that the row is still there,
+  fetches, and deletes the row (`:306`).
+- `download_known_post_messages_without_pre_message` (`:346`) skips a mid whose
+  message already exists (`:363`).
+- The prefetch in `src/imap.rs` is the other way in: a post-message over the
+  limit goes to `download_later` (`:674`), and the same prefetch inserts it with
+  `INSERT OR IGNORE INTO download (rfc724_mid, msg_id) VALUES (?,0)` (`:780`),
+  outside `fetch_msgs_mutex`.
 
-So a transport that queued the message before the other transport's fetch finished can put the row
-back after that fetch deleted it, and its own `download_msgs` then finds a row and downloads the
-same message a second time. A log line in `download_msgs` when it takes the lock would confirm
-that in one run, or kill it.
-
-If that is the shape, closing it is either re-reading the message's download state inside the
-lock, before the fetch, or inserting the row under the lock the downloader takes.
+One of those lets a second download through. Telling which needs a log line in
+`download_msgs` where it takes the lock, and that needs a server built from the
+tree rather than the released binary the suite runs, so I have left it at naming
+the places instead of guessing between them.
 
 ## Provenance
 
@@ -69,6 +65,12 @@ Found by running upstream's Python suite, unmodified, in this fork's CI against 
 (`scripts/fake_relay.py`). The report above does not lean on that relay: it is upstream's own
 test, its own assertion and its own INFO events, and the two-transport setup is the one the test
 builds itself.
+
+One thing from that run's relay log belongs here rather than above, because it is our relay that
+recorded it: two connections of one account full-fetch the same message with both fetches in
+flight at once, rather than one after the other. That is why the queueing path above is the less
+likely of the two. I cannot bind that block to this test from a 3000-line log with no test names,
+so it is a lead for whoever adds the log line, not evidence.
 
 It goes upstream rather than into this fork. No line of the fork's Rust tree changes for it, and
 AGENTS.md rule 1 is that no agent contacts upstream, so whether this is sent, and where, is
