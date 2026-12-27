@@ -339,25 +339,35 @@ jobs:
             ls -R suite-results || true
             exit 1
           }
-          cp suite-results/suite-results.json suite-results.json
-          cp suite-results/coverage-figure.json coverage-figure.json
-          if [ -f suite-results/relay-log.txt ]; then cp suite-results/relay-log.txt relay-log.txt; fi
           git config user.name irvan-putra
           git config user.email irvan.putra@gmail.com
-          git add suite-results.json coverage-figure.json
-          if [ -f relay-log.txt ]; then git add relay-log.txt; fi
-          if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi
-          git commit -q -m "chore: record this run's suite results"
-          if git push -q; then echo pushed; exit 0; fi
-          # Two runs of the same commit can race for this one file; take the
-          # remote record, re-apply this run's point (the appender is idempotent
-          # on the run id), push again.
-          git fetch -q origin main
-          git checkout -q origin/main -- suite-results.json coverage-figure.json relay-log.txt || true
-          python3 scripts/summarize_suites.py suite-results/junit --history suite-results.json
-          cp suite-results/coverage-figure.json coverage-figure.json
-          if [ -f suite-results/relay-log.txt ]; then cp suite-results/relay-log.txt relay-log.txt; fi
-          git add suite-results.json coverage-figure.json
-          if [ -f relay-log.txt ]; then git add relay-log.txt; fi
-          git commit -q -m "chore: record this run's suite results" || true
-          git push
+          # The record is written against the remote's head, never against the tree this run
+          # checked out. Two runs of the same commit race for these files, and a commit made on
+          # the checkout's parent is rejected on every retry because the branch never moves: the
+          # old retry fetched origin/main and restored the files but left the branch behind, so
+          # the second push was rejected as non-fast-forward and the suite record, the gate figure
+          # and the relay log were computed and thrown away (run 52049456554, 2026-12-27).
+          #
+          # Each attempt resets onto origin/main and re-applies this run's files; the appender is
+          # idempotent on the run id, so an attempt after a push that did land records nothing
+          # twice. The sources live in suite-results/, which the artifact download left untracked,
+          # so the reset does not lose them. Exits non-zero only when every attempt was rejected.
+          attempt=1
+          while :; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            cp suite-results/suite-results.json suite-results.json
+            cp suite-results/coverage-figure.json coverage-figure.json
+            if [ -f suite-results/relay-log.txt ]; then cp suite-results/relay-log.txt relay-log.txt; fi
+            python3 scripts/summarize_suites.py suite-results/junit --history suite-results.json
+            git add suite-results.json coverage-figure.json
+            if [ -f relay-log.txt ]; then git add relay-log.txt; fi
+            if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi
+            git commit -q -m "chore: record this run's suite results"
+            if git push -q; then echo "pushed this run's record (attempt $attempt)"; exit 0; fi
+            if [ "$attempt" -ge 5 ]; then
+              echo "no record was pushed: $attempt attempts were rejected" >&2
+              exit 1
+            fi
+            attempt=$((attempt+1))
+          done
