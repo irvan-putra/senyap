@@ -1,15 +1,17 @@
 {
+ "run_id": "52073488789",
+ "sha": "7df14b3",
  "files_to_cover": 51,
  "measures": {
   "statements": {
-   "covered": 5544,
-   "total": 5545,
+   "covered": 5545,
+   "total": 5546,
    "percent": 99.98
   },
   "branches": {
-   "covered": 1438,
+   "covered": 1439,
    "total": 1448,
-   "percent": 99.31
+   "percent": 99.38
   },
   "functions": {
    "covered": 886,
@@ -17,8 +19,8 @@
    "percent": 100.0
   },
   "lines": {
-   "covered": 5544,
-   "total": 5545,
+   "covered": 5545,
+   "total": 5546,
    "percent": 99.98
   }
  },
@@ -29,15 +31,6 @@
     "branches": {
      "covered": 28,
      "total": 36
-    }
-   }
-  },
-  {
-   "path": "scripts/check-coverage.py",
-   "measures": {
-    "branches": {
-     "covered": 105,
-     "total": 106
     }
    }
   },
