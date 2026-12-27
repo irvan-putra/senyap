@@ -266,8 +266,7 @@ class ImapHandler(socketserver.StreamRequestHandler):
         # client asks for TLS; one on the TLS port already is.
         self.tls = not getattr(self.server, "starttls", False)
         self.tag = f"{self.server.next_connection():03d}"
-        if getattr(self, "greet", True):
-            self.send(b"* OK fake relay ready")
+        self.send(b"* OK fake relay ready")
         while True:
             line = self.next_line()
             if not line:
@@ -292,9 +291,6 @@ class ImapHandler(socketserver.StreamRequestHandler):
 
     def next_line(self) -> bytes:
         """The next line the client sent, or b"" at end of stream."""
-        prefetched = getattr(self, "prefetched", None)
-        if prefetched:
-            return prefetched.pop(0)
         return self.rfile.readline()
 
     def parse(self, line: bytes):
@@ -777,14 +773,12 @@ class SmtpHandler(socketserver.StreamRequestHandler):
         self.tag = f"s{self.server.next_connection():03d}"
         if os.environ.get("FAKE_RELAY_VERBOSE"):
             print(f"SMTP[{self.tag}] connection", flush=True)
-        if getattr(self, "greet", True):
-            self.send(b"220 fake relay ESMTP")
+        self.send(b"220 fake relay ESMTP")
         sender = None
         recipients: list[str] = []
         self.account = None
         while True:
-            prefetched = getattr(self, "prefetched", None)
-            line = prefetched.pop(0) if prefetched else self.rfile.readline()
+            line = self.rfile.readline()
             if not line:
                 return
             command = line.strip().decode(errors="replace")
@@ -901,7 +895,7 @@ class NewAccountHandler(socketserver.BaseRequestHandler):
     def handle(self) -> None:
         # The multiplexer on 443 reads the start of the request to tell HTTP from
         # the mail protocols, and hands those bytes over rather than dropping them.
-        data = getattr(self, "prefetched", b"")
+        data = b""
         while b"\r\n\r\n" not in data:
             chunk = self.request.recv(4096)
             if not chunk:
