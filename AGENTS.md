@@ -156,6 +156,7 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | `deltachat-rpc-client/src/deltachat_rpc_client/const.py` | three `EventType` members: `PinnedMessagesChanged`, `EventChannelOverflow`, `IncomingWebxdcNotify` | the server sends these events and the client raised `ValueError` on each |
 | `README.md` | fork header above upstream's text | says what this fork is |
 | `AI-DECLARATION.md` | new file | disclosure that the repository was built with AI assistance |
+| `upstream-reports/duplicate-post-message-download.md` | new file | a bug report for upstream, kept here because rule 1 leaves sending it to Irvan: core downloads a post-message available on two transports in full once per transport, upstream's own `test_post_msg_downloaded_once` fails on it at 0 ms and at 50 ms alike, and nothing in this fork's Rust tree changes for it - it goes upstream rather than becoming a local patch |
 | repository setting | upstream's `jsonrpc.yml` disabled | it configures real accounts on a chatmail relay, and the fork has none |
 | repository setting | `upload-docs.yml` disabled | it rsyncs to the `delta.chat` documentation hosts on every push |
 | repository setting | `deltachat-rpc-server.yml` disabled | on a published release it publishes to PyPI and npm and uploads release assets |
