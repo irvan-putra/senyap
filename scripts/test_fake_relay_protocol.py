@@ -984,6 +984,30 @@ class StartTls(unittest.TestCase):
         self.assertIn("503 5.5.1 already using TLS", conn.read())
 
 
+class RequestHeadTests(unittest.TestCase):
+    """The account endpoint's own read loop, without a socket under it.
+
+    A connection that closes mid-request reaches the handler's EOF arm or a
+    reset depending on the platform, so the arm is covered here with a transport
+    that simply ends: the handler returns instead of writing a response or
+    holding the connection open.
+    """
+
+    def test_a_request_head_that_ends_early_returns(self):
+        class Transport:
+            def __init__(self, chunks):
+                self.chunks = list(chunks)
+
+            def recv(self, size):
+                return self.chunks.pop(0) if self.chunks else b""
+
+        class Server:
+            relay = mock.Mock()
+
+        transport = Transport([b"GET /mail/config-v1.1.xml HTTP/1.1\r\nHost: x"])
+        fake_relay.NewAccountHandler(transport, ("127.0.0.1", 0), Server())
+
+
 class Multiplexed443(unittest.TestCase):
     """Port 443 answers the account endpoint, IMAP and SMTP on one socket.
 
@@ -1054,17 +1078,18 @@ class Multiplexed443(unittest.TestCase):
         self.assertTrue(reader.readline().decode().startswith("221 "))
         sock.close()
 
-    def test_a_request_head_that_ends_early_is_dropped(self):
-        # Half a request head and then a close: the endpoint reads to EOF and
-        # returns rather than holding a handler open on a socket that will never
-        # speak again. The bytes go first, because a client that closes straight
-        # after the handshake races the handler and the handler may never start.
+    def test_a_request_head_that_ends_early_leaves_the_relay_serving(self):
+        # Half a request head and then a close: the connection is dropped and the
+        # relay goes on answering. What the handler does at that EOF is covered
+        # directly by RequestHeadTests below, because whether a close here
+        # arrives as a FIN or a reset depends on the platform and on whether the
+        # TLS session tickets were read, and a test that only sometimes reaches
+        # the arm is worse than none.
         sock, _reader = self.tls()
+        self.addCleanup(sock.close)
         sock.sendall(b"GET /mail/config-v1.1.xml HTTP/1.1\r\nHost: x")
         sock.close()
         time.sleep(0.2)
-        # The relay is still serving: a complete request after the half one is
-        # answered normally.
         sock, reader = self.tls()
         self.addCleanup(sock.close)
         sock.sendall(
