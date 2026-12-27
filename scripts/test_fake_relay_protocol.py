@@ -246,10 +246,6 @@ class RelayTest(unittest.TestCase):
         lines = self.conn.command("s2", "STATUS INBOX (MESSAGES)")
         self.assertIn("* STATUS", lines[0])
 
-    def test_a_missing_uid_is_not_found(self):
-        mailbox = self.relay.inbox(self.address)
-        self.assertIsNone(mailbox.find(99))
-
     def test_a_delivery_without_envelope_uses_the_headers(self):
         self.relay.store.deliver(
             f"To: {self.address}\r\nSubject: header only\r\n\r\nbody\r\n".encode()

@@ -68,13 +68,6 @@ class Mailbox:
         self.messages.append(message)
         return message
 
-    def find(self, uid: int) -> Message | None:
-        for message in self.messages:
-            if message.uid == uid:
-                return message
-        return None
-
-
 class Account:
     def __init__(self, address: str, password: str) -> None:
         self.address = address
