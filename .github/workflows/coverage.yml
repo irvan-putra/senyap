@@ -56,7 +56,7 @@ jobs:
       # run first and fast: a broken gate that silently passes is worse than no
       # gate, and this step fails in seconds instead of after the build.
       - name: Test the coverage gate
-        run: python3 scripts/test_check_coverage.py
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
 
       - name: Install Rust with llvm-tools
         run: |
