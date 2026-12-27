@@ -399,7 +399,7 @@ jobs:
             echo "no JUnit reports came back, so nothing was recorded. What did arrive:"
             ls -R suite-results || true
             exit 1
-          }
+          fi
           git config user.name irvan-putra
           git config user.email irvan.putra@gmail.com
           # The record is written against the remote's head, never against the tree this run
