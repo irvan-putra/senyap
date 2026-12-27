@@ -2816,23 +2816,23 @@
    ]
   },
   {
-   "run_id": "52163429685",
-   "run_at": "2026-12-27T20:38:32Z",
-   "sha": "017ac49",
+   "run_id": "52164703391",
+   "run_at": "2026-12-27T20:50:21Z",
+   "sha": "d5d5fcd",
    "relay_delay_ms": 0,
    "totals": {
     "tests": 256,
-    "passed": 236,
-    "failed": 11,
+    "passed": 235,
+    "failed": 12,
     "errors": 0,
     "skipped": 9,
-    "time": 1741.12
+    "time": 1833.66
    },
    "modules": [
     {
      "module": "deltachat-rpc-client_tests_test_account_events.py",
      "result": "passed",
-     "time": 0.274,
+     "time": 0.277,
      "tests": 1,
      "passed": 1,
      "failed": 0,
@@ -2842,7 +2842,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_calls.py",
      "result": "passed",
-     "time": 5.659,
+     "time": 5.555,
      "tests": 7,
      "passed": 7,
      "failed": 0,
@@ -2852,7 +2852,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_chatlist_events.py",
      "result": "FAILED",
-     "time": 124.192,
+     "time": 124.347,
      "tests": 5,
      "passed": 4,
      "failed": 1,
@@ -2862,7 +2862,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_cross_core.py",
      "result": "FAILED",
-     "time": 281.263,
+     "time": 282.322,
      "tests": 16,
      "passed": 14,
      "failed": 2,
@@ -2872,7 +2872,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_folders.py",
      "result": "passed",
-     "time": 4.984,
+     "time": 5.02,
      "tests": 3,
      "passed": 3,
      "failed": 0,
@@ -2882,7 +2882,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_iroh_webxdc.py",
      "result": "passed",
-     "time": 0.062,
+     "time": 0.063,
      "tests": 7,
      "passed": 0,
      "failed": 0,
@@ -2892,7 +2892,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_location.py",
      "result": "passed",
-     "time": 0.776,
+     "time": 0.793,
      "tests": 2,
      "passed": 2,
      "failed": 0,
@@ -2902,7 +2902,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_memory.py",
      "result": "FAILED",
-     "time": 4.518,
+     "time": 4.386,
      "tests": 1,
      "passed": 0,
      "failed": 1,
@@ -2912,7 +2912,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_multidevice.py",
      "result": "passed",
-     "time": 34.875,
+     "time": 34.988,
      "tests": 4,
      "passed": 4,
      "failed": 0,
@@ -2922,7 +2922,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_multitransport.py",
      "result": "FAILED",
-     "time": 82.537,
+     "time": 54.574,
      "tests": 19,
      "passed": 18,
      "failed": 1,
@@ -2932,17 +2932,17 @@
     {
      "module": "deltachat-rpc-client_tests_test_securejoin.py",
      "result": "FAILED",
-     "time": 328.319,
+     "time": 416.599,
      "tests": 16,
-     "passed": 13,
-     "failed": 2,
+     "passed": 12,
+     "failed": 3,
      "errors": 0,
      "skipped": 1
     },
     {
      "module": "deltachat-rpc-client_tests_test_something.py",
      "result": "FAILED",
-     "time": 526.281,
+     "time": 557.369,
      "tests": 57,
      "passed": 55,
      "failed": 2,
@@ -2952,7 +2952,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_sql_schema_docs.py",
      "result": "passed",
-     "time": 0.148,
+     "time": 0.161,
      "tests": 2,
      "passed": 2,
      "failed": 0,
@@ -2962,7 +2962,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_vcard.py",
      "result": "passed",
-     "time": 0.997,
+     "time": 1.031,
      "tests": 1,
      "passed": 1,
      "failed": 0,
@@ -2972,7 +2972,7 @@
     {
      "module": "deltachat-rpc-client_tests_test_webxdc.py",
      "result": "passed",
-     "time": 3.657,
+     "time": 3.701,
      "tests": 2,
      "passed": 2,
      "failed": 0,
@@ -2982,7 +2982,7 @@
     {
      "module": "python_tests_test_0_complex_or_slow.py",
      "result": "FAILED",
-     "time": 256.347,
+     "time": 256.367,
      "tests": 6,
      "passed": 4,
      "failed": 2,
@@ -2992,7 +2992,7 @@
     {
      "module": "python_tests_test_1_online.py",
      "result": "passed",
-     "time": 77.333,
+     "time": 77.245,
      "tests": 42,
      "passed": 42,
      "failed": 0,
@@ -3002,7 +3002,7 @@
     {
      "module": "python_tests_test_3_offline.py",
      "result": "passed",
-     "time": 8.148,
+     "time": 8.096,
      "tests": 51,
      "passed": 50,
      "failed": 0,
@@ -3012,7 +3012,7 @@
     {
      "module": "python_tests_test_4_lowlevel.py",
      "result": "passed",
-     "time": 0.747,
+     "time": 0.767,
      "tests": 14,
      "passed": 14,
      "failed": 0,
@@ -3025,7 +3025,7 @@
      "module": "deltachat-rpc-client_tests_test_chatlist_events.py",
      "test": "deltachat-rpc-client_tests_test_chatlist_events.py::test_multidevice_sync_chat",
      "outcome": "failed",
-     "time": 120.02,
+     "time": 120.051,
      "timed_out": false,
      "message": "Failed: Timeout (>120.0s) from pytest-timeout. ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py:359: Failed"
     },
@@ -3041,7 +3041,7 @@
      "module": "deltachat-rpc-client_tests_test_cross_core.py",
      "test": "deltachat-rpc-client_tests_test_cross_core.py::test_upgrade_keeps_unencrypted_msgs_on_server",
      "outcome": "failed",
-     "time": 120.007,
+     "time": 120.008,
      "timed_out": false,
      "message": "Failed: Timeout (>120.0s) from pytest-timeout. ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py:359: Failed"
     },
@@ -3049,15 +3049,15 @@
      "module": "deltachat-rpc-client_tests_test_memory.py",
      "test": "deltachat-rpc-client_tests_test_memory.py::test_attachment_memory_is_returned",
      "outcome": "failed",
-     "time": 4.449,
+     "time": 4.318,
      "timed_out": false,
-     "message": "AssertionError: the server kept 66 MiB after two 20 MiB attachments\nassert 66 < 64 ... deltachat-rpc-client/tests/test_memory.py:33: AssertionError"
+     "message": "AssertionError: the server kept 70 MiB after two 20 MiB attachments\nassert 70 < 64 ... deltachat-rpc-client/tests/test_memory.py:33: AssertionError"
     },
     {
      "module": "deltachat-rpc-client_tests_test_multitransport.py",
      "test": "deltachat-rpc-client_tests_test_multitransport.py::test_post_msg_downloaded_once",
      "outcome": "failed",
-     "time": 2.067,
+     "time": 2.007,
      "timed_out": false,
      "message": "assert 2 == 1 ... deltachat-rpc-client/tests/test_multitransport.py:429: AssertionError"
     },
@@ -3065,7 +3065,7 @@
      "module": "deltachat-rpc-client_tests_test_securejoin.py",
      "test": "deltachat-rpc-client_tests_test_securejoin.py::test_qr_securejoin",
      "outcome": "failed",
-     "time": 120.013,
+     "time": 120.014,
      "timed_out": false,
      "message": "Failed: Timeout (>120.0s) from pytest-timeout. ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py:359: Failed"
     },
@@ -3073,7 +3073,23 @@
      "module": "deltachat-rpc-client_tests_test_securejoin.py",
      "test": "deltachat-rpc-client_tests_test_securejoin.py::test_qr_securejoin_request_deleted_on_all_transports",
      "outcome": "failed",
+     "time": 120.011,
+     "timed_out": false,
+     "message": "Failed: Timeout (>120.0s) from pytest-timeout. ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py:359: Failed"
+    },
+    {
+     "module": "deltachat-rpc-client_tests_test_securejoin.py",
+     "test": "deltachat-rpc-client_tests_test_securejoin.py::test_qr_readreceipt",
+     "outcome": "failed",
      "time": 120.012,
+     "timed_out": false,
+     "message": "Failed: Timeout (>120.0s) from pytest-timeout. ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py:359: Failed"
+    },
+    {
+     "module": "deltachat-rpc-client_tests_test_something.py",
+     "test": "deltachat-rpc-client_tests_test_something.py::test_selfavatar_sync",
+     "outcome": "failed",
+     "time": 120.011,
      "timed_out": false,
      "message": "Failed: Timeout (>120.0s) from pytest-timeout. ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py:359: Failed"
     },
@@ -3086,8 +3102,8 @@
      "message": "Failed: Timeout (>120.0s) from pytest-timeout. ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py:359: Failed"
     },
     {
-     "module": "deltachat-rpc-client_tests_test_something.py",
-     "test": "deltachat-rpc-client_tests_test_something.py::test_leave_broadcast[True]",
+     "module": "python_tests_test_0_complex_or_slow.py",
+     "test": "python_tests_test_0_complex_or_slow.py::test_qr_group_join_and_chatting",
      "outcome": "failed",
      "time": 120.012,
      "timed_out": false,
@@ -3095,17 +3111,9 @@
     },
     {
      "module": "python_tests_test_0_complex_or_slow.py",
-     "test": "python_tests_test_0_complex_or_slow.py::test_qr_group_join_and_chatting",
-     "outcome": "failed",
-     "time": 120.01,
-     "timed_out": false,
-     "message": "Failed: Timeout (>120.0s) from pytest-timeout. ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py:359: Failed"
-    },
-    {
-     "module": "python_tests_test_0_complex_or_slow.py",
      "test": "python_tests_test_0_complex_or_slow.py::test_see_new_member_after_going_online",
      "outcome": "failed",
-     "time": 120.01,
+     "time": 120.011,
      "timed_out": false,
      "message": "Failed: Timeout (>120.0s) from pytest-timeout. ... /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/threading.py:359: Failed"
     }
