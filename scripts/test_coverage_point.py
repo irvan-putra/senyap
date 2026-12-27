@@ -72,11 +72,14 @@ class Jacoco(unittest.TestCase):
 
 
 class Lcov(unittest.TestCase):
-    def test_lines_branches_and_functions_are_read_from_the_last_record(self):
+    def test_every_record_is_summed_not_only_the_last(self):
+        # lcov writes LH/LF once per file, and reading only the last one recorded
+        # one file's coverage as the whole run's: the Rust history said 165 of 173
+        # lines while the workspace has tens of thousands.
         counts = coverage_point.parse_lcov(LCOV + LCOV.replace("LH:75", "LH:80"))
-        self.assertEqual(counts["lines"], 80.0)
-        self.assertEqual(counts["branches"], 50.0)
-        self.assertEqual(counts["functions"], 75.0)
+        self.assertEqual(counts["lines_covered"], 155)
+        self.assertEqual(counts["lines_total"], 200)
+        self.assertEqual(counts["lines"], 77.5)
 
     def test_statements_follow_lines(self):
         counts = coverage_point.parse_lcov(LCOV)

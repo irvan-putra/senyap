@@ -220,6 +220,48 @@ def is_rust_report(report: object) -> bool:
     return isinstance(report, dict) and "data" in report
 
 
+# Rust that nothing in this job can call, with the reason each is out of scope.
+# The fork changes no Rust - the divergence table has no `.rs` row and
+# `check-divergences.py` fails on any changed path without one - so this is
+# upstream's code measured by upstream's own tests, and these are the parts those
+# tests cannot reach here.
+RUST_OUT_OF_SCOPE = {
+    "deltachat-ffi/": "the C ABI: upstream exercises it from Python, and this job runs no C caller",
+    "deltachat-jsonrpc/": "the JSON-RPC server: upstream's tests for it are the Python ones this fork disables, because they configure real accounts on chatmail's relay",
+    "deltachat-repl/": "a REPL binary: nothing in this run starts it",
+    "deltachat-rpc-server/": "the server binary: nothing in this run starts it",
+    "benches/": "criterion benchmarks: never run in a test job",
+    "fuzz/": "fuzz targets: never run in a test job",
+}
+
+
+def rust_scope(filename: str) -> str | None:
+    """The reason a Rust file is out of scope, or None when it is measured."""
+    name = rust_name(filename)
+    for prefix, reason in RUST_OUT_OF_SCOPE.items():
+        if name.startswith(prefix):
+            return reason
+    return None
+
+
+def rust_totals(files: list[dict]) -> dict:
+    """The sum of the per-file summaries, so the gate can gate a subset.
+
+    llvm-cov's own `totals` block covers every file it saw, which includes the
+    crates nothing here can call; summing the files that are in scope is what
+    makes the excluded ones actually excluded rather than only reported.
+    """
+    totals: dict[str, dict] = {}
+    for entry in files:
+        for measure, part in (entry.get("summary") or {}).items():
+            if not part.get("count"):
+                continue
+            running = totals.setdefault(measure, {"count": 0, "covered": 0})
+            running["count"] += part["count"]
+            running["covered"] += part["covered"]
+    return totals
+
+
 def rust_measures(summary: dict) -> dict[str, tuple[int, int]]:
     """The measures one llvm-cov summary block reports, as (covered, total).
 
@@ -256,12 +298,23 @@ def rust_name(filename: str) -> str:
     different trees are not the same file to whoever reads the failure.
     """
     path = Path(filename)
+    if not path.is_absolute():
+        # Already relative to the repository root, and the crate is part of the
+        # name: `deltachat-ffi/src/lib.rs` and `deltachat-jsonrpc/src/lib.rs` are
+        # two files, not one.
+        return str(path)
     try:
         return str(path.relative_to(REPO))
     except ValueError:
-        parts = path.parts
-        if "src" in parts:
-            return "/".join(parts[parts.index("src"):])
+        # The checkout root on a runner is not this checkout, so find the first
+        # component that is a directory of this repository and keep the path from
+        # there. Keeping only the part from `src` would drop the crate, and the
+        # crate is what tells `deltachat-ffi/src/lib.rs` from
+        # `deltachat-jsonrpc/src/lib.rs` - and what the scope list matches on.
+        parts = path.parts[1:] if path.anchor else path.parts
+        for index, part in enumerate(parts):
+            if (REPO / part).is_dir():
+                return "/".join(parts[index:])
         return path.name
 
 
@@ -289,7 +342,11 @@ def gate_rust(report: dict, path: Path) -> int:
         print(f"fork coverage gate: {path} carries no Rust coverage data", file=sys.stderr)
         return 2
     files = data[0].get("files") or []
-    totals = data[0].get("totals") or {}
+    out_of_scope = [entry for entry in files if rust_scope(entry.get("filename", ""))]
+    files = [entry for entry in files if not rust_scope(entry.get("filename", ""))]
+    # The totals are summed over the files in scope rather than taken from
+    # llvm-cov's own block, which counts the excluded crates too.
+    totals = rust_totals(files) if out_of_scope else (data[0].get("totals") or {})
     measured = rust_measures(totals)
     lines, short = rust_rows(totals)
     if not lines:
@@ -297,6 +354,15 @@ def gate_rust(report: dict, path: Path) -> int:
         return 2
 
     print(f"fork coverage gate: {len(files)} Rust files, {path}")
+    if out_of_scope:
+        print(
+            f"fork coverage gate: {len(out_of_scope)} files are out of scope, because nothing "
+            "in this job can call them:"
+        )
+        for prefix, reason in RUST_OUT_OF_SCOPE.items():
+            count = sum(1 for entry in out_of_scope if rust_scope(entry.get("filename", "")) == reason)
+            if count:
+                print(f"  {prefix:<24} {count:>3} files  {reason}")
     print("\n".join(lines))
     absent = [measure for measure in RUST_MEASURES if measure not in measured]
     if absent:

@@ -53,14 +53,20 @@ def parse_jacoco(xml):
 
 
 def parse_lcov(text):
-    def last(key):
-        found = re.findall(r"^%s:(\d+)$" % key, text, re.M)
-        return int(found[-1]) if found else None
+    """The totals of an lcov file: every record's counts summed.
+
+    lcov writes LH/LF once per source file, so reading the last one records a
+    single file's coverage as if it were the whole run's - which is what this did
+    before, and why the Rust history carried 165 of 173 lines while the workspace
+    it measures has tens of thousands.
+    """
     out = {}
     for name, hit_key, total_key in (("lines", "LH", "LF"), ("branches", "BRH", "BRF"),
                                      ("functions", "FNH", "FNF")):
-        hit, total = last(hit_key), last(total_key)
-        if hit is not None and total:
+        hits = re.findall(r"^%s:(\d+)$" % hit_key, text, re.M)
+        totals = re.findall(r"^%s:(\d+)$" % total_key, text, re.M)
+        hit, total = sum(int(v) for v in hits), sum(int(v) for v in totals)
+        if totals and total:
             out[name], out[name + "_total"] = hit, total
     out.setdefault("lines", out.get("statements"))
     out["statements"] = out.get("lines")

@@ -363,6 +363,84 @@ class RustGate(unittest.TestCase):
         self.assertIn("1 of 10 uncovered", err)
         self.assertIn("src/a.rs", err)
 
+    def test_a_crate_nothing_can_call_is_out_of_scope_and_named(self):
+        # deltachat-ffi is the C ABI, which upstream exercises from Python; this
+        # job runs no C caller, so its files are excluded with the reason rather
+        # than gated at zero.
+        report = self.short_document(
+            [
+                rust_entry("src/a.rs", **COMPLETE_RUST),
+                rust_entry("deltachat-ffi/src/lib.rs", lines=(0, 10), branches=(0, 2), functions=(0, 2), regions=(0, 4)),
+            ],
+            lines=(10, 10),
+        )
+        status, out, err = self.run_gate(report)
+        self.assertEqual(status, 0, err)
+        self.assertIn("1 files are out of scope", out)
+        self.assertIn("deltachat-ffi/", out)
+        self.assertIn("the C ABI", out)
+
+    def test_an_excluded_file_does_not_hide_a_short_one(self):
+        report = self.short_document(
+            [
+                rust_entry("src/a.rs", lines=(9, 10), branches=(2, 2), functions=(2, 2), regions=(4, 4)),
+                rust_entry("benches/b.rs", lines=(0, 10), branches=(0, 2), functions=(0, 2), regions=(0, 4)),
+            ],
+            lines=(9, 10),
+        )
+        status, _, err = self.run_gate(report)
+        self.assertEqual(status, 1)
+        self.assertIn("src/a.rs", err)
+        self.assertNotIn("benches/b.rs", err)
+
+    def test_a_runner_path_keeps_its_crate(self):
+        # llvm-cov writes the path it built in, which on a runner is under the
+        # checkout root and not this checkout. Dropping the crate from that path
+        # would silently put every crate's `src/lib.rs` in scope as `src/lib.rs`.
+        self.assertEqual(
+            check_coverage.rust_name("/home/runner/work/senyap/senyap/deltachat-ffi/src/lib.rs"),
+            "deltachat-ffi/src/lib.rs",
+        )
+        self.assertIsNone(check_coverage.rust_scope("/home/runner/work/senyap/senyap/src/a.rs"))
+        self.assertIsNotNone(check_coverage.rust_scope("/home/runner/work/senyap/senyap/benches/b.rs"))
+
+    def test_an_excluded_crate_is_excluded_through_a_runner_path(self):
+        report = self.short_document(
+            [
+                rust_entry("/home/runner/work/senyap/senyap/src/a.rs", **COMPLETE_RUST),
+                rust_entry(
+                    "/home/runner/work/senyap/senyap/deltachat-jsonrpc/src/lib.rs",
+                    lines=(0, 40), branches=(0, 5), functions=(0, 3), regions=(0, 8),
+                ),
+            ],
+            lines=(10, 10),
+        )
+        status, out, err = self.run_gate(report)
+        self.assertEqual(status, 0, err)
+        self.assertIn("deltachat-jsonrpc/", out)
+        self.assertNotIn("deltachat-jsonrpc/src/lib.rs", err)
+
+    def test_every_excluded_prefix_has_a_reason(self):
+        for prefix, reason in check_coverage.RUST_OUT_OF_SCOPE.items():
+            self.assertTrue(reason)
+            self.assertEqual(check_coverage.rust_scope(prefix + "x.rs"), reason)
+        self.assertIsNone(check_coverage.rust_scope("src/a.rs"))
+
+    def test_the_totals_are_summed_over_the_files_in_scope(self):
+        totals = check_coverage.rust_totals(
+            [rust_entry("src/a.rs", lines=(1, 2)), rust_entry("src/b.rs", lines=(3, 4))]
+        )
+        self.assertEqual(totals["lines"], {"count": 6, "covered": 4})
+
+    def test_a_measure_a_file_did_not_collect_is_not_summed(self):
+        # llvm-cov writes a zero count for a measure it did not collect; adding
+        # that in would report a total nobody measured.
+        totals = check_coverage.rust_totals(
+            [rust_entry("src/a.rs", lines=(1, 2)), rust_entry("src/b.rs", lines=(1, 2), regions=(0, 0))]
+        )
+        self.assertEqual(totals["lines"], {"count": 4, "covered": 2})
+        self.assertNotIn("regions", totals)
+
     def test_a_measure_the_run_did_not_collect_fails(self):
         report = rust_document(lines=(10, 10), branches=(0, 0), functions=(3, 3), regions=(8, 8))
         status, _, err = self.run_gate(report)
