@@ -3,6 +3,17 @@ name: JSON-RPC API Test
 on:
   push:
     branches: [main]
+    # The record steps write these six files back to main. A push that only touches them changes
+    # no code, and re-running this workflow on it is how the suite came to queue more macOS jobs
+    # than GitHub had runners for: the record commit of one run started the next. Irvan, 28
+    # December 2026: fix the cause, not the symptom.
+    paths-ignore:
+      - coverage-history.json
+      - coverage-figure-rust.json
+      - coverage-figure.json
+      - coverage-files.json
+      - suite-results.json
+      - relay-log.txt
   pull_request:
     branches: [main]
 
