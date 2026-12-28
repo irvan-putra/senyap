@@ -332,6 +332,64 @@ class RelayTest(unittest.TestCase):
             other.command("o2", f'SELECT "{mailbox}"')
         return other
 
+    def test_uid_copy_keeps_the_original_and_reports_the_new_uid(self):
+        self.deliver()
+        self.conn.command("uc1", "SELECT INBOX")
+        self.conn.command("uc2", "CREATE Archive")
+        lines = self.conn.command("uc3", 'UID COPY 1 "Archive"')
+        self.assertTrue(any(line.startswith("* OK [COPYUID 1 1 1]") for line in lines))
+        self.assertEqual(len(self.relay.inbox(self.address).messages), 1)
+        archive = self.relay.store.account(self.address).mailbox("Archive")
+        self.assertEqual(len(archive.messages), 1)
+
+    def test_copy_needs_a_selected_mailbox(self):
+        self.conn.command("cn1", "CREATE Archive")
+        self.assertIn("NO no mailbox selected", self.conn.command("cn2", 'COPY 1 "Archive"')[-1])
+
+    def test_copy_without_a_sequence_is_refused(self):
+        self.conn.command("cb1", "SELECT INBOX")
+        self.assertIn("BAD COPY needs", self.conn.command("cb2", "COPY")[0])
+
+    def test_copy_of_a_message_that_is_not_there_answers_ok(self):
+        # Nothing was copied, so there is no COPYUID to report and no mail to
+        # announce; the command still succeeds, which is what a client expects.
+        self.conn.command("cm1", "SELECT INBOX")
+        self.conn.command("cm2", "CREATE Archive")
+        lines = self.conn.command("cm3", 'UID COPY 99 "Archive"')
+        self.assertTrue(lines[-1].startswith("cm3 OK"))
+        self.assertFalse(any("COPYUID" in line for line in lines))
+
+    def test_move_of_a_message_that_is_not_there_answers_ok(self):
+        self.conn.command("mm1", "SELECT INBOX")
+        self.conn.command("mm2", "CREATE Archive")
+        lines = self.conn.command("mm3", 'UID MOVE 99 "Archive"')
+        self.assertTrue(lines[-1].startswith("mm3 OK"))
+        self.assertFalse(any("COPYUID" in line for line in lines))
+
+    def test_move_onto_the_open_mailbox_leaves_one_message(self):
+        # `target is source` is the case where there is nobody to announce to:
+        # the connection that moved the message is the one that has it open.
+        self.deliver()
+        self.conn.command("ms1", "SELECT INBOX")
+        self.assertTrue(self.conn.command("ms2", 'UID MOVE 1 "INBOX"')[-1].startswith("ms2 OK"))
+        self.assertEqual(len(self.relay.inbox(self.address).messages), 1)
+
+    def test_a_flag_announcement_for_a_message_that_left_is_dropped(self):
+        # A move on another connection can take the message out of the mailbox
+        # between the flag change and the announcement. There is nothing to
+        # report about a message that is no longer there, and it must not raise.
+        account = self.relay.store.account(self.address, self.password)
+        mailbox = account.mailbox("INBOX")
+        handler = object.__new__(fake_relay.ImapHandler)
+        handler.server = self.relay.imap
+        handler.account = account
+        handler.selected = mailbox
+        handler.idling = False
+        written = []
+        handler.send = written.append
+        handler.announce(mailbox, "flags", fake_relay.Message(1, b"Subject: gone\r\n\r\n\r\n", set()))
+        self.assertEqual(written, [])
+
     def test_a_session_that_ends_stops_being_a_watcher(self):
         # The watcher list is what a delivery walks. A session that stays in it
         # after its socket is closed is written to, the write fails, and the log
