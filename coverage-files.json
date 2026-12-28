@@ -1,9 +1,9 @@
 {
- "run_id": "52247522093",
- "sha": "8ddaad5",
+ "run_id": "52249763028",
+ "sha": "d00b912",
  "files_total": 112,
- "files_below_100": 34,
- "files_below_100_not_test": 2,
+ "files_below_100": 33,
+ "files_below_100_not_test": 1,
  "files_at_zero": [
   "deltachat-rpc-client/tests/conftest.py",
   "deltachat-rpc-client/tests/test_account_events.py",
@@ -33,27 +33,27 @@
   {
    "path": "ci/record-contributor.py",
    "is_test": false,
-   "below_100": true,
+   "below_100": false,
    "measures": {
     "statements": {
-     "covered": 208,
+     "covered": 254,
      "total": 254,
-     "percent": 81.89
+     "percent": 100.0
     },
     "branches": {
-     "covered": 88,
+     "covered": 104,
      "total": 104,
-     "percent": 84.62
+     "percent": 100.0
     },
     "functions": {
-     "covered": 18,
+     "covered": 21,
      "total": 21,
-     "percent": 85.71
+     "percent": 100.0
     },
     "lines": {
-     "covered": 208,
+     "covered": 254,
      "total": 254,
-     "percent": 81.89
+     "percent": 100.0
     }
    }
   },
@@ -2790,23 +2790,23 @@
    "below_100": false,
    "measures": {
     "statements": {
-     "covered": 259,
-     "total": 259,
+     "covered": 379,
+     "total": 379,
      "percent": 100.0
     },
     "branches": {
-     "covered": 10,
-     "total": 10,
+     "covered": 12,
+     "total": 12,
      "percent": 100.0
     },
     "functions": {
-     "covered": 64,
-     "total": 64,
+     "covered": 94,
+     "total": 94,
      "percent": 100.0
     },
     "lines": {
-     "covered": 259,
-     "total": 259,
+     "covered": 379,
+     "total": 379,
      "percent": 100.0
     }
    }

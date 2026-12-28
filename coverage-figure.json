@@ -1,51 +1,30 @@
 {
- "run_id": "52247522093",
- "sha": "8ddaad5",
+ "run_id": "52249763028",
+ "sha": "d00b912",
  "files_to_cover": 51,
  "measures": {
   "statements": {
-   "covered": 5635,
+   "covered": 5681,
    "total": 5683,
-   "percent": 99.16
+   "percent": 99.96
   },
   "branches": {
-   "covered": 1478,
+   "covered": 1494,
    "total": 1494,
-   "percent": 98.93
+   "percent": 100.0
   },
   "functions": {
-   "covered": 895,
+   "covered": 898,
    "total": 898,
-   "percent": 99.67
+   "percent": 100.0
   },
   "lines": {
-   "covered": 5635,
+   "covered": 5681,
    "total": 5683,
-   "percent": 99.16
+   "percent": 99.96
   }
  },
  "below_100": [
-  {
-   "path": "ci/record-contributor.py",
-   "measures": {
-    "statements": {
-     "covered": 208,
-     "total": 254
-    },
-    "branches": {
-     "covered": 88,
-     "total": 104
-    },
-    "functions": {
-     "covered": 18,
-     "total": 21
-    },
-    "lines": {
-     "covered": 208,
-     "total": 254
-    }
-   }
-  },
   {
    "path": "tools/coverage_point.py",
    "measures": {
