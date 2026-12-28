@@ -261,6 +261,13 @@ jobs:
       # edited and no test is skipped; the numbers they report are the count of
       # functions that actually ran.
       - name: Run Delta Chat's own suites against the fake relay
+        # A red measurement above must not hide 256 tests. On 2026-12-28 the
+        # known-failures entry came off the list and made that step red before
+        # the suite step ran at all, so the run that was meant to measure the
+        # duplicate reported nothing about it - the same way a loop that stops
+        # at the first failing script hides every script behind it. Nothing
+        # here depends on the relay that step left: every module gets its own.
+        if: ${{ !cancelled() }}
         env:
           CHATMAIL_DOMAIN: _relay.test
           # A dispatched run can slow every delivery down, which is how a test
