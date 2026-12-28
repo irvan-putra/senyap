@@ -7,8 +7,40 @@ on:
 permissions: {}
 
 jobs:
+  tests:
+    # Irvan, 28 December 2026: a publish waits on the repository's own tests for the same commit,
+    # and if the tests are red the publish waits. Rust CI is that suite; this reads its result for
+    # this commit and says so when there is nothing green to publish from.
+    name: Rust CI on this commit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Rust CI must be green on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          url="https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${GITHUB_SHA}&per_page=20"
+          curl -sS -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "$url" -o runs.json
+          green=$(jq -r '[.workflow_runs[] | select(.status == "completed" and .conclusion == "success")] | length' runs.json)
+          if [ "${green:-0}" -gt 0 ]; then
+            echo "Rust CI is green on ${GITHUB_SHA}"
+            exit 0
+          fi
+          newest=$(jq -r '[.workflow_runs[] | select(.status == "completed")] | sort_by(.created_at) | last | if . == null then "none" else "\(.conclusion) \(.html_url)" end' runs.json)
+          if [ "$newest" = "none" ]; then
+            echo "::error::Rust CI has no completed run on ${GITHUB_SHA}, so this commit has not been tested and nothing publishes"
+          else
+            echo "::error::Rust CI on ${GITHUB_SHA} is ${newest}; nothing publishes until it is green"
+          fi
+          exit 1
+
   pack-module:
     name: "Publish @deltachat/jsonrpc-client"
+    needs: tests
     runs-on: ubuntu-latest
     environment:
       name: npm-jsonrpc-client
