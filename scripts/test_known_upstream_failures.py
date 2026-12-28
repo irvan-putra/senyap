@@ -33,16 +33,6 @@ KNOWN = [
             "transfers in scripts/test_attachment_memory.py"
         ),
     },
-    {
-        "test": "deltachat-rpc-client/tests/test_multitransport.py::test_post_msg_downloaded_once",
-        "fails_with": "assert 2 == 1",
-        "why": (
-            "two transports each full-fetch the same post-message, so one download "
-            "request produces two full downloads; the evidence and the four guards "
-            "that could let the second through are in "
-            "upstream-reports/duplicate-post-message-download.md"
-        ),
-    },
 ]
 
 
