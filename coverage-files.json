@@ -1,9 +1,9 @@
 {
- "run_id": "52246123253",
- "sha": "5432382",
+ "run_id": "52246436977",
+ "sha": "74f66cf",
  "files_total": 112,
- "files_below_100": 33,
- "files_below_100_not_test": 1,
+ "files_below_100": 34,
+ "files_below_100_not_test": 2,
  "files_at_zero": [
   "deltachat-rpc-client/tests/conftest.py",
   "deltachat-rpc-client/tests/test_account_events.py",
@@ -3030,12 +3030,12 @@
   {
    "path": "tools/coverage_point.py",
    "is_test": false,
-   "below_100": false,
+   "below_100": true,
    "measures": {
     "statements": {
-     "covered": 102,
-     "total": 102,
-     "percent": 100.0
+     "covered": 108,
+     "total": 110,
+     "percent": 98.18
     },
     "branches": {
      "covered": 36,
@@ -3043,14 +3043,14 @@
      "percent": 100.0
     },
     "functions": {
-     "covered": 8,
-     "total": 8,
+     "covered": 9,
+     "total": 9,
      "percent": 100.0
     },
     "lines": {
-     "covered": 102,
-     "total": 102,
-     "percent": 100.0
+     "covered": 108,
+     "total": 110,
+     "percent": 98.18
     }
    }
   }
