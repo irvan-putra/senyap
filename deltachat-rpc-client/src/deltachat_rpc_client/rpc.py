@@ -114,7 +114,12 @@ class Rpc:
         # run that was looking for it (2026-12-28).
         server_log = os.environ.get("DELTACHAT_RPC_SERVER_STDERR")
         if server_log:
-            popen_kwargs["stderr"] = open(server_log, "ab")
+            # The handle has to outlive this call - it is the server's stderr for
+            # as long as the process runs - so it is kept on the instance instead
+            # of being closed by a context manager, which is what ruff's SIM115
+            # asks for and why it is waived here.
+            self._server_log_file = open(server_log, "ab")  # noqa: SIM115
+            popen_kwargs["stderr"] = self._server_log_file
         if sys.version_info >= (3, 11):
             # Prevent subprocess from capturing SIGINT.
             popen_kwargs["process_group"] = 0
