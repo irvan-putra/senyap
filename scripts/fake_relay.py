@@ -98,6 +98,13 @@ class Store:
         self.lock = threading.RLock()
         self.watchers: dict[str, list] = {}
         self.deliveries: dict[str, int] = {}
+        # Every message the relay accepted, in the order it accepted them, with the
+        # envelope recipient and the bytes as they arrived. A mailbox is not a record
+        # of delivery: a chatmail client fetches and deletes, so a message can be
+        # gone from the INBOX before anything looks, and a test that waits for it
+        # there is waiting for a state the relay does not promise to hold. This is
+        # the state it does hold, because it is what the relay did.
+        self.accepted: list[tuple[str, bytes]] = []
 
     def watch(self, address: str, handler) -> None:
         """Register a connection that wants to hear about new mail."""
@@ -228,6 +235,7 @@ class Store:
             with self.lock:
                 if address in self.accounts:
                     self.deliveries[address] = self.deliveries.get(address, 0) + 1
+                    self.accepted.append((address, raw))
                     mailbox = self.accounts[address].mailbox("INBOX")
                     mailbox.add(raw)
                     handlers = list(self.watchers.get(address, ()))
@@ -1311,6 +1319,15 @@ class Relay:
 
     def inbox(self, address: str) -> Mailbox:
         return self.store.account(address).mailbox("INBOX")
+
+    def accepted_for(self, address: str) -> list[bytes]:
+        """The messages the relay accepted for this address, oldest first.
+
+        This is the relay's own record rather than a mailbox: a message fetched and
+        deleted by the client is still a message the relay carried, and that is what
+        a test about the relay is asking."""
+        with self.store.lock:
+            return [raw for recipient, raw in self.store.accepted if recipient == address]
 
     def stop(self) -> None:
         for server in (self.imap, self.smtp, self.https, self.imap_starttls, self.smtp_starttls, self.mux):

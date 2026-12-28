@@ -186,17 +186,22 @@ class RelayTest(unittest.TestCase):
 
         deadline = time.time() + 60
         while time.time() < deadline:
-            if self.relay.inbox(recipient_address).messages:
+            if self.relay.accepted_for(recipient_address):
                 break
             time.sleep(0.2)
+        # The relay's record of what it accepted, not its INBOX: the recipient's
+        # client fetches and deletes, and on a core that does it promptly the message
+        # is gone from the mailbox before this could see it. What the test is about is
+        # that the relay carried it, which is the record, not the mailbox.
+        accepted = self.relay.accepted_for(recipient_address)
         self.assertTrue(
-            self.relay.inbox(recipient_address).messages,
+            accepted,
             "the relay never received the message over SMTP",
         )
         # The message is end-to-end encrypted, so its text is not in the bytes the
         # relay holds: what the relay can be held to is that it carried an encrypted
         # message for this recipient, and the client is what proves the text.
-        raw = self.relay.inbox(recipient_address).messages[-1].raw
+        raw = accepted[-1]
         self.assertIn(b"multipart/encrypted", raw)
 
         received = None
