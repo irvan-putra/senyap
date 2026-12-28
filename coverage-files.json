@@ -1,6 +1,6 @@
 {
- "run_id": "52315593048",
- "sha": "18e8607",
+ "run_id": "52316325835",
+ "sha": "a5708ee",
  "files_total": 113,
  "files_below_100": 34,
  "files_below_100_not_test": 1,
@@ -2007,24 +2007,24 @@
    "below_100": true,
    "measures": {
     "statements": {
-     "covered": 17,
-     "total": 53,
-     "percent": 32.08
+     "covered": 18,
+     "total": 68,
+     "percent": 26.47
     },
     "branches": {
      "covered": 2,
-     "total": 6,
-     "percent": 33.33
+     "total": 12,
+     "percent": 16.67
     },
     "functions": {
      "covered": 1,
-     "total": 7,
-     "percent": 14.29
+     "total": 8,
+     "percent": 12.5
     },
     "lines": {
-     "covered": 17,
-     "total": 53,
-     "percent": 32.08
+     "covered": 18,
+     "total": 68,
+     "percent": 26.47
     }
    }
   },
