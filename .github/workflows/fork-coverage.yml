@@ -160,7 +160,7 @@ jobs:
           # finds its compiled `capi` through the tree once the bindings are
           # built; the tests that only need the Python helpers put a stand-in in
           # its place first.
-          PYTHONPATH: ${{ github.workspace }}/python/src${{ inputs.client == 'released' && '' || format(':{0}/deltachat-rpc-client/src', github.workspace) }}
+          PYTHONPATH: ${{ github.workspace }}/python/src${{ inputs.client != 'released' && format(':{0}/deltachat-rpc-client/src', github.workspace) || '' }}
         run: |
           sources=$(python3 scripts/check-coverage.py --list-source-dirs)
           python3 -m coverage run --branch --source="$sources" \
@@ -222,7 +222,7 @@ jobs:
         if: inputs.only == ''
         env:
           CHATMAIL_DOMAIN: _relay.test
-          PYTHONPATH: ${{ github.workspace }}/python/src${{ inputs.client == 'released' && '' || format(':{0}/deltachat-rpc-client/src', github.workspace) }}
+          PYTHONPATH: ${{ github.workspace }}/python/src${{ inputs.client != 'released' && format(':{0}/deltachat-rpc-client/src', github.workspace) || '' }}
         run: |
           sources=$(python3 scripts/check-coverage.py --list-source-dirs)
           # Every measurement runs, whatever the one before it did. A loop that
@@ -265,7 +265,7 @@ jobs:
           DELTACHAT_RPC_SERVER_STDERR: ${{ runner.temp }}/server-stderr.log
           # The backup transfer between two devices runs over iroh, and its
           # own logs are the only place that says why it does not finish.
-          PYTHONPATH: ${{ github.workspace }}/python/src${{ inputs.client == 'released' && '' || format(':{0}/deltachat-rpc-client/src', github.workspace) }}
+          PYTHONPATH: ${{ github.workspace }}/python/src${{ inputs.client != 'released' && format(':{0}/deltachat-rpc-client/src', github.workspace) || '' }}
         run: |
           sources=$(python3 scripts/check-coverage.py --list-source-dirs)
           # One pytest per module, not one pytest over both suites.
