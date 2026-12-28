@@ -8,7 +8,7 @@
 #     pip install --require-hashes -r ci/requirements.txt
 #
 # Version and hash are the pair cabang already installs for the same binary
-# (deltachat-rpc-server 2.69.0, x86_64 manylinux), so the two repositories test
+# (deltachat-rpc-server 2.70.0, x86_64 manylinux), so the two repositories test
 # against the same build.
-deltachat-rpc-server==2.69.0 \
-    --hash=sha256:682c275e34ce3def2a17069225d667d2fde368d4c774eb3d51c8c2d952fef6ac
+deltachat-rpc-server==2.70.0 \
+    --hash=sha256:45bd372cb237330c12a79660632e85d3c63333efdd0b72405e4049aa548b04ca
