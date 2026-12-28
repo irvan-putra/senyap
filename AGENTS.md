@@ -176,5 +176,9 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | repository setting | `deltachat-rpc-server.yml` disabled | on a published release it publishes to PyPI and npm and uploads release assets |
 | repository setting | `jsonrpc-client-npm-package.yml` disabled | on a published release it publishes the npm package |
 | repository setting | `publish-deltachat-rpc-client-pypi.yml` disabled | on a published release it publishes the Python package to PyPI |
+| `.github/workflows/jsonrpc.yml` | four `paths-ignore` entries | the record steps write six files back to main (the coverage history and the two figure files among them), and a push that touches only those changes no code; re-running the workflow on it is how one run's record commit started the next and how the suite came to queue more macOS jobs than there were runners for. A record-only push no longer starts this workflow (Irvan, 28 December 2026: fix the cause, not the symptom) |
+| `.github/workflows/jsonrpc-client-npm-package.yml` | one job, `tests` | a publish waits on this repository's own tests for the same commit: the job reads the Rust CI result for the commit being published and refuses when there is no green run to publish from, so a red suite cannot ship a package (Irvan, 28 December 2026) |
+| `.github/workflows/publish-deltachat-rpc-client-pypi.yml` | one job, `tests` | the same gate on the PyPI publish: it reads the Rust CI result for the commit and refuses to publish from a red or missing run (Irvan, 28 December 2026) |
+| `ci/local-checks.sh` | new script | the local, deterministic half of patuh's rules, as the commands `hk` calls: identity, guards, pins and files. It reads no network - the references the guards and the pins are checked against live in `ci/guards.pin`, written when patuh's sync tool last ran - so an unreachable server cannot turn a green repository red |
 
 Nothing else differs. The library code is upstream's.
