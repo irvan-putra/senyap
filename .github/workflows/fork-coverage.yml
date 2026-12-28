@@ -225,6 +225,10 @@ jobs:
                 exit 1
               }
           done
+          mkdir -p suite-results-artifact
+          if [ -f "$RUNNER_TEMP/attachment-memory.json" ]; then
+            cp "$RUNNER_TEMP/attachment-memory.json" suite-results-artifact/
+          fi
 
       # Delta Chat's own suites, as they are written: they configure accounts
       # from a `dcaccount:` QR code against the relay above. No expectation is
@@ -455,6 +459,9 @@ jobs:
             if [ "$narrowed" != "true" ]; then
               cp suite-results/suite-results.json suite-results.json
               cp suite-results/coverage-figure.json coverage-figure.json
+              if [ -f suite-results/attachment-memory.json ]; then
+                cp suite-results/attachment-memory.json attachment-memory.json
+              fi
               if [ -f suite-results/coverage-files.json ]; then
                 cp suite-results/coverage-files.json coverage-files.json
               fi
@@ -464,6 +471,7 @@ jobs:
               python3 scripts/summarize_suites.py suite-results/junit --history suite-results.json
               git add suite-results.json coverage-figure.json
               if [ -f coverage-files.json ]; then git add coverage-files.json; fi
+              if [ -f attachment-memory.json ]; then git add attachment-memory.json; fi
             fi
             if [ -f relay-log.txt ]; then git add relay-log.txt; fi
             if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi

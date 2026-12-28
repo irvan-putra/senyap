@@ -30,6 +30,7 @@ relay rather than in the fork's own suite, which has no relay and skips here.
 It does not edit upstream's test: the bound there is upstream's to keep.
 """
 
+import json
 import os
 import pathlib
 import tempfile
@@ -41,6 +42,18 @@ DOMAIN = os.environ.get("CHATMAIL_DOMAIN")
 
 # The same size upstream's test uses, so the two figures can be compared.
 ATTACHMENT = 20 << 20
+
+
+def record(figures):
+    """Write the figures where the run can commit them.
+
+    A printed line goes to the job log, and the job log cannot be read without a
+    credential - which is why every figure this fork argues about lives in the
+    repository instead. The mapping counts are the only evidence that says
+    whether a growth is a buffer or the heap, so they are written, not printed.
+    """
+    path = pathlib.Path(os.environ.get("RUNNER_TEMP", ".")) / "attachment-memory.json"
+    path.write_text(json.dumps(figures, indent=1) + "\n")
 
 
 def large_mappings(pid, low=16, high=48):
@@ -120,6 +133,23 @@ class AttachmentMemoryTest(unittest.TestCase):
             f"after second={after_second}; large mappings: "
             f"{mappings_before} -> {mappings_after_first} -> {mappings_after_second}",
             flush=True,
+        )
+        record(
+            {
+                "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+                "sha": os.environ.get("GITHUB_SHA", "")[:7],
+                "anonymous_mib": {
+                    "before": before,
+                    "after_first": after_first,
+                    "after_second": after_second,
+                },
+                "large_mappings_16_to_48_mib": {
+                    "before": mappings_before,
+                    "after_first": mappings_after_first,
+                    "after_second": mappings_after_second,
+                },
+                "attachment_mib": ATTACHMENT >> 20,
+            }
         )
         first_growth = after_first - before
         second_growth = after_second - after_first
