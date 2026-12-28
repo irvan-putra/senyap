@@ -107,6 +107,14 @@ class Rpc:
         a JsonRpcError is raised.
         """
         popen_kwargs = {"stdin": subprocess.PIPE, "stdout": subprocess.PIPE, "stderr": subprocess.PIPE}
+        # A run that has to read core's own log can say where to put it. The
+        # server's stderr is otherwise a pipe this class reads only when the
+        # server fails to start, so a passing test keeps every `info!` line to
+        # itself - which is why a diagnostic added to core was invisible in the
+        # run that was looking for it (2026-12-28).
+        server_log = os.environ.get("DELTACHAT_RPC_SERVER_STDERR")
+        if server_log:
+            popen_kwargs["stderr"] = open(server_log, "ab")
         if sys.version_info >= (3, 11):
             # Prevent subprocess from capturing SIGINT.
             popen_kwargs["process_group"] = 0

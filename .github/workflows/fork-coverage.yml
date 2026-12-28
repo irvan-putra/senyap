@@ -56,6 +56,9 @@ on:
       relay_delay_ms:
         description: "Delay every delivery by this many milliseconds, to see whether a suite test assumes a relay with latency. 0 is the normal run."
         default: "0"
+      client:
+        description: "tree (import the client from this checkout, which is what the fork measures) or released (pip-install deltachat-rpc-client at the version the server pin uses, so one run can compare the tree's client against the released one). A released run measures the released client, so its figures are not this repository's."
+        default: "tree"
       server_from_tree:
         description: "on (build deltachat-rpc-server from this tree and run the suites against it) or off (use the released binary the pinned requirements install). It exists to answer a question about core's own code, where a log line in the tree cannot reach the released binary. A run with it on is not comparable with the recorded figures, so it is for a dispatch that is reading one test's log, not for the record."
         default: "off"
@@ -157,7 +160,7 @@ jobs:
           # finds its compiled `capi` through the tree once the bindings are
           # built; the tests that only need the Python helpers put a stand-in in
           # its place first.
-          PYTHONPATH: ${{ github.workspace }}/python/src:${{ github.workspace }}/deltachat-rpc-client/src
+          PYTHONPATH: ${{ github.workspace }}/python/src${{ inputs.client == 'released' && '' || format(':{0}/deltachat-rpc-client/src', github.workspace) }}
         run: |
           sources=$(python3 scripts/check-coverage.py --list-source-dirs)
           python3 -m coverage run --branch --source="$sources" \
@@ -179,6 +182,12 @@ jobs:
           cargo build --release -p deltachat-rpc-server
           echo "$PWD/target/release" >> "$GITHUB_PATH"
           ./target/release/deltachat-rpc-server --version || true
+
+      - name: Install the released client, when the run asks for one
+        if: inputs.client == 'released'
+        run: |
+          pip install --require-hashes -r ci/requirements-released-client.txt
+          python3 -c "import deltachat_rpc_client; print('released client from', deltachat_rpc_client.__file__)"
 
       - name: Start the fake relay on chatmail's ports
         run: |
@@ -213,7 +222,7 @@ jobs:
         if: inputs.only == ''
         env:
           CHATMAIL_DOMAIN: _relay.test
-          PYTHONPATH: ${{ github.workspace }}/python/src:${{ github.workspace }}/deltachat-rpc-client/src
+          PYTHONPATH: ${{ github.workspace }}/python/src${{ inputs.client == 'released' && '' || format(':{0}/deltachat-rpc-client/src', github.workspace) }}
         run: |
           sources=$(python3 scripts/check-coverage.py --list-source-dirs)
           # Every measurement runs, whatever the one before it did. A loop that
@@ -255,7 +264,7 @@ jobs:
           ONLY: ${{ inputs.only }}
           # The backup transfer between two devices runs over iroh, and its
           # own logs are the only place that says why it does not finish.
-          PYTHONPATH: ${{ github.workspace }}/python/src:${{ github.workspace }}/deltachat-rpc-client/src
+          PYTHONPATH: ${{ github.workspace }}/python/src${{ inputs.client == 'released' && '' || format(':{0}/deltachat-rpc-client/src', github.workspace) }}
         run: |
           sources=$(python3 scripts/check-coverage.py --list-source-dirs)
           # One pytest per module, not one pytest over both suites.

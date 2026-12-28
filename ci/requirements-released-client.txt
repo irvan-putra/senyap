@@ -1,0 +1,10 @@
+# The client half, for a run that compares the tree's client against the released one.
+#
+# The fork measures its own client: the suites import it from the checkout by
+# PYTHONPATH, which is the point of the coverage. A run dispatched with
+# `client=released` imports this one instead, at the version the server pin uses,
+# so the difference between the two is a flag rather than a different workflow.
+#
+#     pip install --require-hashes -r ci/requirements-released-client.txt
+deltachat-rpc-client==2.70.0 \
+    --hash=sha256:91cac664f6ff8a5e0ce3d7ab421488852abc7aafd9283f60a025a313dc1c41b4
