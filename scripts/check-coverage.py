@@ -192,6 +192,50 @@ def figure_document(measured_files: dict[str, dict], measured: dict, short: list
     }
 
 
+def files_document(files: dict[str, dict]) -> dict:
+    """Every file in the report, with its measures and whether it is test code.
+
+    The figure carries only the files that must be covered, and of those only the
+    ones short of 100. That leaves "how many files are below 100, which are they,
+    and why" unanswerable from the repository: the answer includes the test files
+    the gate excludes and the files no test imported at all, and neither appears
+    in the figure. This is the whole report, so the question can be asked of git
+    instead of a run artifact - and it says which rows are test code, because a
+    test module below 100 is not coverage debt.
+    """
+    rows = []
+    for path in sorted(files):
+        measured = measures(files[path])
+        rows.append(
+            {
+                "path": path,
+                "is_test": is_test_file(path),
+                "below_100": any(covered != total for covered, total in measured.values()),
+                "measures": {
+                    name: {
+                        "covered": covered,
+                        "total": total,
+                        "percent": round(percent(covered, total), 2),
+                    }
+                    for name, (covered, total) in measured.items()
+                },
+            }
+        )
+    return {
+        "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+        "sha": os.environ.get("GITHUB_SHA", "")[:7],
+        "files_total": len(rows),
+        "files_below_100": sum(1 for row in rows if row["below_100"]),
+        "files_below_100_not_test": sum(1 for row in rows if row["below_100"] and not row["is_test"]),
+        "files_at_zero": [
+            row["path"]
+            for row in rows
+            if row["measures"]["lines"]["total"] and not row["measures"]["lines"]["covered"]
+        ],
+        "files": rows,
+    }
+
+
 def rows(measured: dict[str, dict[str, tuple[int, int]]]) -> tuple[list[str], list[tuple]]:
     """One row per measure, and the rows that are below 100."""
     lines = []
@@ -464,6 +508,15 @@ def main(argv: list[str]) -> int:
         "where it can be read without the job log",
     )
     parser.add_argument(
+        "--write-files",
+        metavar="PATH",
+        help="also write every file in the report, with its measures and whether "
+        "it is test code, as JSON to PATH. The figure says which files must be "
+        "covered and which are short; this says what the whole report holds, so "
+        "a question about the files the gate does not count can be answered from "
+        "the repository instead of a run artifact",
+    )
+    parser.add_argument(
         "--list-source-dirs",
         action="store_true",
         help="print the comma-separated `coverage --source` argument and exit",
@@ -502,6 +555,11 @@ def main(argv: list[str]) -> int:
     except (KeyError, TypeError) as error:
         print(f"fork coverage gate: {path} is not a coverage.py JSON report: {error}", file=sys.stderr)
         return 2
+
+    # Written before the gate decides anything: a run that fails is the one whose
+    # list matters most, and a partial report still says which files it holds.
+    if args.write_files:
+        Path(args.write_files).write_text(json.dumps(files_document(files), indent=1) + "\n")
 
     # Test files are not code to cover, so a test module the run did not measure
     # is not a gap. Everything else must be in the report.

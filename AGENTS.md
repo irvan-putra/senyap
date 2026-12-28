@@ -42,7 +42,15 @@ is not upstream, and it must not behave like it. Read this file before you chang
   file and measure that is short. Test files are not in the measured set: test code is not code to
   cover, which is what the other forks' runners do too. A tracked file that is not a test file and
   that the run did not measure at all fails it: a gap is reported, not exempted. `scripts/test_check_coverage.py` tests the gate itself, because a gate that silently
-  passes is worse than no gate.
+  passes is worse than no gate. The run also records `coverage-files.json`: every file in the
+  report with its four measures and whether it is test code, so a question about the files the
+  gate does not count is answered from the repository instead of from a run artifact.
+  **Open question, not settled here:** whether the fork should also cover upstream's own tests
+  and examples. The whole-report figure at run 52165553682 is 83.44% lines, 74.39% branches and
+  84.79% functions over 44,034 lines, with 95 files below 100 and eight at zero - and most of
+  those files are the repository's own test modules, which the gate excludes on purpose, because
+  covering a test with a test is not coverage. The gated set is 51 files and it is at 100. This
+  is the owner's call, and `coverage-files.json` is what it should be decided from.
 - upstream's `.github/workflows/ci.yml` - format, clippy, docs, typos and the test suites.
 
 ## Do not add load to anyone else's infrastructure
@@ -86,6 +94,7 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | `scripts/summarize_suites.py` | new script | writes each fork-coverage run's suite results into `suite-results.json`: per module its counts and wall clock, and per failing test its id, its duration, whether it hit the 120 s timeout, and its message with the traceback's last line, so a record of a remote exception says what was raised rather than only where. The job log cannot be read without a credential - the log endpoint answers 403 for this public repository - so a red run is read from the repository instead |
 | `scripts/test_summarize_suites.py` | new script | tests for that record, every branch of it |
 | `coverage-figure-rust.json` | new file | the Rust gate's figure, written by the Rust workflow and committed beside its history: the gated figure the gate acted on and the whole workspace's beside it, each named for what it is, with the crates left out and their reasons. `coverage-history.json` stays the workspace's figure from lcov, so a comparison across repositories keeps meaning |
+| `coverage-files.json` | new file | every file in the fork-coverage report with its four measures and whether it is test code, written by the gate step beside the figure. The figure says whether the gate is green; this says how many files are below 100, which they are and how far below, which used to need the run's artifact to answer. `scripts/check-coverage.py --write-files` writes it before the gate decides anything, so a red run records the list too |
 | `coverage-figure.json` | new file | the gate's own figure, written by the run: the four measures over the files that must be covered with covered, total and percent each, the files below 100 and what they are short on, and whether the gate passed. It exists because the figure the gate prints lives in a log that cannot be read without a credential |
 | `relay-log.txt` | new file, only on a red run | the relay's protocol log for the run that failed, the last 3000 lines of it, committed beside the record: it is the only place that says what the relay and core said to each other, and the job log cannot be read without a credential. A green run commits nothing. A run narrowed to one test with the `only` input commits its log whether that test passes or fails, and nothing else: the log is then that one test's traffic, which is the only way to read how two connections interleaved, since the last 3000 lines of a 256-test run carry no test names |
 | `suite-results.json` | new file | the suite record: one point per fork-coverage run, keyed on the run id, written by the workflow's record job |

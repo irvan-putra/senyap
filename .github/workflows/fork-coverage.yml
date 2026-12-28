@@ -317,9 +317,16 @@ jobs:
         if: always() && inputs.only == ''
         run: |
           set +e
-          python3 scripts/check-coverage.py fork-coverage.json --write-figure coverage-figure.json
+          python3 scripts/check-coverage.py fork-coverage.json --write-figure coverage-figure.json \
+            --write-files coverage-files.json
           status=$?
           if [ -f coverage-figure.json ]; then cp coverage-figure.json suite-results-artifact/; fi
+          # Every file in the report, with its measures and whether it is test
+          # code. The figure answers "is the gate green"; this answers "how many
+          # files are below 100, which are they, and how far below", which is a
+          # question about the report rather than the gate and used to need the
+          # artifact to answer at all.
+          if [ -f coverage-files.json ]; then cp coverage-files.json suite-results-artifact/; fi
           # The report itself, so the run carries the exact lines and branches a
           # figure leaves as a count. The summary says nine branches are short;
           # only the report says which nine.
@@ -420,11 +427,15 @@ jobs:
             if [ "$narrowed" != "true" ]; then
               cp suite-results/suite-results.json suite-results.json
               cp suite-results/coverage-figure.json coverage-figure.json
+              if [ -f suite-results/coverage-files.json ]; then
+                cp suite-results/coverage-files.json coverage-files.json
+              fi
             fi
             if [ -f suite-results/relay-log.txt ]; then cp suite-results/relay-log.txt relay-log.txt; fi
             if [ "$narrowed" != "true" ]; then
               python3 scripts/summarize_suites.py suite-results/junit --history suite-results.json
               git add suite-results.json coverage-figure.json
+              if [ -f coverage-files.json ]; then git add coverage-files.json; fi
             fi
             if [ -f relay-log.txt ]; then git add relay-log.txt; fi
             if git diff --cached --quiet; then echo "this run is already recorded"; exit 0; fi

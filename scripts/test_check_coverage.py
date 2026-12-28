@@ -264,6 +264,51 @@ class Gate(unittest.TestCase):
         self.assertTrue(written["passed"])
         self.assertEqual(written["below_100"], [])
 
+    def test_the_files_document_lists_every_file_and_marks_test_code(self):
+        # The figure carries only the gated files that are short. This is the
+        # whole report, so "how many files are below 100 and which" can be asked
+        # of git instead of a run artifact - and it says which rows are test
+        # code, because a test module below 100 is not coverage debt.
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "coverage-files.json"
+            status, _, err = self.run_gate(
+                document({"scripts/a.py": complete(), "scripts/test_a.py": entry(branches=(1, 8))}),
+                extra=("--write-files", str(path)),
+            )
+            self.assertEqual(status, 0, err)
+            written = json.loads(path.read_text())
+        self.assertEqual(written["files_total"], 2)
+        self.assertEqual(written["files_below_100"], 1)
+        self.assertEqual(written["files_below_100_not_test"], 0)
+        self.assertIn("run_id", written)
+        rows = {row["path"]: row for row in written["files"]}
+        self.assertTrue(rows["scripts/test_a.py"]["is_test"])
+        self.assertTrue(rows["scripts/test_a.py"]["below_100"])
+        self.assertFalse(rows["scripts/a.py"]["below_100"])
+        self.assertEqual(rows["scripts/a.py"]["measures"]["statements"]["percent"], 100.0)
+
+    def test_the_files_document_names_the_files_at_zero(self):
+        # A file the run never imported is at zero, and it is the row that says
+        # what covering it would take. Naming it is the whole point of the file.
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "coverage-files.json"
+            status, _, err = self.run_gate(
+                document(
+                    {
+                        "scripts/a.py": complete(),
+                        "scripts/b.py": entry(
+                            statements=(0, 10), branches=(0, 4), functions=(0, 3), lines=(0, 10)
+                        ),
+                    }
+                ),
+                extra=("--write-files", str(path)),
+            )
+            written = json.loads(path.read_text())
+        # The document is about the report, not the gate: a file the run never
+        # imported is listed even when the gate does not count it.
+        self.assertEqual(written["files_at_zero"], ["scripts/b.py"])
+        self.assertEqual(written["files_below_100_not_test"], 1)
+
     def test_a_missing_report_fails_loudly(self):
         status, _, err = self.run_gate(None)
         self.assertEqual(status, 2)
