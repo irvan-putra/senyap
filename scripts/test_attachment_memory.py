@@ -11,6 +11,20 @@ send, so the second transfer's own cost is separated from the first's. A leak
 makes the second transfer cost as much as the first; an allocator that has
 already grown its arenas makes it cost little or nothing.
 
+Beside the byte figure it counts the server's large anonymous mappings, which
+says whether a growth is a buffer or the heap. The count is an observation and
+never the assertion, because it can under-report: a 20 MiB buffer is its own
+mapping only while glibc serves it through mmap, and glibc raises that threshold
+as large blocks are freed, up to 32 MiB, after which the same buffer comes out of
+the heap and shows as no mapping at all. A green from the count therefore cannot
+prove a second copy is absent. The byte figure can: a copy always lands in RSS,
+so its assertion can over-report noise but never hide a copy, which is the
+property a bound needs.
+
+The window is 16 to 48 MiB on purpose. Thread stacks are 8 MiB mappings, so a
+lower floor counts threads; each thread also reserves a 63 MiB arena, so a
+higher floor counts arenas; a 20 MiB attachment sits between the two.
+
 It needs a chatmail relay, so it runs in the job step that starts the fake
 relay rather than in the fork's own suite, which has no relay and skips here.
 It does not edit upstream's test: the bound there is upstream's to keep.
@@ -27,6 +41,26 @@ DOMAIN = os.environ.get("CHATMAIL_DOMAIN")
 
 # The same size upstream's test uses, so the two figures can be compared.
 ATTACHMENT = 20 << 20
+
+
+def large_mappings(pid, low=16, high=48):
+    """How many anonymous mappings the server holds in a size window, in MiB.
+
+    Counted rather than summed, so no baseline enters the number: one buffer is
+    one mapping and two are two. The window keeps thread stacks (8 MiB) and
+    thread arenas (63 MiB) out of the count.
+    """
+    count = 0
+    size = 0
+    with open(f"/proc/{pid}/smaps") as f:
+        for line in f:
+            head = line.split()[0]
+            if head.count("-") == 1 and ":" not in head:
+                count += 1 if low <= size < high else 0
+                size = 0
+            elif line.startswith("Size:"):
+                size = int(line.split()[1]) // 1024
+    return count + (1 if low <= size < high else 0)
 
 
 def anonymous_mib(pid):
@@ -73,14 +107,18 @@ class AttachmentMemoryTest(unittest.TestCase):
         pid = self.rpc.process.pid
 
         before = anonymous_mib(pid)
+        mappings_before = large_mappings(pid)
         self.send_and_receive(first, second, path)
         after_first = anonymous_mib(pid)
+        mappings_after_first = large_mappings(pid)
         self.send_and_receive(second, first, path)
         after_second = anonymous_mib(pid)
+        mappings_after_second = large_mappings(pid)
 
         print(
             f"anonymous MiB: before={before} after first={after_first} "
-            f"after second={after_second}",
+            f"after second={after_second}; large mappings: "
+            f"{mappings_before} -> {mappings_after_first} -> {mappings_after_second}",
             flush=True,
         )
         first_growth = after_first - before

@@ -56,6 +56,9 @@ on:
       relay_delay_ms:
         description: "Delay every delivery by this many milliseconds, to see whether a suite test assumes a relay with latency. 0 is the normal run."
         default: "0"
+      server_from_tree:
+        description: "on (build deltachat-rpc-server from this tree and run the suites against it) or off (use the released binary the pinned requirements install). It exists to answer a question about core's own code, where a log line in the tree cannot reach the released binary. A run with it on is not comparable with the recorded figures, so it is for a dispatch that is reading one test's log, not for the record."
+        default: "off"
       only:
         description: "Run one test instead of the suites, as a pytest node id: deltachat-rpc-client/tests/test_multitransport.py::test_post_msg_downloaded_once. A narrowed run records its relay log and nothing else, because one test's result is not the suite's record and the coverage one test measures is not the repository's figure. It exists because the committed log is the last 3000 lines of a 256-test run, and a question about how two connections interleaved cannot be read out of that. Empty is the normal run."
         default: ""
@@ -164,6 +167,19 @@ jobs:
       # Core derives IMAP and SMTP ports from the address, so the relay has to
       # hold the standard ones, which are privileged. The hosts entry is what
       # lets core's own resolver find the domain.
+      # The suites run the released RPC server the pinned requirements install,
+      # which is right for measuring the tree's Python against a known core and
+      # wrong for a question about core's own code: a log line added to this
+      # tree cannot be in a released binary. With `server_from_tree` the built
+      # binary goes first on PATH, so every step after this one runs against the
+      # tree instead, and the run says so in its own dispatch record.
+      - name: Build the RPC server from the tree
+        if: inputs.server_from_tree == 'on'
+        run: |
+          cargo build --release -p deltachat-rpc-server
+          echo "$PWD/target/release" >> "$GITHUB_PATH"
+          ./target/release/deltachat-rpc-server --version || true
+
       - name: Start the fake relay on chatmail's ports
         run: |
           extra=""

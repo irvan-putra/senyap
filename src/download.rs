@@ -195,6 +195,13 @@ impl Session {
         ensure!(folder_exists, "No folder {folder}");
 
         // we are connected, and the folder is selected
+        // The line below is counted by upstream's test, so it is left exactly as
+        // it is; this one names the message so two fetches of one message can be
+        // told from two messages.
+        info!(
+            context,
+            "download: fetching rfc724_mid={rfc724_mid} from {folder}/{uid}."
+        );
         info!(context, "Downloading message {}/{} fully...", folder, uid);
 
         let mut uid_message_ids: BTreeMap<u32, String> = BTreeMap::new();
@@ -281,6 +288,10 @@ pub(crate) async fn download_msgs(context: &Context, session: &mut Session) -> R
 
     for rfc724_mid in &rfc724_mids {
         let _fetch_msgs_lock_guard = context.fetch_msgs_mutex.lock().await;
+        info!(
+            context,
+            "download_msgs: rfc724_mid={rfc724_mid} has the fetch lock."
+        );
 
         if !context
             .sql
@@ -291,6 +302,10 @@ pub(crate) async fn download_msgs(context: &Context, session: &mut Session) -> R
             .await?
         {
             // Another transport has downloaded the message in the meantime
+            info!(
+                context,
+                "download_msgs: rfc724_mid={rfc724_mid} was downloaded by another transport, skipping."
+            );
             continue;
         }
 
@@ -303,6 +318,10 @@ pub(crate) async fn download_msgs(context: &Context, session: &mut Session) -> R
         .await
         {
             Ok(Some(())) => {
+                info!(
+                    context,
+                    "download_msgs: rfc724_mid={rfc724_mid} downloaded, removing it from the queue."
+                );
                 delete_from_downloads(context, rfc724_mid).await?;
                 delete_from_available_post_msgs(context, rfc724_mid).await?;
             }
