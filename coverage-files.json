@@ -1,8 +1,8 @@
 {
- "run_id": "52249763028",
- "sha": "d00b912",
- "files_total": 112,
- "files_below_100": 33,
+ "run_id": "52315593048",
+ "sha": "18e8607",
+ "files_total": 113,
+ "files_below_100": 34,
  "files_below_100_not_test": 1,
  "files_at_zero": [
   "deltachat-rpc-client/tests/conftest.py",
@@ -2673,6 +2673,33 @@
      "covered": 236,
      "total": 236,
      "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_known_upstream_failures.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 15,
+     "total": 22,
+     "percent": 68.18
+    },
+    "branches": {
+     "covered": 2,
+     "total": 4,
+     "percent": 50.0
+    },
+    "functions": {
+     "covered": 1,
+     "total": 3,
+     "percent": 33.33
+    },
+    "lines": {
+     "covered": 15,
+     "total": 22,
+     "percent": 68.18
     }
    }
   },
