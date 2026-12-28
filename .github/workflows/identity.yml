@@ -14,6 +14,6 @@ permissions:
 
 jobs:
   identity:
-    uses: irvan-putra/cetakan/.github/workflows/identity-guard.yml@6d67a9dd53c0d52719b4f0f6ca208b0773a964cb
+    uses: irvan-putra/cetakan/.github/workflows/identity-guard.yml@0e3a3ed3e960cd3cdcef6fb26147d75d850848fb
     with:
       before: ${{ github.event.before }}
