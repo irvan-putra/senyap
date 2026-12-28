@@ -153,6 +153,12 @@ jobs:
       # dependency: `deltachat-rpc-client` pins a released client and would
       # replace the code this job exists to measure.
       - name: Run the fork's own tests under coverage
+        # The fork's own suite tests the tree's client, so it cannot run against
+        # the released one: three of its tests read the tree's pytest plugin and
+        # error on the installed package ("Data path cannot be found", run
+        # 52348181043). A narrowed run is about one test, not the tree's client,
+        # so it skips this the same way the relay measurements do.
+        if: inputs.only == ''
         env:
           # Both packages come from the tree, not from site-packages: the
           # bindings installed above would otherwise be the copy measured, and
