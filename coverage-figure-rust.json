@@ -1,7 +1,7 @@
 {
  "scope": "rust",
- "run_id": "52163429677",
- "sha": "017ac49",
+ "run_id": "52206453799",
+ "sha": "395bed4",
  "files_gated": 95,
  "measures": {
   "lines": {
@@ -10,9 +10,9 @@
    "percent": 83.44
   },
   "branches": {
-   "covered": 4542,
+   "covered": 4541,
    "total": 6104,
-   "percent": 74.41
+   "percent": 74.39
   },
   "functions": {
    "covered": 3484,
@@ -32,9 +32,9 @@
    "percent": 83.44
   },
   "branches": {
-   "covered": 4542,
+   "covered": 4541,
    "total": 6104,
-   "percent": 74.41
+   "percent": 74.39
   },
   "functions": {
    "covered": 3484,
@@ -175,7 +175,7 @@
      "total": 3702
     },
     "branches": {
-     "covered": 489,
+     "covered": 488,
      "total": 600
     },
     "functions": {
