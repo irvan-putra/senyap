@@ -85,6 +85,14 @@ class AttachmentMemoryTest(unittest.TestCase):
         )
         first_growth = after_first - before
         second_growth = after_second - after_first
+        # Why 8: a second copy of the attachment would show up as roughly the
+        # 20 MiB it copies, and the delta between two consecutive sends in one
+        # process is otherwise a few MiB of arena growth. The absolute figure is
+        # not usable as a bound at all - the same head read 68, 64 and 81 MiB in
+        # three runs, a spread of 17 MiB on the 64 MiB bound upstream's test
+        # asserts - which is why the delta is measured here and why upstream's
+        # test is on the known-failure list in scripts/test_known_upstream_failures.py
+        # rather than edited in its own tree.
         self.assertLessEqual(
             second_growth,
             max(first_growth, 0) + 8,

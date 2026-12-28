@@ -189,7 +189,8 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/python/src:${{ github.workspace }}/deltachat-rpc-client/src
         run: |
           sources=$(python3 scripts/check-coverage.py --list-source-dirs)
-          for measurement in scripts/test_multidevice_sync.py scripts/test_attachment_memory.py; do
+          for measurement in scripts/test_multidevice_sync.py scripts/test_attachment_memory.py \
+              scripts/test_known_upstream_failures.py; do
             python3 -m coverage run --append --branch --source="$sources" \
               "$measurement" || {
                 echo "---- the relay's last words ----"
