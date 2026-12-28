@@ -1,51 +1,29 @@
 {
- "run_id": "52165042860",
- "sha": "fbe7024",
+ "run_id": "52206453754",
+ "sha": "395bed4",
  "files_to_cover": 51,
  "measures": {
   "statements": {
-   "covered": 5588,
-   "total": 5594,
-   "percent": 99.89
+   "covered": 5603,
+   "total": 5603,
+   "percent": 100.0
   },
   "branches": {
-   "covered": 1469,
-   "total": 1474,
-   "percent": 99.66
+   "covered": 1476,
+   "total": 1476,
+   "percent": 100.0
   },
   "functions": {
-   "covered": 889,
-   "total": 890,
-   "percent": 99.89
+   "covered": 891,
+   "total": 891,
+   "percent": 100.0
   },
   "lines": {
-   "covered": 5588,
-   "total": 5594,
-   "percent": 99.89
+   "covered": 5603,
+   "total": 5603,
+   "percent": 100.0
   }
  },
- "below_100": [
-  {
-   "path": "scripts/fake_relay.py",
-   "measures": {
-    "statements": {
-     "covered": 808,
-     "total": 814
-    },
-    "branches": {
-     "covered": 289,
-     "total": 294
-    },
-    "functions": {
-     "covered": 99,
-     "total": 100
-    },
-    "lines": {
-     "covered": 808,
-     "total": 814
-    }
-   }
-  }
- ],
- "passed": false
+ "below_100": [],
+ "passed": true
 }

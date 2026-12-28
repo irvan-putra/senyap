@@ -1,0 +1,3058 @@
+{
+ "run_id": "52206453754",
+ "sha": "395bed4",
+ "files_total": 112,
+ "files_below_100": 32,
+ "files_below_100_not_test": 0,
+ "files_at_zero": [
+  "deltachat-rpc-client/tests/conftest.py",
+  "deltachat-rpc-client/tests/test_account_events.py",
+  "deltachat-rpc-client/tests/test_calls.py",
+  "deltachat-rpc-client/tests/test_chatlist_events.py",
+  "deltachat-rpc-client/tests/test_cross_core.py",
+  "deltachat-rpc-client/tests/test_folders.py",
+  "deltachat-rpc-client/tests/test_iroh_webxdc.py",
+  "deltachat-rpc-client/tests/test_location.py",
+  "deltachat-rpc-client/tests/test_memory.py",
+  "deltachat-rpc-client/tests/test_multidevice.py",
+  "deltachat-rpc-client/tests/test_multitransport.py",
+  "deltachat-rpc-client/tests/test_securejoin.py",
+  "deltachat-rpc-client/tests/test_something.py",
+  "deltachat-rpc-client/tests/test_sql_schema_docs.py",
+  "deltachat-rpc-client/tests/test_vcard.py",
+  "deltachat-rpc-client/tests/test_webxdc.py",
+  "python/examples/test_examples.py",
+  "python/tests/stress_test_db.py",
+  "python/tests/test_0_complex_or_slow.py",
+  "python/tests/test_1_online.py",
+  "python/tests/test_3_offline.py",
+  "python/tests/test_4_lowlevel.py",
+  "scripts/tests/probe_worker_death.py"
+ ],
+ "files": [
+  {
+   "path": "ci/record-contributor.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 184,
+     "total": 184,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 88,
+     "total": 88,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 15,
+     "total": 15,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 184,
+     "total": 184,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/examples/echobot.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 11,
+     "total": 11,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 3,
+     "total": 3,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 11,
+     "total": 11,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/examples/echobot_advanced.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 47,
+     "total": 47,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 10,
+     "total": 10,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 9,
+     "total": 9,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 47,
+     "total": 47,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/examples/echobot_no_hooks.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 37,
+     "total": 37,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 14,
+     "total": 14,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 37,
+     "total": 37,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/src/deltachat_rpc_client/__init__.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 10,
+     "total": 10,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 0,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 1,
+     "total": 1,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 10,
+     "total": 10,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/src/deltachat_rpc_client/_utils.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 116,
+     "total": 116,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 28,
+     "total": 28,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 19,
+     "total": 19,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 116,
+     "total": 116,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/src/deltachat_rpc_client/account.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 233,
+     "total": 233,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 40,
+     "total": 40,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 66,
+     "total": 66,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 233,
+     "total": 233,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/src/deltachat_rpc_client/chat.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 162,
+     "total": 162,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 22,
+     "total": 22,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 46,
+     "total": 46,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 162,
+     "total": 162,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/src/deltachat_rpc_client/client.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 121,
+     "total": 121,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 46,
+     "total": 46,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 16,
+     "total": 16,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 121,
+     "total": 121,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/src/deltachat_rpc_client/const.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 162,
+     "total": 162,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 0,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 1,
+     "total": 1,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 162,
+     "total": 162,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/src/deltachat_rpc_client/contact.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 29,
+     "total": 29,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 0,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 10,
+     "total": 10,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 29,
+     "total": 29,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/src/deltachat_rpc_client/deltachat.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 39,
+     "total": 39,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 15,
+     "total": 15,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 39,
+     "total": 39,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/src/deltachat_rpc_client/events.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 130,
+     "total": 130,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 46,
+     "total": 46,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 31,
+     "total": 31,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 130,
+     "total": 130,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/src/deltachat_rpc_client/message.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 69,
+     "total": 69,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 6,
+     "total": 6,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 21,
+     "total": 21,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 69,
+     "total": 69,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/src/deltachat_rpc_client/pytestplugin.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 235,
+     "total": 235,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 36,
+     "total": 36,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 36,
+     "total": 36,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 235,
+     "total": 235,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/src/deltachat_rpc_client/rpc.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 151,
+     "total": 151,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 28,
+     "total": 28,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 19,
+     "total": 19,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 151,
+     "total": 151,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/tests/conftest.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 146,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 40,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 24,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 146,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/tests/test_account_events.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 15,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 2,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 2,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 15,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/tests/test_calls.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 88,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 8,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 8,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 88,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/tests/test_chatlist_events.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 134,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 16,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 10,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 134,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/tests/test_cross_core.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 189,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 16,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 27,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 189,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/tests/test_folders.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 88,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 14,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 4,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 88,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/tests/test_iroh_webxdc.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 132,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 16,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 15,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 132,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/tests/test_location.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 21,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 0,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 3,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 21,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/tests/test_memory.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 25,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 8,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 3,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 25,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/tests/test_multidevice.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 110,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 6,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 5,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 110,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/tests/test_multitransport.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 343,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 54,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 25,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 343,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/tests/test_securejoin.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 428,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 34,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 19,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 428,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/tests/test_something.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 1019,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 94,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 58,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 1019,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/tests/test_sql_schema_docs.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 94,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 44,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 10,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 94,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/tests/test_vcard.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 23,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 0,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 2,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 23,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-client/tests/test_webxdc.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 26,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 2,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 3,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 26,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-server/npm-package/scripts/build_platform_package.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 28,
+     "total": 28,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 10,
+     "total": 10,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 28,
+     "total": 28,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-server/npm-package/scripts/make_local_dev_version.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 19,
+     "total": 19,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 1,
+     "total": 1,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 19,
+     "total": 19,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-server/npm-package/scripts/pack_binary_for_platform.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 29,
+     "total": 29,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 8,
+     "total": 8,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 1,
+     "total": 1,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 29,
+     "total": 29,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-server/npm-package/scripts/src/convert_platform.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 20,
+     "total": 20,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 14,
+     "total": 14,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 3,
+     "total": 3,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 20,
+     "total": 20,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "deltachat-rpc-server/npm-package/scripts/src/make_package.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 12,
+     "total": 12,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 12,
+     "total": 12,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "python/doc/conf.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 32,
+     "total": 32,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 0,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 3,
+     "total": 3,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 32,
+     "total": 32,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "python/examples/echo_and_quit.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 20,
+     "total": 20,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 6,
+     "total": 6,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 4,
+     "total": 4,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 20,
+     "total": 20,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "python/examples/test_examples.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 28,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 4,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 3,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 28,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "python/setup.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 3,
+     "total": 3,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 1,
+     "total": 1,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 3,
+     "total": 3,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "python/src/deltachat/__init__.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 38,
+     "total": 38,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 4,
+     "total": 4,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 38,
+     "total": 38,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "python/src/deltachat/_build.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 92,
+     "total": 92,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 14,
+     "total": 14,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 7,
+     "total": 7,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 92,
+     "total": 92,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "python/src/deltachat/account.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 367,
+     "total": 367,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 96,
+     "total": 96,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 74,
+     "total": 74,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 367,
+     "total": 367,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "python/src/deltachat/chat.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 211,
+     "total": 211,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 38,
+     "total": 38,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 61,
+     "total": 61,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 211,
+     "total": 211,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "python/src/deltachat/const.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 8,
+     "total": 8,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 3,
+     "total": 3,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 8,
+     "total": 8,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "python/src/deltachat/contact.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 56,
+     "total": 56,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 17,
+     "total": 17,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 56,
+     "total": 56,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "python/src/deltachat/cutil.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 39,
+     "total": 39,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 12,
+     "total": 12,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 12,
+     "total": 12,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 39,
+     "total": 39,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "python/src/deltachat/direct_imap.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 146,
+     "total": 146,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 36,
+     "total": 36,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 23,
+     "total": 23,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 146,
+     "total": 146,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "python/src/deltachat/events.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 245,
+     "total": 245,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 84,
+     "total": 84,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 34,
+     "total": 34,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 245,
+     "total": 245,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "python/src/deltachat/hookspec.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 47,
+     "total": 47,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 16,
+     "total": 16,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 47,
+     "total": 47,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "python/src/deltachat/message.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 202,
+     "total": 202,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 24,
+     "total": 24,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 61,
+     "total": 61,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 202,
+     "total": 202,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "python/src/deltachat/props.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 20,
+     "total": 20,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 0,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 6,
+     "total": 6,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 20,
+     "total": 20,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "python/src/deltachat/testplugin.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 384,
+     "total": 384,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 94,
+     "total": 94,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 54,
+     "total": 54,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 384,
+     "total": 384,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "python/src/deltachat/tracker.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 77,
+     "total": 77,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 26,
+     "total": 26,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 12,
+     "total": 12,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 77,
+     "total": 77,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "python/tests/bench_test_setup.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 8,
+     "total": 8,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 0,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 3,
+     "total": 3,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 8,
+     "total": 8,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "python/tests/stress_test_db.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 94,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 22,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 9,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 94,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "python/tests/test_0_complex_or_slow.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 217,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 4,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 7,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 217,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "python/tests/test_1_online.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 923,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 38,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 48,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 923,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "python/tests/test_3_offline.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 538,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 6,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 51,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 538,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "python/tests/test_4_lowlevel.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 135,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 2,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 17,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 135,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "scripts/cffi_stub.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 20,
+     "total": 20,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 20,
+     "total": 20,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/check-coverage.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 265,
+     "total": 265,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 110,
+     "total": 110,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 23,
+     "total": 23,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 265,
+     "total": 265,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/check-dev-version.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 12,
+     "total": 12,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 4,
+     "total": 4,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 12,
+     "total": 12,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/check-divergences.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 52,
+     "total": 52,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 22,
+     "total": 22,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 5,
+     "total": 5,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 52,
+     "total": 52,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/check-event-types.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 69,
+     "total": 69,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 36,
+     "total": 36,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 4,
+     "total": 4,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 69,
+     "total": 69,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/cleanup_devpi_indices.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 52,
+     "total": 52,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 22,
+     "total": 22,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 5,
+     "total": 5,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 52,
+     "total": 52,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/distutils_stub.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 22,
+     "total": 22,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 22,
+     "total": 22,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/fake_relay.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 814,
+     "total": 814,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 294,
+     "total": 294,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 100,
+     "total": 100,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 814,
+     "total": 814,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/fake_relay_serve.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 95,
+     "total": 95,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 18,
+     "total": 18,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 7,
+     "total": 7,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 95,
+     "total": 95,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/set_core_version.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 98,
+     "total": 98,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 30,
+     "total": 30,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 7,
+     "total": 7,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 98,
+     "total": 98,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/summarize_suites.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 132,
+     "total": 132,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 52,
+     "total": 52,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 10,
+     "total": 10,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 132,
+     "total": 132,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_account.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 238,
+     "total": 238,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 6,
+     "total": 6,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 35,
+     "total": 35,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 238,
+     "total": 238,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_attachment_memory.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 17,
+     "total": 53,
+     "percent": 32.08
+    },
+    "branches": {
+     "covered": 2,
+     "total": 6,
+     "percent": 33.33
+    },
+    "functions": {
+     "covered": 1,
+     "total": 7,
+     "percent": 14.29
+    },
+    "lines": {
+     "covered": 17,
+     "total": 53,
+     "percent": 32.08
+    }
+   }
+  },
+  {
+   "path": "scripts/test_build.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 159,
+     "total": 159,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 24,
+     "total": 24,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 21,
+     "total": 21,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 159,
+     "total": 159,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_cffi_account.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 500,
+     "total": 500,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 83,
+     "total": 83,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 500,
+     "total": 500,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_cffi_chat.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 275,
+     "total": 275,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 34,
+     "total": 34,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 275,
+     "total": 275,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_cffi_direct_imap.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 197,
+     "total": 197,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 4,
+     "total": 4,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 32,
+     "total": 32,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 197,
+     "total": 197,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_cffi_event_thread.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 153,
+     "total": 153,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 4,
+     "total": 4,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 29,
+     "total": 29,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 153,
+     "total": 153,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_cffi_events.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 198,
+     "total": 198,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 42,
+     "total": 42,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 198,
+     "total": 198,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_cffi_helpers.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 103,
+     "total": 103,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 8,
+     "total": 8,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 22,
+     "total": 22,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 103,
+     "total": 103,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_cffi_message.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 216,
+     "total": 216,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 32,
+     "total": 32,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 216,
+     "total": 216,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_cffi_testplugin.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 555,
+     "total": 556,
+     "percent": 99.82
+    },
+    "branches": {
+     "covered": 3,
+     "total": 4,
+     "percent": 75.0
+    },
+    "functions": {
+     "covered": 83,
+     "total": 83,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 555,
+     "total": 556,
+     "percent": 99.82
+    }
+   }
+  },
+  {
+   "path": "scripts/test_cffi_trackers.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 155,
+     "total": 155,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 33,
+     "total": 33,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 155,
+     "total": 155,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_chat_message.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 239,
+     "total": 239,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 32,
+     "total": 32,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 239,
+     "total": 239,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_check_coverage.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 370,
+     "total": 370,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 10,
+     "total": 10,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 70,
+     "total": 70,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 370,
+     "total": 370,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_check_divergences.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 75,
+     "total": 75,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 14,
+     "total": 14,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 75,
+     "total": 75,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_check_event_types.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 65,
+     "total": 65,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 13,
+     "total": 13,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 65,
+     "total": 65,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_cleanup_devpi.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 105,
+     "total": 105,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 8,
+     "total": 8,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 20,
+     "total": 20,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 105,
+     "total": 105,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_cli_runner.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 101,
+     "total": 102,
+     "percent": 99.02
+    },
+    "branches": {
+     "covered": 4,
+     "total": 6,
+     "percent": 66.67
+    },
+    "functions": {
+     "covered": 23,
+     "total": 23,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 101,
+     "total": 102,
+     "percent": 99.02
+    }
+   }
+  },
+  {
+   "path": "scripts/test_client.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 242,
+     "total": 242,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 51,
+     "total": 51,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 242,
+     "total": 242,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_client_helpers.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 96,
+     "total": 96,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 0,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 26,
+     "total": 26,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 96,
+     "total": 96,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_coverage_point.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 186,
+     "total": 186,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 4,
+     "total": 4,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 38,
+     "total": 38,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 186,
+     "total": 186,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_events_extra.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 88,
+     "total": 88,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 21,
+     "total": 21,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 88,
+     "total": 88,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_examples_and_config.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 100,
+     "total": 100,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 15,
+     "total": 15,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 100,
+     "total": 100,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_fake_relay.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 132,
+     "total": 135,
+     "percent": 97.78
+    },
+    "branches": {
+     "covered": 22,
+     "total": 26,
+     "percent": 84.62
+    },
+    "functions": {
+     "covered": 15,
+     "total": 15,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 132,
+     "total": 135,
+     "percent": 97.78
+    }
+   }
+  },
+  {
+   "path": "scripts/test_fake_relay_protocol.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 937,
+     "total": 937,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 43,
+     "total": 44,
+     "percent": 97.73
+    },
+    "functions": {
+     "covered": 135,
+     "total": 135,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 937,
+     "total": 937,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_fake_relay_serve.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 236,
+     "total": 236,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 9,
+     "total": 10,
+     "percent": 90.0
+    },
+    "functions": {
+     "covered": 35,
+     "total": 35,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 236,
+     "total": 236,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_multidevice_sync.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 23,
+     "total": 82,
+     "percent": 28.05
+    },
+    "branches": {
+     "covered": 2,
+     "total": 10,
+     "percent": 20.0
+    },
+    "functions": {
+     "covered": 1,
+     "total": 10,
+     "percent": 10.0
+    },
+    "lines": {
+     "covered": 23,
+     "total": 82,
+     "percent": 28.05
+    }
+   }
+  },
+  {
+   "path": "scripts/test_npm_package_scripts.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 183,
+     "total": 195,
+     "percent": 93.85
+    },
+    "branches": {
+     "covered": 2,
+     "total": 4,
+     "percent": 50.0
+    },
+    "functions": {
+     "covered": 27,
+     "total": 27,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 183,
+     "total": 195,
+     "percent": 93.85
+    }
+   }
+  },
+  {
+   "path": "scripts/test_package_init.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 61,
+     "total": 61,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 6,
+     "total": 6,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 8,
+     "total": 8,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 61,
+     "total": 61,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_pytestplugin.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 447,
+     "total": 447,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 16,
+     "total": 16,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 53,
+     "total": 53,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 447,
+     "total": 447,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_record_contributor.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 259,
+     "total": 259,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 10,
+     "total": 10,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 64,
+     "total": 64,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 259,
+     "total": 259,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_release_scripts.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 135,
+     "total": 135,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 24,
+     "total": 24,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 20,
+     "total": 20,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 135,
+     "total": 135,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_rpc.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 204,
+     "total": 204,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 8,
+     "total": 8,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 35,
+     "total": 35,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 204,
+     "total": 204,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_rpc_client_examples.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 212,
+     "total": 212,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 6,
+     "total": 6,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 35,
+     "total": 35,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 212,
+     "total": 212,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_summarize_suites.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 219,
+     "total": 219,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 7,
+     "total": 8,
+     "percent": 87.5
+    },
+    "functions": {
+     "covered": 40,
+     "total": 40,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 219,
+     "total": 219,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_test_modules.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 21,
+     "total": 21,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 6,
+     "total": 6,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 21,
+     "total": 21,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/test_wheel_script.py",
+   "is_test": true,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 88,
+     "total": 88,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 2,
+     "total": 2,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 9,
+     "total": 9,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 88,
+     "total": 88,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "scripts/tests/probe_worker_death.py",
+   "is_test": true,
+   "below_100": true,
+   "measures": {
+    "statements": {
+     "covered": 0,
+     "total": 56,
+     "percent": 0.0
+    },
+    "branches": {
+     "covered": 0,
+     "total": 18,
+     "percent": 0.0
+    },
+    "functions": {
+     "covered": 0,
+     "total": 8,
+     "percent": 0.0
+    },
+    "lines": {
+     "covered": 0,
+     "total": 56,
+     "percent": 0.0
+    }
+   }
+  },
+  {
+   "path": "scripts/wheel-rpc-server.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 39,
+     "total": 39,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 4,
+     "total": 4,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 5,
+     "total": 5,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 39,
+     "total": 39,
+     "percent": 100.0
+    }
+   }
+  },
+  {
+   "path": "tools/coverage_point.py",
+   "is_test": false,
+   "below_100": false,
+   "measures": {
+    "statements": {
+     "covered": 102,
+     "total": 102,
+     "percent": 100.0
+    },
+    "branches": {
+     "covered": 36,
+     "total": 36,
+     "percent": 100.0
+    },
+    "functions": {
+     "covered": 8,
+     "total": 8,
+     "percent": 100.0
+    },
+    "lines": {
+     "covered": 102,
+     "total": 102,
+     "percent": 100.0
+    }
+   }
+  }
+ ]
+}
