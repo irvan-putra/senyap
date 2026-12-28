@@ -390,6 +390,31 @@ class RelayTest(unittest.TestCase):
         handler.announce(mailbox, "flags", fake_relay.Message(1, b"Subject: gone\r\n\r\n\r\n", set()))
         self.assertEqual(written, [])
 
+    def test_a_connection_that_enters_idle_is_told_the_count(self):
+        # The case that stalled a securejoin run: a message arrives while the
+        # connection is between commands, so the announcement lands before the
+        # client's IDLE, and a client that hands pre-IDLE responses to its
+        # unilateral handler (async-imap's `init` does) never sees it. A server
+        # tells the session the mailbox's state at the start of the wait, so
+        # this asserts what the client must see, not what the relay sent.
+        self.conn.command("ie1", "SELECT INBOX")
+        self.deliver()
+        self.assertEqual(self.conn.read(), "* 1 EXISTS")
+        self.conn.send("ie2 IDLE")
+        self.assertEqual(self.conn.read(), "+ idling")
+        self.assertEqual(self.conn.read(), "* 1 EXISTS")
+        self.conn.send("DONE")
+        self.assertEqual(self.conn.read(), "ie2 OK IDLE terminated")
+
+    def test_entering_idle_with_an_empty_mailbox_sends_no_exists(self):
+        # There is no state to report, so there is nothing to repeat either: the
+        # next line after the continuation is the end of the idle.
+        self.conn.command("iz1", "SELECT INBOX")
+        self.conn.send("iz2 IDLE")
+        self.assertEqual(self.conn.read(), "+ idling")
+        self.conn.send("DONE")
+        self.assertEqual(self.conn.read(), "iz2 OK IDLE terminated")
+
     def test_a_session_that_ends_stops_being_a_watcher(self):
         # The watcher list is what a delivery walks. A session that stays in it
         # after its socket is closed is written to, the write fails, and the log

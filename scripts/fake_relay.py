@@ -888,6 +888,18 @@ class ImapHandler(socketserver.StreamRequestHandler):
         self.idle_tag = tag
         self.idling = True
         self.send(b"+ idling")
+        # RFC 2177 makes the untagged EXISTS the server's report of the
+        # mailbox's state to an idling session, and a session that asks to idle
+        # is told that state at the start of the wait. It is sent even when the
+        # server has already announced this count: a client that was between
+        # commands when the change happened may have had nothing to receive it
+        # on, and async-imap's `init` hands every response but the continuation
+        # to its unilateral handler, so an EXISTS that arrives before `+ idling`
+        # never reaches the wait that follows. Repeating a count is legal and
+        # costs a line; a session that idles on a stale view waits for a change
+        # that already happened.
+        if self.selected.messages:
+            self.send(f"* {len(self.selected.messages)} EXISTS".encode())
 
 
 class SmtpHandler(socketserver.StreamRequestHandler):
