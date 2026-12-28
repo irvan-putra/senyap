@@ -1,18 +1,18 @@
 {
  "scope": "rust",
- "run_id": "52229101286",
- "sha": "55b12e1",
+ "run_id": "52303803889",
+ "sha": "e515130",
  "files_gated": 95,
  "measures": {
   "lines": {
-   "covered": 36739,
+   "covered": 36743,
    "total": 44034,
-   "percent": 83.43
+   "percent": 83.44
   },
   "branches": {
-   "covered": 4539,
+   "covered": 4541,
    "total": 6104,
-   "percent": 74.36
+   "percent": 74.39
   },
   "functions": {
    "covered": 3484,
@@ -20,21 +20,21 @@
    "percent": 84.79
   },
   "regions": {
-   "covered": 52271,
+   "covered": 52276,
    "total": 65496,
-   "percent": 79.81
+   "percent": 79.82
   }
  },
  "workspace": {
   "lines": {
-   "covered": 36739,
+   "covered": 36743,
    "total": 44034,
-   "percent": 83.43
+   "percent": 83.44
   },
   "branches": {
-   "covered": 4539,
+   "covered": 4541,
    "total": 6104,
-   "percent": 74.36
+   "percent": 74.39
   },
   "functions": {
    "covered": 3484,
@@ -42,9 +42,9 @@
    "percent": 84.79
   },
   "regions": {
-   "covered": 52271,
+   "covered": 52276,
    "total": 65496,
-   "percent": 79.81
+   "percent": 79.82
   }
  },
  "out_of_scope": [],
@@ -1274,11 +1274,11 @@
    "path": "src/scheduler/connectivity.rs",
    "measures": {
     "lines": {
-     "covered": 133,
+     "covered": 137,
      "total": 388
     },
     "branches": {
-     "covered": 6,
+     "covered": 8,
      "total": 30
     },
     "functions": {
@@ -1286,7 +1286,7 @@
      "total": 38
     },
     "regions": {
-     "covered": 176,
+     "covered": 181,
      "total": 482
     }
    }
