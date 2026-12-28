@@ -295,6 +295,42 @@ jobs:
             targets="$ONLY"
             echo "this run is narrowed to: $targets"
           fi
+          # The relay is the only state the suite shares. The accounts directory
+          # is already fresh for every test, because the plugin builds it from
+          # pytest's own `tmp_path` (deltachat-rpc-client/src/deltachat_rpc_client/
+          # pytestplugin.py: `Rpc(accounts_dir=str(tmp_path / "accounts"))`). One
+          # relay for the whole run therefore carried every account and every
+          # delivered message from all 256 tests into the module after them, which
+          # is why `test_post_msg_downloaded_once` passes alone and in four
+          # narrowed runs and fails only in the full suite (issue #10).
+          #
+          # So each module gets its own relay, stopped and started between them.
+          # Nothing a module leaves behind can reach the next one, by construction
+          # rather than by a reset that would have to know everything to clear.
+          extra=""
+          if [ "${{ inputs.starttls_ports }}" = "off" ]; then extra="--no-starttls-ports"; fi
+          relay_up() {
+            sudo python3 scripts/fake_relay_serve.py --domain _relay.test --check-only >/dev/null 2>&1
+          }
+          stop_relay() {
+            sudo pkill -f 'scripts/fake_relay_serve.py' >/dev/null 2>&1 || true
+            for i in $(seq 1 60); do
+              if ! relay_up; then return 0; fi
+              sleep 0.5
+            done
+            echo "the previous relay still answers after 30s" >&2
+            return 1
+          }
+          start_relay() {
+            sudo python3 scripts/fake_relay_serve.py --domain _relay.test --verbose $extra \
+              >> "$RUNNER_TEMP/fake-relay.log" 2>&1 &
+            for i in $(seq 1 30); do
+              if relay_up; then return 0; fi
+              sleep 1
+            done
+            echo "the fake relay did not come up for $1; see $RUNNER_TEMP/fake-relay.log" >&2
+            return 1
+          }
           # test_*.py, because that is what pytest collected when the whole directory was passed:
           # naming a file explicitly bypasses python_files, so *.py would have pulled in
           # stress_test_db.py and bench_test_setup.py, which upstream keeps out of the default run.
@@ -304,6 +340,12 @@ jobs:
             esac
             start=$SECONDS
             echo "::group::$module"
+            if ! stop_relay || ! start_relay "$module"; then
+              echo "RESULT $(basename "$module"): could not be given a fresh relay"
+              status=1
+              echo "::endgroup::"
+              continue
+            fi
             if python3 -m coverage run --append --branch --source="$sources" \
                 -m pytest -p no:cacheprovider -q --timeout=120 \
                 --junitxml="$RUNNER_TEMP/junit/$(echo "$module" | tr '/' '_').xml" "$module"; then
