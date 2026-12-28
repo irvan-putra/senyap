@@ -216,15 +216,26 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/python/src:${{ github.workspace }}/deltachat-rpc-client/src
         run: |
           sources=$(python3 scripts/check-coverage.py --list-source-dirs)
+          # Every measurement runs, whatever the one before it did. A loop that
+          # stopped at the first failure hid every answer behind it: on
+          # 2026-12-28 the multidevice measurement failed and the known-failures
+          # one never ran, so a red named one script and nothing about the other.
+          # Each script prints its own result; the step is red at the end if any
+          # of them failed, and says which.
+          failed=""
           for measurement in scripts/test_multidevice_sync.py scripts/test_attachment_memory.py \
               scripts/test_known_upstream_failures.py; do
+            echo "== $measurement"
             python3 -m coverage run --append --branch --source="$sources" \
-              "$measurement" || {
-                echo "---- the relay's last words ----"
-                tail -n 3000 "$RUNNER_TEMP/fake-relay.log"
-                exit 1
-              }
+              "$measurement" || failed="$failed $measurement"
           done
+          if [ -n "$failed" ]; then
+            echo "---- the relay's last words ----"
+            tail -n 3000 "$RUNNER_TEMP/fake-relay.log"
+            echo "measurements that failed:$failed"
+            echo "each one above printed its own result; this step is red because at least one failed"
+            exit 1
+          fi
           mkdir -p suite-results-artifact
           if [ -f "$RUNNER_TEMP/attachment-memory.json" ]; then
             cp "$RUNNER_TEMP/attachment-memory.json" suite-results-artifact/
