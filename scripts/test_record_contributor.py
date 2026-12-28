@@ -6,6 +6,7 @@ import json
 import os
 import pathlib
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -395,6 +396,215 @@ class Call(unittest.TestCase):
             with self.assertRaises(SystemExit) as ctx:
                 recorder.call("GET", "/repos/o/r")
         self.assertIn("404", str(ctx.exception))
+
+
+class Budget(unittest.TestCase):
+    """The shared API budget: whether a call may be made, and when it may not."""
+
+    def test_reset_wait_reads_the_reset_header(self):
+        when = int(time.time()) + 60
+        self.assertAlmostEqual(
+            recorder.budget_reset_wait({"X-RateLimit-Reset": str(when)}), 60, delta=5
+        )
+
+    def test_reset_wait_reads_retry_after(self):
+        self.assertEqual(recorder.budget_reset_wait({"Retry-After": "12"}), 12.0)
+
+    def test_reset_wait_without_a_header_is_unknown(self):
+        # No header is not zero: the window is unknown, and the caller has to
+        # decide what to do about that rather than wait for no time at all.
+        self.assertIsNone(recorder.budget_reset_wait({}))
+
+    def test_reset_wait_of_a_header_that_is_not_a_number_is_unknown(self):
+        self.assertIsNone(recorder.budget_reset_wait({"X-RateLimit-Reset": "soon"}))
+
+    def test_spent_is_true_when_nothing_is_left(self):
+        self.assertTrue(recorder.budget_spent({"x-ratelimit-remaining": "0"}))
+
+    def test_spent_is_false_when_something_is_left(self):
+        self.assertFalse(recorder.budget_spent({"x-ratelimit-remaining": "5"}))
+
+    def test_spent_of_headers_that_cannot_be_read_is_false(self):
+        # No headers at all, and headers that are not a mapping: neither is a
+        # spent budget, and neither may raise on the way to saying so.
+        self.assertFalse(recorder.budget_spent(None))
+        self.assertFalse(recorder.budget_spent(object()))
+
+    def test_the_pool_reports_what_is_left_and_when_the_window_turns(self):
+        document = {"resources": {"core": {"remaining": 42, "reset": int(time.time()) + 30}}}
+        with mock.patch.object(
+            recorder.urllib.request, "urlopen", return_value=Call.Response(json.dumps(document).encode())
+        ):
+            remaining, wait = recorder.budget_pool("t")
+        self.assertEqual(remaining, 42)
+        self.assertAlmostEqual(wait, 30, delta=5)
+
+    def test_the_pool_reads_the_plain_rate_document(self):
+        document = {"rate": {"remaining": 7, "reset": int(time.time()) + 5}}
+        with mock.patch.object(
+            recorder.urllib.request, "urlopen", return_value=Call.Response(json.dumps(document).encode())
+        ):
+            remaining, wait = recorder.budget_pool("t")
+        self.assertEqual(remaining, 7)
+        self.assertIsNotNone(wait)
+
+    def test_the_pool_without_a_token_sends_no_authorization(self):
+        # A job with no token still asks, because the answer is unmetered and
+        # the count is the same; it just does not claim to be anyone.
+        seen = {}
+
+        def urlopen(request, timeout=None):
+            seen["headers"] = dict(request.header_items())
+            return Call.Response(b'{"rate": {"remaining": 1, "reset": 0}}')
+
+        with mock.patch.object(recorder.urllib.request, "urlopen", side_effect=urlopen):
+            recorder.budget_pool(None)
+        self.assertNotIn("Authorization", seen["headers"])
+
+    def test_a_window_that_is_not_named_says_so(self):
+        error = recorder._budget_too_far("GET /x", None, None, 900)
+        self.assertIn("the window is not named", str(error))
+        self.assertIn("an unknown number", str(error))
+
+    def test_a_window_past_the_limit_names_the_distance(self):
+        error = recorder._budget_too_far("GET /x", 5, 1200.0, 900)
+        self.assertIn("1200s away", str(error))
+        self.assertIn("5 left", str(error))
+
+    def test_await_budget_calls_at_once_above_the_floor(self):
+        logs = []
+        result = recorder.await_budget(
+            "t", floor=200, pool_fn=lambda *a, **k: (500, 10), log=logs.append
+        )
+        self.assertEqual(result, "read")
+        self.assertIn("calling now", logs[0])
+
+    def test_await_budget_waits_below_the_floor(self):
+        slept = []
+        result = recorder.await_budget(
+            "t", floor=200, pool_fn=lambda *a, **k: (5, 30), log=lambda m: None, sleep=slept.append
+        )
+        self.assertEqual(result, "waited")
+        self.assertEqual(slept, [30])
+
+    def test_await_budget_refuses_a_window_past_the_limit(self):
+        with self.assertRaises(recorder.BudgetTooFar):
+            recorder.await_budget(
+                "t", floor=200, wait_limit=60,
+                pool_fn=lambda *a, **k: (5, 600), log=lambda m: None, sleep=lambda s: None,
+            )
+
+    def test_await_budget_refuses_a_window_that_is_not_named(self):
+        with self.assertRaises(recorder.BudgetTooFar):
+            recorder.await_budget(
+                "t", floor=200, pool_fn=lambda *a, **k: (5, None), log=lambda m: None
+            )
+
+    def test_await_budget_with_an_unreadable_pool_calls_anyway(self):
+        # Not knowing the count is not a reason to stop: the calls answer for it.
+        logs = []
+
+        def broken(*args, **kwargs):
+            raise OSError("no route to host")
+
+        result = recorder.await_budget("t", pool_fn=broken, log=logs.append)
+        self.assertEqual(result, "read")
+        self.assertIn("could not be read", logs[0])
+
+    def test_await_budget_with_an_unknown_count_calls_now(self):
+        logs = []
+        result = recorder.await_budget(
+            "t", pool_fn=lambda *a, **k: (None, None), log=logs.append
+        )
+        self.assertEqual(result, "read")
+        self.assertIn("an unread count", logs[0])
+
+    def test_wait_or_fail_waits_for_the_window_it_names(self):
+        slept = []
+        result = recorder.wait_or_fail(
+            {"Retry-After": "20"}, log=lambda m: None, sleep=slept.append
+        )
+        self.assertEqual(result, "waited")
+        self.assertEqual(slept, [20.0])
+
+    def test_wait_or_fail_without_a_window_raises(self):
+        with self.assertRaises(recorder.BudgetTooFar):
+            recorder.wait_or_fail({}, log=lambda m: None, sleep=lambda s: None)
+
+    def test_wait_or_fail_past_the_limit_raises(self):
+        with self.assertRaises(recorder.BudgetTooFar):
+            recorder.wait_or_fail(
+                {"Retry-After": "5000"}, wait_limit=60, log=lambda m: None, sleep=lambda s: None
+            )
+
+    def test_a_spent_budget_is_waited_out_and_retried_once(self):
+        # The refusal is about the installation's budget rather than about this
+        # call, so the call is made again after the window rather than failing.
+        def refusal():
+            error = recorder.urllib.error.HTTPError(
+                "u", 403, "rate limit", {"x-ratelimit-remaining": "0", "Retry-After": "0"}, None
+            )
+            error.read = lambda: b""
+            return error
+
+        answers = [refusal(), Call.Response(b'{"ok": true}')]
+
+        def urlopen(request, timeout=None):
+            answer = answers.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+
+        with mock.patch.object(recorder.urllib.request, "urlopen", side_effect=urlopen), \
+                mock.patch.dict(os.environ, {"GITHUB_TOKEN": "t"}, clear=False):
+            self.assertEqual(recorder.call("GET", "/repos/o/r"), {"ok": True})
+
+    def test_a_second_refusal_after_the_wait_is_fatal(self):
+        def refusal():
+            error = recorder.urllib.error.HTTPError(
+                "u", 403, "rate limit", {"x-ratelimit-remaining": "0", "Retry-After": "0"}, None
+            )
+            error.read = lambda: b"still spent"
+            return error
+
+        with mock.patch.object(
+            recorder.urllib.request, "urlopen", side_effect=lambda *a, **k: (_ for _ in ()).throw(refusal())
+        ), mock.patch.dict(os.environ, {"GITHUB_TOKEN": "t"}, clear=False):
+            with self.assertRaises(SystemExit) as ctx:
+                recorder.call("GET", "/repos/o/r")
+        self.assertIn("after waiting for the budget window", str(ctx.exception))
+
+
+class MainBudget(unittest.TestCase):
+    """What main does before it reads anything: the pool first, then the event."""
+
+    def test_main_asks_the_pool_before_it_reads_the_event(self):
+        called = []
+        with mock.patch.object(recorder, "await_budget", side_effect=lambda *a, **k: called.append(a)), \
+                mock.patch.dict(
+                    os.environ,
+                    {"GITHUB_TOKEN": "t", "GITHUB_REPOSITORY": "", "GITHUB_EVENT_PATH": ""},
+                    clear=False,
+                ):
+            with self.assertRaises(SystemExit) as ctx:
+                recorder.main()
+        self.assertTrue(called)
+        self.assertIn("no GITHUB_REPOSITORY", str(ctx.exception))
+
+    def test_main_stops_without_an_event_path(self):
+        with mock.patch.object(recorder, "await_budget", side_effect=lambda *a, **k: None), \
+                mock.patch.dict(
+                    os.environ,
+                    {
+                        "GITHUB_TOKEN": "t",
+                        "GITHUB_REPOSITORY": "o/r",
+                        "GITHUB_EVENT_PATH": "/nonexistent/event.json",
+                    },
+                    clear=False,
+                ):
+            with self.assertRaises(SystemExit) as ctx:
+                recorder.main()
+        self.assertIn("no GITHUB_EVENT_PATH", str(ctx.exception))
 
 
 class UnreadableFiles(Main):
