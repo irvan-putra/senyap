@@ -97,6 +97,20 @@ class Rpc:
         self.writer_thread: Thread
         self.events_thread: Thread
 
+    def _server_log_tail(self, limit: int = 4096) -> str:
+        """The last words the server wrote, when its stderr went to a file."""
+        log = getattr(self, "_server_log_file", None)
+        if log is None:
+            return ""
+        try:
+            log.flush()
+            with open(log.name, "rb") as f:
+                f.seek(0, 2)
+                f.seek(max(0, f.tell() - limit))
+                return f.read().decode(errors="replace").strip()
+        except OSError:
+            return ""
+
     def start(self) -> None:
         """Start RPC server subprocess and wait for successful initialization.
 
@@ -148,9 +162,17 @@ class Rpc:
         try:
             system_info = self.get_system_info()
         except (JsonRpcError, Exception) as e:
-            # The reader_loop already saw EOF on stdout, so the process
-            # has exited and stderr is available.
-            stderr = self.process.stderr.read().decode(errors="replace").strip()
+            # The reader_loop already saw EOF on stdout, so the process has
+            # exited and its stderr is available - as a pipe, unless this run
+            # asked for the server's log in a file, in which case the process
+            # has no stderr pipe at all and the same words are in that file.
+            # Reading `self.process.stderr` there raised AttributeError:
+            # 'NoneType' object has no attribute 'read', which is what
+            # test_early_failure reported on 2026-12-29.
+            if self.process.stderr is not None:
+                stderr = self.process.stderr.read().decode(errors="replace").strip()
+            else:
+                stderr = self._server_log_tail()
             self.closing = True
             self._shutdown_loops()
             if stderr:
