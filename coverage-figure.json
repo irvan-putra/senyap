@@ -1,16 +1,16 @@
 {
- "run_id": "52206453754",
- "sha": "395bed4",
+ "run_id": "52220981100",
+ "sha": "60ef8d6",
  "files_to_cover": 51,
  "measures": {
   "statements": {
-   "covered": 5603,
-   "total": 5603,
+   "covered": 5605,
+   "total": 5605,
    "percent": 100.0
   },
   "branches": {
-   "covered": 1476,
-   "total": 1476,
+   "covered": 1478,
+   "total": 1478,
    "percent": 100.0
   },
   "functions": {
@@ -19,8 +19,8 @@
    "percent": 100.0
   },
   "lines": {
-   "covered": 5603,
-   "total": 5603,
+   "covered": 5605,
+   "total": 5605,
    "percent": 100.0
   }
  },
