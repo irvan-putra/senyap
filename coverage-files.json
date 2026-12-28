@@ -1,9 +1,9 @@
 {
- "run_id": "52325161099",
- "sha": "d8551e9",
+ "run_id": "52363593976",
+ "sha": "14e238a",
  "files_total": 113,
- "files_below_100": 34,
- "files_below_100_not_test": 1,
+ "files_below_100": 35,
+ "files_below_100_not_test": 2,
  "files_at_zero": [
   "deltachat-rpc-client/tests/conftest.py",
   "deltachat-rpc-client/tests/test_account_events.py",
@@ -438,17 +438,17 @@
   {
    "path": "deltachat-rpc-client/src/deltachat_rpc_client/rpc.py",
    "is_test": false,
-   "below_100": false,
+   "below_100": true,
    "measures": {
     "statements": {
-     "covered": 151,
-     "total": 151,
-     "percent": 100.0
+     "covered": 153,
+     "total": 154,
+     "percent": 99.35
     },
     "branches": {
-     "covered": 28,
-     "total": 28,
-     "percent": 100.0
+     "covered": 29,
+     "total": 30,
+     "percent": 96.67
     },
     "functions": {
      "covered": 19,
@@ -456,9 +456,9 @@
      "percent": 100.0
     },
     "lines": {
-     "covered": 151,
-     "total": 151,
-     "percent": 100.0
+     "covered": 153,
+     "total": 154,
+     "percent": 99.35
     }
    }
   },
@@ -1872,8 +1872,8 @@
    "below_100": false,
    "measures": {
     "statements": {
-     "covered": 816,
-     "total": 816,
+     "covered": 821,
+     "total": 821,
      "percent": 100.0
     },
     "branches": {
@@ -1882,13 +1882,13 @@
      "percent": 100.0
     },
     "functions": {
-     "covered": 100,
-     "total": 100,
+     "covered": 101,
+     "total": 101,
      "percent": 100.0
     },
     "lines": {
-     "covered": 816,
-     "total": 816,
+     "covered": 821,
+     "total": 821,
      "percent": 100.0
     }
    }
@@ -2007,9 +2007,9 @@
    "below_100": true,
    "measures": {
     "statements": {
-     "covered": 18,
-     "total": 68,
-     "percent": 26.47
+     "covered": 20,
+     "total": 73,
+     "percent": 27.4
     },
     "branches": {
      "covered": 2,
@@ -2018,13 +2018,13 @@
     },
     "functions": {
      "covered": 1,
-     "total": 8,
-     "percent": 12.5
+     "total": 9,
+     "percent": 11.11
     },
     "lines": {
-     "covered": 18,
-     "total": 68,
-     "percent": 26.47
+     "covered": 20,
+     "total": 73,
+     "percent": 27.4
     }
    }
   },
@@ -2602,13 +2602,13 @@
    "measures": {
     "statements": {
      "covered": 132,
-     "total": 135,
-     "percent": 97.78
+     "total": 136,
+     "percent": 97.06
     },
     "branches": {
-     "covered": 22,
+     "covered": 21,
      "total": 26,
-     "percent": 84.62
+     "percent": 80.77
     },
     "functions": {
      "covered": 15,
@@ -2617,8 +2617,8 @@
     },
     "lines": {
      "covered": 132,
-     "total": 135,
-     "percent": 97.78
+     "total": 136,
+     "percent": 97.06
     }
    }
   },

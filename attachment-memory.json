@@ -1,0 +1,15 @@
+{
+ "run_id": "52363593976",
+ "sha": "14e238a",
+ "anonymous_mib": {
+  "before": 5,
+  "after_first": 8,
+  "after_second": 10
+ },
+ "large_mappings_16_to_48_mib": {
+  "before": 1,
+  "after_first": 1,
+  "after_second": 1
+ },
+ "attachment_mib": 20
+}
