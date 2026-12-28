@@ -1,29 +1,51 @@
 {
- "run_id": "52220981100",
- "sha": "60ef8d6",
+ "run_id": "52229101117",
+ "sha": "55b12e1",
  "files_to_cover": 51,
  "measures": {
   "statements": {
-   "covered": 5605,
-   "total": 5605,
-   "percent": 100.0
+   "covered": 5629,
+   "total": 5675,
+   "percent": 99.19
   },
   "branches": {
    "covered": 1478,
-   "total": 1478,
-   "percent": 100.0
+   "total": 1494,
+   "percent": 98.93
   },
   "functions": {
-   "covered": 891,
-   "total": 891,
-   "percent": 100.0
+   "covered": 894,
+   "total": 897,
+   "percent": 99.67
   },
   "lines": {
-   "covered": 5605,
-   "total": 5605,
-   "percent": 100.0
+   "covered": 5629,
+   "total": 5675,
+   "percent": 99.19
   }
  },
- "below_100": [],
- "passed": true
+ "below_100": [
+  {
+   "path": "ci/record-contributor.py",
+   "measures": {
+    "statements": {
+     "covered": 208,
+     "total": 254
+    },
+    "branches": {
+     "covered": 88,
+     "total": 104
+    },
+    "functions": {
+     "covered": 18,
+     "total": 21
+    },
+    "lines": {
+     "covered": 208,
+     "total": 254
+    }
+   }
+  }
+ ],
+ "passed": false
 }
