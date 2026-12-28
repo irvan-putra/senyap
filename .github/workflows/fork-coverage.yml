@@ -353,10 +353,23 @@ jobs:
               echo "::endgroup::"
               continue
             fi
-            if python3 -m coverage run --append --branch --source="$sources" \
+            # A wall-clock limit on the module, not only on its tests.
+            # `--timeout=120` bounds a test, and on 2026-12-29 test_something.py
+            # ran all 57 of its tests and then hung in teardown, where that
+            # timeout does not reach: the step sat on it for 68 minutes and the
+            # run had to be cancelled, so nineteen modules were never measured.
+            # Thirty minutes is longer than any module here takes (the slowest
+            # was 157s) and short enough that a hang is a named red rather than
+            # a job that never ends. 124 is timeout(1)'s own code for "killed".
+            rc=0
+            timeout 1800 python3 -m coverage run --append --branch --source="$sources" \
                 -m pytest -p no:cacheprovider -q --timeout=120 \
-                --junitxml="$RUNNER_TEMP/junit/$(echo "$module" | tr '/' '_').xml" "$module"; then
+                --junitxml="$RUNNER_TEMP/junit/$(echo "$module" | tr '/' '_').xml" "$module" || rc=$?
+            if [ "$rc" -eq 0 ]; then
               echo "RESULT $(basename "$module"): passed in $((SECONDS - start))s"
+            elif [ "$rc" -eq 124 ]; then
+              echo "RESULT $(basename "$module"): FAILED in $((SECONDS - start))s - killed by the 30-minute module limit"
+              status=1
             else
               echo "RESULT $(basename "$module"): FAILED in $((SECONDS - start))s"
               status=1
