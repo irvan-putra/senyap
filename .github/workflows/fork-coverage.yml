@@ -187,7 +187,7 @@ jobs:
         if: inputs.client == 'released'
         run: |
           pip install --require-hashes -r ci/requirements-released-client.txt
-          python3 -c "import deltachat_rpc_client; print('released client from', deltachat_rpc_client.__file__)"
+          python3 -c "import deltachat_rpc_client, sys; print('released client from', deltachat_rpc_client.__file__)"
 
       - name: Start the fake relay on chatmail's ports
         run: |
@@ -262,6 +262,7 @@ jobs:
           # It is never set on a push.
           FAKE_RELAY_DELAY_MS: ${{ inputs.relay_delay_ms || '0' }}
           ONLY: ${{ inputs.only }}
+          DELTACHAT_RPC_SERVER_STDERR: ${{ runner.temp }}/server-stderr.log
           # The backup transfer between two devices runs over iroh, and its
           # own logs are the only place that says why it does not finish.
           PYTHONPATH: ${{ github.workspace }}/python/src${{ inputs.client == 'released' && '' || format(':{0}/deltachat-rpc-client/src', github.workspace) }}
@@ -307,6 +308,13 @@ jobs:
             fi
             echo "::endgroup::"
           done
+          # Core's own log, when the run asked for it: the server's stderr goes to
+          # this file instead of a pipe, so what core said is readable here rather
+          # than only when the server fails to start.
+          if [ -n "$DELTACHAT_RPC_SERVER_STDERR" ] && [ -f "$DELTACHAT_RPC_SERVER_STDERR" ]; then
+            echo "---- what the server said ----"
+            tail -n 400 "$DELTACHAT_RPC_SERVER_STDERR"
+          fi
           if [ "$status" -ne 0 ]; then
             echo "---- the relay's last words ----"
             tail -n 3000 "$RUNNER_TEMP/fake-relay.log"
