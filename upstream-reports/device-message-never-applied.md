@@ -57,13 +57,40 @@ Core drops a device message in exactly two places, both inside
 - from self but not encrypted: `Sync items are not encrypted.`
 
 Neither fired, and the branch is not conditional on anything else, so `mime_parser.sync_items` was
-`None`: the message was parsed and did not look like a sync message to the receiving device. The
-failure is upstream of the drop, in the receive path that decides what a message carries, not in
-the branch that refuses it and not in this fork's test harness.
+`None` for the messages this test exchanges.
+
+`sync_items` is set in one place only, `do_add_single_file_part`
+(`src/mimeparser.rs:1489`): a part whose filename is exactly `multi-device-sync.json`, on a device
+where `Config::SyncMsgs` is set, parsed by `parse_sync_items`. An absent part, a device with sync
+disabled, and unparsable JSON all end the same way, and only the last of the three logs anything
+(`failed to parse sync data`). On the sending side a device message is built only when
+`should_send_sync_msgs` holds (`src/config.rs:590`: `SyncMsgs`, `BccSelf`, not a bot).
+
+## What the fork's own probe answers
+
+`scripts/test_multidevice_sync.py`, in the same job step against the same relay, passes all three
+of its measurements (`Ran 3 tests in 4.700s`, `OK`). It asserts that after a clone both devices
+have `sync_msgs` and `bcc_self` set, waits until both are idling at the relay, renames
+`displayname` on the first device, and requires both that the relay's delivery count for the shared
+address rises and that the second device reads the new name.
+
+So device messages do travel over this relay and are parsed and executed there: the gate, the file
+part and the encryption path all work for a config item. What is unproven is narrower - whether a
+chat action becomes a sync item at all. `Chat::sync` (`src/chat.rs:2022`) asks `get_sync_id` for an
+identifier, and a 1:1 chat yields `ContactFingerprint` or `ContactAddr` while a group needs a
+`grpid` or a parent message's headers; when none of that is available it logs
+`No good message identifying the chat found.` and sends nothing.
 
 ## What would settle it further
 
-The parser's own view of the message on the second device, which the RPC surface does not expose:
-the MIME structure the second device downloaded, and whether its `Message` part is named as
-`mime_parser` expects (`SyncItems`/`devicemsg`). A debug build logging `mime_parser.sync_items` and
-`mime_parser.parts` for the received device message would name the field that does not match.
+Two candidates remain, and they are told apart by lines core already logs, without a build:
+
+- `No good message identifying the chat found.` - the action never became a sync item.
+- `executing N sync item(s)` - an item was received and run, so the missing piece is the chatlist
+  event the test waits for rather than the message.
+- `failed to parse sync data` / `Ignored unknown sync item` - the part arrived but did not survive
+  the parser.
+
+Widening the diagnostic's grep from the two drop warnings to those four lines answers which. If two
+candidates survive that, a temporary debug build logging `mime_parser.sync_items` and
+`mime_parser.parts` on the receiving side names the field.
