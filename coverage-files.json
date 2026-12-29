@@ -1,6 +1,6 @@
 {
- "run_id": "52503484553",
- "sha": "cc3e58c",
+ "run_id": "52507207733",
+ "sha": "82c6418",
  "files_total": 113,
  "files_below_100": 36,
  "files_below_100_not_test": 3,
@@ -3060,9 +3060,9 @@
    "below_100": true,
    "measures": {
     "statements": {
-     "covered": 108,
-     "total": 110,
-     "percent": 98.18
+     "covered": 109,
+     "total": 111,
+     "percent": 98.2
     },
     "branches": {
      "covered": 36,
@@ -3075,9 +3075,9 @@
      "percent": 100.0
     },
     "lines": {
-     "covered": 108,
-     "total": 110,
-     "percent": 98.18
+     "covered": 109,
+     "total": 111,
+     "percent": 98.2
     }
    }
   }

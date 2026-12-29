@@ -1,11 +1,11 @@
 {
- "run_id": "52503484553",
- "sha": "cc3e58c",
+ "run_id": "52507207733",
+ "sha": "82c6418",
  "files_to_cover": 51,
  "measures": {
   "statements": {
-   "covered": 5711,
-   "total": 5728,
+   "covered": 5712,
+   "total": 5729,
    "percent": 99.7
   },
   "branches": {
@@ -19,8 +19,8 @@
    "percent": 99.89
   },
   "lines": {
-   "covered": 5711,
-   "total": 5728,
+   "covered": 5712,
+   "total": 5729,
    "percent": 99.7
   }
  },
@@ -67,12 +67,12 @@
    "path": "tools/coverage_point.py",
    "measures": {
     "statements": {
-     "covered": 108,
-     "total": 110
+     "covered": 109,
+     "total": 111
     },
     "lines": {
-     "covered": 108,
-     "total": 110
+     "covered": 109,
+     "total": 111
     }
    }
   }
