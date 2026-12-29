@@ -1,18 +1,18 @@
 {
  "scope": "rust",
- "run_id": "52371025797",
- "sha": "24996f6",
+ "run_id": "52418044796",
+ "sha": "0ae2810",
  "files_gated": 95,
  "measures": {
   "lines": {
-   "covered": 36743,
+   "covered": 36744,
    "total": 44050,
    "percent": 83.41
   },
   "branches": {
-   "covered": 4542,
+   "covered": 4541,
    "total": 6104,
-   "percent": 74.41
+   "percent": 74.39
   },
   "functions": {
    "covered": 3484,
@@ -20,21 +20,21 @@
    "percent": 84.79
   },
   "regions": {
-   "covered": 52275,
+   "covered": 52277,
    "total": 65500,
    "percent": 79.81
   }
  },
  "workspace": {
   "lines": {
-   "covered": 36743,
+   "covered": 36744,
    "total": 44050,
    "percent": 83.41
   },
   "branches": {
-   "covered": 4542,
+   "covered": 4541,
    "total": 6104,
-   "percent": 74.41
+   "percent": 74.39
   },
   "functions": {
    "covered": 3484,
@@ -42,7 +42,7 @@
    "percent": 84.79
   },
   "regions": {
-   "covered": 52275,
+   "covered": 52277,
    "total": 65500,
    "percent": 79.81
   }
@@ -175,7 +175,7 @@
      "total": 3702
     },
     "branches": {
-     "covered": 489,
+     "covered": 488,
      "total": 600
     },
     "functions": {
@@ -647,7 +647,7 @@
      "total": 70
     },
     "regions": {
-     "covered": 1203,
+     "covered": 1204,
      "total": 1346
     }
    }
@@ -1253,7 +1253,7 @@
    "path": "src/scheduler.rs",
    "measures": {
     "lines": {
-     "covered": 285,
+     "covered": 286,
      "total": 640
     },
     "branches": {
@@ -1265,7 +1265,7 @@
      "total": 80
     },
     "regions": {
-     "covered": 413,
+     "covered": 414,
      "total": 954
     }
    }
