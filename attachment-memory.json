@@ -1,10 +1,10 @@
 {
- "run_id": "52421858198",
- "sha": "42bc947",
+ "run_id": "52424297524",
+ "sha": "d064571",
  "anonymous_mib": {
   "before": 5,
   "after_first": 8,
-  "after_second": 11
+  "after_second": 8
  },
  "large_mappings_16_to_48_mib": {
   "before": 1,
