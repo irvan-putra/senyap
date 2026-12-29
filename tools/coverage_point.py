@@ -23,6 +23,7 @@ run can be recorded honestly instead of pretending to be a workflow.
 import argparse
 import datetime
 import json
+import math
 import os
 import re
 import subprocess
@@ -90,7 +91,7 @@ def _with_percentages(counts):
     out = {}
     for name in ("statements", "branches", "functions", "lines"):
         covered, total = counts.get(name), counts.get(name + "_total")
-        out[name] = round(100.0 * covered / total, 2) if covered is not None and total else None
+        out[name] = (100.0 if covered >= total else math.floor(10000.0 * covered / total) / 100.0) if covered is not None and total else None
         if covered is not None and total:
             out[name + "_covered"], out[name + "_total"] = covered, total
     return out
