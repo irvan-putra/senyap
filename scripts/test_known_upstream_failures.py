@@ -43,6 +43,24 @@ KNOWN = [
 FLAKY = [
     {
         "test": (
+            "deltachat-rpc-client/tests/test_chatlist_events.py"
+            "::test_multidevice_sync_chat"
+        ),
+        "failed_in": "16 of the 18 recorded full-suite runs to 2026-12-29",
+        "why": (
+            "the sync message arrives and the second device downloads it in full, "
+            "and the device still reports no CHATLIST_ITEM_CHANGED. The relay is out "
+            "of it by then: both devices are told, both fetch, nothing is expunged and "
+            "the message is still in the INBOX when the wait runs out. The code that "
+            "turns that message into an event is upstream's, verbatim - the divergence "
+            "table has no row on the sync path. Written up with the trace in "
+            "upstream-reports/multidevice-sync-chat-device-2-no-event.md, which also "
+            "names the one line of the server's own log that would say which of the "
+            "three ways it fails"
+        ),
+    },
+    {
+        "test": (
             "deltachat-rpc-client/tests/test_multidevice.py"
             "::test_one_account_send_bcc_setting"
         ),
