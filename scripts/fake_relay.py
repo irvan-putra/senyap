@@ -748,6 +748,12 @@ class ImapHandler(socketserver.StreamRequestHandler):
         raw = self.rfile.read(int(match.group(3)))
         self.rfile.read(2)
         mailbox.add(raw, flags)
+        # A client idling on this mailbox hears about a message that arrives by
+        # APPEND the same way it hears about one that arrives by SMTP or MOVE:
+        # the server tells it. Without this, a second device idling on the
+        # mailbox sits on a stale count until its IDLE cycle ends. The
+        # connection that appended is skipped, it knows what it put there.
+        self.store.announce(self.account.address, mailbox, "exists", skip=self)
         self.send(f"{tag} OK APPEND completed".encode())
 
     def do_move(self, tag: str, rest: str) -> None:

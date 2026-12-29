@@ -446,6 +446,18 @@ class RelayTest(unittest.TestCase):
         self.conn.command("mx3", 'UID MOVE 1 "Archive"')
         self.assertEqual(other.read(), "* 1 EXISTS")
 
+    def test_an_append_tells_another_connection_that_the_mailbox_grew(self):
+        # Same for APPEND: a message put into a mailbox by APPEND is announced
+        # to the other connections watching it, and not to the one that
+        # appended it, which already knows.
+        other = self.other_connection("INBOX")
+        message = "Subject: appended\r\n\r\nbody\r\n"
+        self.conn.send(f"ap1 APPEND INBOX {{{len(message)}}}")
+        self.assertIn("+", self.conn.read())
+        self.conn.send(message)
+        self.assertTrue(self.conn.read().startswith("ap1 OK"))
+        self.assertEqual(other.read(), "* 1 EXISTS")
+
     def test_a_flag_change_reaches_another_connection(self):
         # Same for a flag: the other device's copy of the mailbox is stale until
         # the server reports the change.
