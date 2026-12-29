@@ -1,4 +1,4 @@
-"""The two upstream tests this fork knows fail, and the reason each one does.
+"""The upstream tests this fork knows fail, and the reason each one does.
 
 Delta Chat's tests are never edited, skipped or marked in this fork: they run as
 they are written, so that what the suite reports is what upstream's code does.
@@ -31,6 +31,33 @@ KNOWN = [
             "64 MiB bound, so it fails on noise rather than on a second copy of an "
             "attachment. The question it asks is measured by the delta across the two "
             "transfers in scripts/test_attachment_memory.py"
+        ),
+    },
+]
+
+
+# Recorded, not asserted. A test here fails in some runs and passes in others, so
+# an assertion that it always fails would be false most of the time. The reason
+# is written down all the same, next to the known failures, so that a timeout in
+# the suite can be recognised for what it is instead of investigated again.
+FLAKY = [
+    {
+        "test": (
+            "deltachat-rpc-client/tests/test_multidevice.py"
+            "::test_one_account_send_bcc_setting"
+        ),
+        "failed_in": "3 of the 18 recorded full-suite runs to 2026-12-29",
+        "why": (
+            "it waits for an INFO line that carries a hardcoded UID. Core logs "
+            "'Marked messages {uid_set} in folder {folder} as seen.' (src/imap.rs:998), "
+            "where uid_set is a UID set from UidGrouper, and the test matches the end of "
+            "the line against 'Marked messages 1 in folder INBOX as seen.'. That holds "
+            "only when the BCC copy is the only message marked seen and its UID is 1. "
+            "The test brings its own second device online, so a sync message from that "
+            "device can reach the INBOX before the BCC copy does; the copy is then UID 2, "
+            "the line reads 'Marked messages 2', nothing matches, and the loop waits to "
+            "the harness limit. Nothing to fix on this side and their test is not edited: "
+            "the failure is the wait, not the code it is waiting on"
         ),
     },
 ]
