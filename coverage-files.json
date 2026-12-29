@@ -1,6 +1,6 @@
 {
- "run_id": "52424139313",
- "sha": "680eb18",
+ "run_id": "52474537543",
+ "sha": "70c519c",
  "files_total": 113,
  "files_below_100": 36,
  "files_below_100_not_test": 3,
@@ -1872,8 +1872,8 @@
    "below_100": true,
    "measures": {
     "statements": {
-     "covered": 834,
-     "total": 835,
+     "covered": 835,
+     "total": 836,
      "percent": 99.88
     },
     "branches": {
@@ -1887,8 +1887,8 @@
      "percent": 100.0
     },
     "lines": {
-     "covered": 834,
-     "total": 835,
+     "covered": 835,
+     "total": 836,
      "percent": 99.88
     }
    }
@@ -2628,8 +2628,8 @@
    "below_100": true,
    "measures": {
     "statements": {
-     "covered": 960,
-     "total": 960,
+     "covered": 968,
+     "total": 968,
      "percent": 100.0
     },
     "branches": {
@@ -2638,13 +2638,13 @@
      "percent": 97.73
     },
     "functions": {
-     "covered": 138,
-     "total": 138,
+     "covered": 139,
+     "total": 139,
      "percent": 100.0
     },
     "lines": {
-     "covered": 960,
-     "total": 960,
+     "covered": 968,
+     "total": 968,
      "percent": 100.0
     }
    }
@@ -2682,9 +2682,9 @@
    "below_100": true,
    "measures": {
     "statements": {
-     "covered": 15,
-     "total": 22,
-     "percent": 68.18
+     "covered": 16,
+     "total": 23,
+     "percent": 69.57
     },
     "branches": {
      "covered": 2,
@@ -2697,9 +2697,9 @@
      "percent": 33.33
     },
     "lines": {
-     "covered": 15,
-     "total": 22,
-     "percent": 68.18
+     "covered": 16,
+     "total": 23,
+     "percent": 69.57
     }
    }
   },
