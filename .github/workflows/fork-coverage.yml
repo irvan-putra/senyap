@@ -443,6 +443,15 @@ jobs:
           # which is not what the record job looks for. This is why the first
           # three runs recorded nothing.
           mkdir -p suite-results-artifact
+          # Core's own lines, kept beside the suite's: DELTACHAT_RPC_SERVER_STDERR
+          # already points at this file for the test step, and until now nothing
+          # kept it, so a question about what core did with a sync message could
+          # only be argued from the relay's side of the conversation.
+          if [ -f "$RUNNER_TEMP/server-stderr.log" ]; then
+            cp "$RUNNER_TEMP/server-stderr.log" suite-results-artifact/server-stderr.log
+          else
+            echo "no server stderr log was written by this run" >&2
+          fi
           cp suite-results.json suite-results-artifact/
           cp -r "$RUNNER_TEMP/junit" suite-results-artifact/junit
           # A red run's protocol log is the only place that says what the relay
