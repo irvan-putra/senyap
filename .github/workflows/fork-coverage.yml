@@ -381,7 +381,23 @@ jobs:
           # than only when the server fails to start.
           if [ -n "$DELTACHAT_RPC_SERVER_STDERR" ] && [ -f "$DELTACHAT_RPC_SERVER_STDERR" ]; then
             echo "---- what the server said ----"
-            tail -n 400 "$DELTACHAT_RPC_SERVER_STDERR"
+            # The lines a question actually needs, rather than the last 400 of a
+            # file whose tail is whichever test finished most recently: on
+            # 2026-12-29 that was test_early_failure and nothing about the five
+            # tests that timed out. Core drops a device message it will not act
+            # on with one of two warnings (src/receive_imf.rs:650-661), and which
+            # one it printed - or that it printed neither - is the answer to
+            # whether the message arrived in the clear, never arrived at all, or
+            # was refused for some other reason.
+            sync_lines=$(grep -c -i 'Sync items\|device message' "$DELTACHAT_RPC_SERVER_STDERR" || true)
+            echo "server lines about sync items or device messages: ${sync_lines:-0}"
+            if [ "${sync_lines:-0}" -gt 0 ]; then
+              grep -i 'Sync items\|device message' "$DELTACHAT_RPC_SERVER_STDERR" | tail -n 40
+            else
+              echo "none: the message never reached the branch that drops it, or the server did not log it"
+            fi
+            echo "---- the server's last words ----"
+            tail -n 200 "$DELTACHAT_RPC_SERVER_STDERR"
           fi
           if [ "$status" -ne 0 ]; then
             echo "---- the relay's last words ----"
