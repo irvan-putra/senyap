@@ -165,3 +165,23 @@ everything below it. The line that would decide this is an `info!` line
 attempt needs `RUST_LOG=info` in the job, and since a full suite at info is tens
 of thousands of lines, the job should grep the log for `sync item` and keep both
 the grep output and the raw file.
+
+## The memory test is not this, and its bound measures a proxy
+
+`test_attachment_memory_is_returned` asserts that the server's anonymous memory
+grows by less than 64 MiB across two 20 MiB attachments, which is a proxy for
+"freed message buffers go back to the kernel" rather than a bound on retained
+attachment bytes, and it is not a shared module server either: the `rpc` fixture
+is function-scoped (`deltachat_rpc_client/pytestplugin.py`), so the process it
+reads is fresh for this test. What it measures is a figure that depends on the
+process rather than on the attachments: `scripts/test_attachment_memory.py`
+drives the same two transfers on the same server binary and records anonymous 5
+to 8 to 11 MiB with the 16-48 MiB mapping count flat at 1
+(`attachment-memory.json`, run 52424139313), while the same upstream test has
+read 68, 64, 81, 69 and 71 MiB across runs, a spread no retention figure has, so
+the 71 MiB is not the attachments being kept and the creep from 69 to 71 is
+drift in the proxy rather than a leak getting worse. Nothing in the fork changes
+it: the suites run the released manylinux `deltachat-rpc-server==2.70.0`, where
+`tune_malloc` is compiled in and active, and the only core-side divergence is
+four `info!` lines in `src/download.rs`. Upstream's test, recorded here, bound
+untouched.
