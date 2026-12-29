@@ -87,7 +87,12 @@ jobs:
           rustup override set "$RUST_VERSION"
           rustc --version
 
+      # Named so the steps that need the tool can tell whether it is there. A
+      # run that fails or is cancelled before this point has no llvm-cov, and a
+      # reports step that runs anyway reports "coverage reports failed", which
+      # reads like a coverage problem rather than a step that never installed.
       - name: Install cargo-llvm-cov and nextest
+        id: llvm_cov
         uses: taiki-e/install-action@1e29709c0ec63babbe8f266397a465f29a825f91
         with:
           tool: cargo-llvm-cov,cargo-nextest
@@ -108,14 +113,24 @@ jobs:
             --branch --locked --no-report
 
       - name: Write coverage reports
-        if: always()
+        if: always() && steps.llvm_cov.outcome == 'success'
         run: |
           cargo llvm-cov report --lcov --output-path lcov.info
           cargo llvm-cov report --html --output-dir coverage-html
           cargo llvm-cov report --json --summary-only --output-path coverage-summary.json
 
+      - name: Say why there are no coverage reports
+        # A skipped install is not a coverage result: name it as what it is and
+        # leave the run's status alone, the way a cancelled run is not a failed
+        # one. This runs instead of the reports, summary and gate steps below.
+        if: always() && steps.llvm_cov.outcome != 'success'
+        env:
+          INSTALL_OUTCOME: ${{ steps.llvm_cov.outcome }}
+        run: |
+          echo "::notice::no coverage reports: the cargo-llvm-cov install step did not run (outcome: ${INSTALL_OUTCOME}), so this run measured nothing; nothing is wrong with coverage and nothing is short"
+
       - name: Print coverage summary
-        if: always()
+        if: always() && steps.llvm_cov.outcome == 'success'
         run: |
           {
             echo '### Rust coverage'
@@ -147,7 +162,10 @@ jobs:
       # failed gate, and the message says which measure is short rather than only
       # that the job is red.
       - name: Gate coverage at 100
-        if: always()
+        # Still runs when the tests failed, because a partial report is itself a
+        # failed gate. It skips only when the tooling never installed, and the
+        # step above has already said so.
+        if: always() && steps.llvm_cov.outcome == 'success'
         run: |
           set +e
           python3 scripts/check-coverage.py coverage-summary.json --write-figure coverage-figure-rust.json
@@ -177,7 +195,13 @@ jobs:
           # This job checks out with persist-credentials: false, so the token is pointed at
           # origin for this step only and is never written to a remote that outlives the job.
           git config --local "url.https://x-access-token:${GITHUB_TOKEN}@github.com/.insteadOf" "https://github.com/"
-          test -f lcov.info || { echo "no lcov file found, so nothing was recorded"; exit 1; }
+          # No lcov means the reports step was skipped because the tooling never
+          # installed - a cancelled or early-failed run. That is not a record
+          # failure: there is no point to record and the notice above says why.
+          if [ ! -f lcov.info ]; then
+            echo "::notice::nothing recorded: this run produced no lcov file because the cargo-llvm-cov install did not run"
+            exit 0
+          fi
           python3 tools/coverage_point.py --lcov lcov.info
           git config user.name irvan-putra
           git config user.email irvan.putra@gmail.com
