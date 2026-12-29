@@ -127,8 +127,9 @@ instantly makes that ordering more likely, not less.
 
 That is upstream's test assuming an order the events do not promise, and it is
 the same on their relay: nothing in this relay is involved in when the scheduler
-starts or in which events a waiting client discards. It is not fixed here
-because the fix is in their test.
+starts or in which events a waiting client discards. Our harness exposes the
+race, it does not cause it. It is not fixed here because the fix is in their
+test.
 
 `test_one_account_send_bcc_setting` is the seventh of the family in the failure
 list and is a different cause again: it waits for an INFO line with a hardcoded
