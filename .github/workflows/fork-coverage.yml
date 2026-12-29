@@ -424,7 +424,14 @@ jobs:
           if [ -n "$ONLY" ]; then
             mkdir -p suite-results-artifact
             if [ -f "$RUNNER_TEMP/fake-relay.log" ]; then
+              # The record keeps the tail, because that is the shape the full suite
+              # records and the committed file has to stay small. A narrowed run also
+              # keeps the whole log: one test's exchange is short, and the window that
+              # answers a question about it is usually earlier than the last 3000 lines
+              # (29 December 2026: the sync message's APPEND and FETCH were both before
+              # the tail began).
               tail -n 3000 "$RUNNER_TEMP/fake-relay.log" > suite-results-artifact/relay-log.txt
+              cp "$RUNNER_TEMP/fake-relay.log" suite-results-artifact/relay-log-full.txt
             fi
             echo "this run was narrowed to $ONLY: its relay log is recorded, its figures are not"
             exit 0
