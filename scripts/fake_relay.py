@@ -95,6 +95,18 @@ class Store:
     def __init__(self, domain: str = "localhost") -> None:
         self.domain = domain
         self.accounts: dict[str, Account] = {}
+        # What the relay can honestly say about itself, as chatmail publishes it on
+        # the shared mailbox: `admin` says whether only an admin may create an
+        # account, and `comment` is the sentence the account endpoint shows. The
+        # keys this relay has no value for - `vendor/deltachat/irohrelay` and
+        # `vendor/deltachat/turn` - are absent rather than empty, which is the
+        # honest answer: this relay publishes no iroh relay and no TURN server, and
+        # a client that reads an absent entry knows that rather than being told the
+        # command is unsupported (2026-12-29).
+        self.metadata: dict[str, str] = {
+            "/shared/admin": "false",
+            "/shared/comment": "a local fake relay for tests",
+        }
         self.lock = threading.RLock()
         self.watchers: dict[str, list] = {}
         self.deliveries: dict[str, int] = {}
@@ -832,10 +844,34 @@ class ImapHandler(socketserver.StreamRequestHandler):
         self.send(f"{tag} OK EXPUNGE completed".encode())
 
     def do_getmetadata(self, tag: str, rest: str) -> None:
-        self.send(f"{tag} NO METADATA not supported".encode())
+        """Answer the shared entries this relay holds, and leave the rest absent.
+
+        RFC 5464 lets a server return only the entries it has. That matters here
+        because of what the client asks for: chatmail publishes its iroh relay and
+        TURN server as shared metadata, core reads them before it offers "add a
+        second device", and a relay that refuses the command outright leaves the
+        client with an error where the truth is "this relay publishes neither".
+        """
+        match = re.search(r"\(([^)]*)\)", rest)
+        wanted = []
+        if match:
+            wanted = [entry.strip('"') for entry in match.group(1).split() if entry.startswith("/")]
+        if not wanted:
+            wanted = sorted(self.server.store.metadata)
+        pairs = []
+        for entry in wanted:
+            value = self.server.store.metadata.get(entry)
+            if value is None:
+                continue
+            pairs.append('%s "%s"' % (entry, value.replace('"', '\\"')))
+        self.send(("* METADATA \"\" (%s)" % " ".join(pairs)).encode())
+        self.send(f"{tag} OK GETMETADATA completed".encode())
 
     def do_setmetadata(self, tag: str, rest: str) -> None:
-        self.send(f"{tag} NO METADATA not supported".encode())
+        # The account metadata is the relay's to set, as it is on chatmail; a
+        # client writing it is refused with a reason rather than with "unsupported",
+        # which would say the command does not exist.
+        self.send(f"{tag} NO [NOPERM] the account metadata is the relay's to set".encode())
 
     def finish(self) -> None:
         # A session that has ended must stop counting as idling, and must stop

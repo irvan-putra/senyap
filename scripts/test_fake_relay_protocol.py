@@ -467,10 +467,32 @@ class RelayTest(unittest.TestCase):
         self.assertEqual(len(remaining), 1)
         self.assertIn(b"keep", remaining[0])
 
-    def test_metadata_is_refused_as_unsupported(self):
+    def test_metadata_is_answered_with_what_the_relay_holds(self):
+        """A client that asks chatmail for the shared entries gets the ones this
+        relay has, and absence rather than an error for the ones it does not: the
+        iroh relay it publishes is part of how "add a second device" works, and
+        refusing the command outright left the client with an error where the
+        truth is that this relay publishes none (2026-12-29)."""
         self.conn.command("d0", "SELECT INBOX")
-        self.assertIn("NO METADATA not supported", self.conn.command("d1", 'SETMETADATA INBOX (/shared/comment "hi")')[0])
-        self.assertIn("NO METADATA not supported", self.conn.command("d2", "GETMETADATA INBOX (/shared/comment)")[0])
+        reply = self.conn.command(
+            "d2",
+            'GETMETADATA "" (/shared/admin /shared/comment /shared/vendor/deltachat/irohrelay)',
+        )
+        joined = " ".join(reply)
+        self.assertIn("* METADATA", joined)
+        self.assertIn("/shared/admin", joined)
+        self.assertIn("/shared/comment", joined)
+        # absent, because this relay publishes no iroh relay - not an error, and not
+        # an empty value that would read as one it publishes
+        self.assertNotIn("irohrelay", joined)
+        self.assertTrue(reply[-1].startswith("d2 OK"))
+
+    def test_writing_the_account_metadata_is_refused_with_a_reason(self):
+        self.conn.command("d0", "SELECT INBOX")
+        self.assertIn(
+            "NOPERM",
+            self.conn.command("d1", 'SETMETADATA INBOX (/shared/comment "hi")')[0],
+        )
 
     def test_idle_reports_new_mail_until_done(self):
         self.conn.command("i0", "SELECT INBOX")
