@@ -1,27 +1,27 @@
 {
- "run_id": "52371025839",
- "sha": "24996f6",
+ "run_id": "52418044713",
+ "sha": "0ae2810",
  "files_to_cover": 51,
  "measures": {
   "statements": {
-   "covered": 5688,
-   "total": 5692,
-   "percent": 99.93
+   "covered": 5703,
+   "total": 5720,
+   "percent": 99.7
   },
   "branches": {
-   "covered": 1495,
-   "total": 1496,
-   "percent": 99.93
+   "covered": 1502,
+   "total": 1508,
+   "percent": 99.6
   },
   "functions": {
    "covered": 899,
-   "total": 899,
-   "percent": 100.0
+   "total": 900,
+   "percent": 99.89
   },
   "lines": {
-   "covered": 5688,
-   "total": 5692,
-   "percent": 99.93
+   "covered": 5703,
+   "total": 5720,
+   "percent": 99.7
   }
  },
  "below_100": [
@@ -29,16 +29,37 @@
    "path": "deltachat-rpc-client/src/deltachat_rpc_client/rpc.py",
    "measures": {
     "statements": {
-     "covered": 153,
-     "total": 155
+     "covered": 155,
+     "total": 169
     },
     "branches": {
-     "covered": 29,
-     "total": 30
+     "covered": 30,
+     "total": 34
+    },
+    "functions": {
+     "covered": 19,
+     "total": 20
     },
     "lines": {
-     "covered": 153,
-     "total": 155
+     "covered": 155,
+     "total": 169
+    }
+   }
+  },
+  {
+   "path": "scripts/fake_relay.py",
+   "measures": {
+    "statements": {
+     "covered": 834,
+     "total": 835
+    },
+    "branches": {
+     "covered": 302,
+     "total": 304
+    },
+    "lines": {
+     "covered": 834,
+     "total": 835
     }
    }
   },

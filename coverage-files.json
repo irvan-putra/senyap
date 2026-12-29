@@ -1,9 +1,9 @@
 {
- "run_id": "52371025839",
- "sha": "24996f6",
+ "run_id": "52418044713",
+ "sha": "0ae2810",
  "files_total": 113,
- "files_below_100": 35,
- "files_below_100_not_test": 2,
+ "files_below_100": 36,
+ "files_below_100_not_test": 3,
  "files_at_zero": [
   "deltachat-rpc-client/tests/conftest.py",
   "deltachat-rpc-client/tests/test_account_events.py",
@@ -441,24 +441,24 @@
    "below_100": true,
    "measures": {
     "statements": {
-     "covered": 153,
-     "total": 155,
-     "percent": 98.71
+     "covered": 155,
+     "total": 169,
+     "percent": 91.72
     },
     "branches": {
-     "covered": 29,
-     "total": 30,
-     "percent": 96.67
+     "covered": 30,
+     "total": 34,
+     "percent": 88.24
     },
     "functions": {
      "covered": 19,
-     "total": 19,
-     "percent": 100.0
+     "total": 20,
+     "percent": 95.0
     },
     "lines": {
-     "covered": 153,
-     "total": 155,
-     "percent": 98.71
+     "covered": 155,
+     "total": 169,
+     "percent": 91.72
     }
    }
   },
@@ -1869,17 +1869,17 @@
   {
    "path": "scripts/fake_relay.py",
    "is_test": false,
-   "below_100": false,
+   "below_100": true,
    "measures": {
     "statements": {
-     "covered": 821,
-     "total": 821,
-     "percent": 100.0
+     "covered": 834,
+     "total": 835,
+     "percent": 99.88
     },
     "branches": {
-     "covered": 296,
-     "total": 296,
-     "percent": 100.0
+     "covered": 302,
+     "total": 304,
+     "percent": 99.34
     },
     "functions": {
      "covered": 101,
@@ -1887,9 +1887,9 @@
      "percent": 100.0
     },
     "lines": {
-     "covered": 821,
-     "total": 821,
-     "percent": 100.0
+     "covered": 834,
+     "total": 835,
+     "percent": 99.88
     }
    }
   },
@@ -2628,8 +2628,8 @@
    "below_100": true,
    "measures": {
     "statements": {
-     "covered": 952,
-     "total": 952,
+     "covered": 960,
+     "total": 960,
      "percent": 100.0
     },
     "branches": {
@@ -2638,13 +2638,13 @@
      "percent": 97.73
     },
     "functions": {
-     "covered": 137,
-     "total": 137,
+     "covered": 138,
+     "total": 138,
      "percent": 100.0
     },
     "lines": {
-     "covered": 952,
-     "total": 952,
+     "covered": 960,
+     "total": 960,
      "percent": 100.0
     }
    }
