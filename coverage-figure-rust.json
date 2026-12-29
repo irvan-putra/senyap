@@ -1,50 +1,50 @@
 {
  "scope": "rust",
- "run_id": "52418044796",
- "sha": "0ae2810",
+ "run_id": "52420186899",
+ "sha": "bf265d9",
  "files_gated": 95,
  "measures": {
   "lines": {
-   "covered": 36744,
+   "covered": 36749,
    "total": 44050,
-   "percent": 83.41
+   "percent": 83.43
   },
   "branches": {
-   "covered": 4541,
+   "covered": 4542,
    "total": 6104,
-   "percent": 74.39
+   "percent": 74.41
   },
   "functions": {
-   "covered": 3484,
+   "covered": 3485,
    "total": 4109,
-   "percent": 84.79
+   "percent": 84.81
   },
   "regions": {
-   "covered": 52277,
+   "covered": 52288,
    "total": 65500,
-   "percent": 79.81
+   "percent": 79.83
   }
  },
  "workspace": {
   "lines": {
-   "covered": 36744,
+   "covered": 36749,
    "total": 44050,
-   "percent": 83.41
+   "percent": 83.43
   },
   "branches": {
-   "covered": 4541,
+   "covered": 4542,
    "total": 6104,
-   "percent": 74.39
+   "percent": 74.41
   },
   "functions": {
-   "covered": 3484,
+   "covered": 3485,
    "total": 4109,
-   "percent": 84.79
+   "percent": 84.81
   },
   "regions": {
-   "covered": 52277,
+   "covered": 52288,
    "total": 65500,
-   "percent": 79.81
+   "percent": 79.83
   }
  },
  "out_of_scope": [],
@@ -690,19 +690,19 @@
    "path": "src/key.rs",
    "measures": {
     "lines": {
-     "covered": 581,
+     "covered": 587,
      "total": 622
     },
     "branches": {
-     "covered": 31,
+     "covered": 32,
      "total": 34
     },
     "functions": {
-     "covered": 74,
+     "covered": 75,
      "total": 78
     },
     "regions": {
-     "covered": 844,
+     "covered": 856,
      "total": 936
     }
    }
@@ -1253,7 +1253,7 @@
    "path": "src/scheduler.rs",
    "measures": {
     "lines": {
-     "covered": 286,
+     "covered": 285,
      "total": 640
     },
     "branches": {
@@ -1265,7 +1265,7 @@
      "total": 80
     },
     "regions": {
-     "covered": 414,
+     "covered": 413,
      "total": 954
     }
    }
