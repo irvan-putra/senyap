@@ -46,7 +46,7 @@ FLAKY = [
             "deltachat-rpc-client/tests/test_chatlist_events.py"
             "::test_multidevice_sync_chat"
         ),
-        "failed_in": "16 of the 18 recorded full-suite runs to 2026-12-29",
+        "failed_in": "18 of the 20 recorded full-suite runs to 2026-12-29",
         "why": (
             "the sync message arrives and the second device downloads it in full, "
             "and the device still reports no CHATLIST_ITEM_CHANGED. The relay is out "
@@ -64,7 +64,7 @@ FLAKY = [
             "deltachat-rpc-client/tests/test_multidevice.py"
             "::test_one_account_send_bcc_setting"
         ),
-        "failed_in": "3 of the 18 recorded full-suite runs to 2026-12-29",
+        "failed_in": "3 of the 20 recorded full-suite runs to 2026-12-29",
         "why": (
             "it waits for an INFO line that carries a hardcoded UID. Core logs "
             "'Marked messages {uid_set} in folder {folder} as seen.' (src/imap.rs:998), "
@@ -83,7 +83,7 @@ FLAKY = [
             "deltachat-rpc-client/tests/test_something.py"
             "::test_no_old_msg_is_fresh"
         ),
-        "failed_in": "7 of the 18 recorded full-suite runs to 2026-12-29",
+        "failed_in": "7 of the 20 recorded full-suite runs to 2026-12-29",
         "why": (
             "the second device waits for MSGS_NOTICED, which only a sync message from "
             "the first device can produce, and the same trace applies as the entry "
@@ -96,7 +96,7 @@ FLAKY = [
             "deltachat-rpc-client/tests/test_something.py"
             "::test_rename_synchronization"
         ),
-        "failed_in": "5 of the 18 recorded full-suite runs to 2026-12-29",
+        "failed_in": "5 of the 20 recorded full-suite runs to 2026-12-29",
         "why": (
             "the second device waits for CONTACTS_CHANGED after a rename on the first, "
             "which only the sync message can carry; same trace and same reasoning. See "
@@ -107,7 +107,7 @@ FLAKY = [
         "test": (
             "deltachat-rpc-client/tests/test_something.py::test_selfavatar_sync"
         ),
-        "failed_in": "3 of the 18 recorded full-suite runs to 2026-12-29",
+        "failed_in": "4 of the 20 recorded full-suite runs to 2026-12-29",
         "why": (
             "the second device waits for SELFAVATAR_CHANGED, carried as a SyncData::Config "
             "item in the same message; same trace and same reasoning. See "
@@ -119,7 +119,7 @@ FLAKY = [
             "deltachat-rpc-client/tests/test_something.py"
             "::test_markseen_contact_request"
         ),
-        "failed_in": "2 of the 18 recorded full-suite runs to 2026-12-29",
+        "failed_in": "2 of the 20 recorded full-suite runs to 2026-12-29",
         "why": (
             "the second device waits for MSGS_NOTICED after the first marks a message "
             "seen, which only the sync message can carry; same trace and same "
@@ -131,7 +131,7 @@ FLAKY = [
             "deltachat-rpc-client/tests/test_multitransport.py"
             "::test_transport_synchronization"
         ),
-        "failed_in": "2 of the 18 recorded full-suite runs to 2026-12-29",
+        "failed_in": "2 of the 20 recorded full-suite runs to 2026-12-29",
         "why": (
             "two hang points, and the sync message is only one of them. The other is its "
             "wait for an INFO line saying 'scheduler is running', which core emits once "
@@ -140,6 +140,46 @@ FLAKY = [
             "that lands while the test is in its previous wait is thrown away and the "
             "test waits for it again forever. Written up in "
             "upstream-reports/multidevice-sync-chat-device-2-no-event.md"
+        ),
+    },
+    {
+        "test": (
+            "deltachat-rpc-client/tests/test_something.py"
+            "::test_reaction_seen_on_another_dev"
+        ),
+        "failed_in": "7 of the 20 recorded full-suite runs to 2026-12-29",
+        "why": (
+            "waits for MSGS_NOTICED on the second device for a reaction the first one "
+            "sent, which only the sync message can carry; same trace and same reasoning "
+            "as the entry above. It was on the move-and-store list before and the "
+            "announce fix took it off, so the sync path is what is left. See "
+            "upstream-reports/multidevice-sync-chat-device-2-no-event.md"
+        ),
+    },
+    {
+        "test": (
+            "deltachat-rpc-client/tests/test_something.py"
+            "::test_2nd_device_events_when_msgs_are_seen"
+        ),
+        "failed_in": "6 of the 20 recorded full-suite runs to 2026-12-29",
+        "why": (
+            "waits for MSGS_NOTICED on the second device after the first marks messages "
+            "seen, the same carrier and the same reasoning; it too was on the "
+            "move-and-store list first. See "
+            "upstream-reports/multidevice-sync-chat-device-2-no-event.md"
+        ),
+    },
+    {
+        "test": (
+            "deltachat-rpc-client/tests/test_something.py"
+            "::test_no_markseen_in_team_profile[False]"
+        ),
+        "failed_in": "7 of the 20 recorded full-suite runs to 2026-12-29",
+        "why": (
+            "the team_profile=False half of a test that waits for MSGS_NOTICED on the "
+            "second device; same carrier. It failed on the old move-and-store list and "
+            "fails again now, which is one fault showing through two gaps rather than "
+            "two faults. See upstream-reports/multidevice-sync-chat-device-2-no-event.md"
         ),
     },
 ]

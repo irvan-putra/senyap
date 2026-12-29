@@ -84,20 +84,32 @@ upstream's to answer.
 
 ## The rest of the family
 
-Six other tests time out on the same carrier: a `SyncData` item, queued on one
+Nine tests time out on the same carrier: a `SyncData` item, queued on one
 device and delivered to the other as a self-addressed message by
 `send_sync_msg`. The trace above is for the one that fails most; the others wait
-for different events off the same message. Rates are from the 18 recorded
-full-suite runs to 2026-12-29.
+for different events off the same message. Rates are from the 20 recorded
+full-suite runs to 2026-12-29, the newest being 52482089356 at 84b32c6.
 
 | test | event the second device waits for | failed |
 | --- | --- | --- |
-| `test_multidevice_sync_chat` | `CHATLIST_ITEM_CHANGED` after archive, pin and mute | 16 of 18 |
-| `test_no_old_msg_is_fresh` | `MSGS_NOTICED` after the second device sends | 7 of 18 |
-| `test_rename_synchronization` | `CONTACTS_CHANGED` after a rename on the first device | 5 of 18 |
-| `test_selfavatar_sync` | `SELFAVATAR_CHANGED` after `selfavatar` is set | 3 of 18 |
-| `test_markseen_contact_request` | `MSGS_NOTICED` after the first device marks a message seen | 2 of 18 |
-| `test_transport_synchronization` | `TRANSPORTS_MODIFIED` after a transport is added or removed | 2 of 18 |
+| `test_multidevice_sync_chat` | `CHATLIST_ITEM_CHANGED` after archive, pin and mute | 18 of 20 |
+| `test_no_old_msg_is_fresh` | `MSGS_NOTICED` after the second device sends | 7 of 20 |
+| `test_reaction_seen_on_another_dev` | `MSGS_NOTICED` for a reaction the first device sent | 7 of 20 |
+| `test_no_markseen_in_team_profile[False]` | `MSGS_NOTICED`, the case where a team profile does not suppress it | 7 of 20 |
+| `test_2nd_device_events_when_msgs_are_seen` | `MSGS_NOTICED` after the first device marks messages seen | 6 of 20 |
+| `test_rename_synchronization` | `CONTACTS_CHANGED` after a rename on the first device | 5 of 20 |
+| `test_selfavatar_sync` | `SELFAVATAR_CHANGED` after `selfavatar` is set | 4 of 20 |
+| `test_markseen_contact_request` | `MSGS_NOTICED` after the first device marks a message seen | 2 of 20 |
+| `test_transport_synchronization` | `TRANSPORTS_MODIFIED` after a transport is added or removed | 2 of 20 |
+
+Three of those are not new, and the record should say so before someone reads
+them as a second fault: `test_reaction_seen_on_another_dev`,
+`test_2nd_device_events_when_msgs_are_seen` and
+`test_no_markseen_in_team_profile[False]` were on the move-and-store list
+before. The announce fix took them off it, and the sync path put them back: the
+first two last failed in runs 18 and 19, the newest two, and the third failed in
+runs 2, 3, 5, 6 and 8 on the old list and again in 18 and 19 on this one. That
+is one fault showing through two different gaps, not two faults.
 
 Only the first has a trace. The others are on the list because the event each
 waits for cannot be produced on the second device by anything but a sync message
@@ -135,3 +147,21 @@ test.
 list and is a different cause again: it waits for an INFO line with a hardcoded
 UID in it. It is recorded in the `FLAKY` list in
 `scripts/test_known_upstream_failures.py` with its own reason.
+
+## A run that proved nothing, and why
+
+Run 52482089356 was dispatched with `DELTACHAT_RPC_SERVER_STDERR` set to keep
+the server's own log, in the hope of the line above. It kept 303 bytes, and the
+only two lines in it are `ERROR` lines from a different test: one from a
+`test_early_failure` directory and the server's top-level error print. There is
+no `executing N sync item(s)` and no `Ignored unknown sync item`, and the
+absence proves nothing about the sync path.
+
+The reason is the log level, not the tests. `RUST_LOG` was unset in that job and
+the server builds its filter with `EnvFilter::from_default_env()`
+(`deltachat-rpc-server/src/main.rs:55`), which keeps `ERROR` and drops
+everything below it. The line that would decide this is an `info!` line
+(`src/sync.rs:311`), so it was filtered before it reached the file. The next
+attempt needs `RUST_LOG=info` in the job, and since a full suite at info is tens
+of thousands of lines, the job should grep the log for `sync item` and keep both
+the grep output and the raw file.
