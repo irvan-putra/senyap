@@ -406,6 +406,25 @@ class RelayTest(unittest.TestCase):
         self.conn.send("DONE")
         self.assertEqual(self.conn.read(), "ie2 OK IDLE terminated")
 
+    def test_entering_idle_again_does_not_repeat_a_count_it_has_seen(self):
+        # A count the session was told during the wait is not news the second
+        # time: repeating it makes the client end the wait, fetch, and start
+        # another one, which is a busy loop rather than an idle. The narrowed
+        # multidevice run of 2026-12-29 was 492 announcements of the same
+        # "* 1 EXISTS" and 981 IDLE commands inside 120 seconds.
+        self.conn.command("ir1", "SELECT INBOX")
+        self.deliver()
+        self.assertEqual(self.conn.read(), "* 1 EXISTS")
+        self.conn.send("ir2 IDLE")
+        self.assertEqual(self.conn.read(), "+ idling")
+        self.assertEqual(self.conn.read(), "* 1 EXISTS")
+        self.conn.send("DONE")
+        self.assertEqual(self.conn.read(), "ir2 OK IDLE terminated")
+        self.conn.send("ir3 IDLE")
+        self.assertEqual(self.conn.read(), "+ idling")
+        self.conn.send("DONE")
+        self.assertEqual(self.conn.read(), "ir3 OK IDLE terminated")
+
     def test_entering_idle_with_an_empty_mailbox_sends_no_exists(self):
         # There is no state to report, so there is nothing to repeat either: the
         # next line after the continuation is the end of the idle.

@@ -308,6 +308,15 @@ class ImapHandler(socketserver.StreamRequestHandler):
         self.selected = None
         self.idling = False
         self.idle_tag = ""
+        # The mailbox count this session has been told and can be assumed to
+        # have seen. An EXISTS that arrives between commands is written to a
+        # client that may not be reading for the wait that follows (async-imap's
+        # `init` hands it to its unilateral handler), so a count announced while
+        # the session was not idling is not counted here and is repeated once
+        # when the session starts to idle. A count announced during the wait is
+        # counted, which is what keeps an idle session from being told the same
+        # number again on every re-entry.
+        self.told_exists = 0
         # One lock per connection: a delivery notifies this connection from the
         # SMTP thread while the IMAP thread may be writing, and two threads
         # writing one TLS socket corrupt the stream (bad record mac).
@@ -494,6 +503,7 @@ class ImapHandler(socketserver.StreamRequestHandler):
             return
         self.selected = self.account.mailbox(rest.strip().strip('"'))
         self.selected.read_only = read_only
+        self.told_exists = len(self.selected.messages)
         self.send(f"* {len(self.selected.messages)} EXISTS".encode())
         self.send(f"* {len(self.unseen())} RECENT".encode())
         self.send(b"* FLAGS (\\Seen \\Answered \\Flagged \\Deleted \\Draft)")
@@ -928,6 +938,9 @@ class ImapHandler(socketserver.StreamRequestHandler):
             # The write failed, so this session is over whatever its thread has
             # noticed yet: drop it rather than count the announcement as made.
             self.store.unwatch(self.account.address if self.account else "", self)
+            return
+        if kind == "exists" and self.idling:
+            self.told_exists = len(mailbox.messages)
 
     def do_idle(self, tag: str, rest: str) -> None:
         if not self.require_selected(tag):
@@ -938,18 +951,23 @@ class ImapHandler(socketserver.StreamRequestHandler):
         self.idle_tag = tag
         self.idling = True
         self.send(b"+ idling")
-        # RFC 2177 makes the untagged EXISTS the server's report of the
-        # mailbox's state to an idling session, and a session that asks to idle
-        # is told that state at the start of the wait. It is sent even when the
-        # server has already announced this count: a client that was between
-        # commands when the change happened may have had nothing to receive it
-        # on, and async-imap's `init` hands every response but the continuation
-        # to its unilateral handler, so an EXISTS that arrives before `+ idling`
-        # never reaches the wait that follows. Repeating a count is legal and
-        # costs a line; a session that idles on a stale view waits for a change
-        # that already happened.
-        if self.selected.messages:
-            self.send(f"* {len(self.selected.messages)} EXISTS".encode())
+        # A session that asks to idle is told the mailbox's state at the start
+        # of the wait, but only when it has not been told that count already.
+        # Repeating it unconditionally looks harmless and is not: a client reads
+        # an unsolicited EXISTS as news, ends the wait to fetch, and starts
+        # another one, so a relay that re-announces an unchanged count turns
+        # IDLE into a busy loop. The narrowed multidevice run of 2026-12-29
+        # counted 492 announcements of the same "* 1 EXISTS" and 981 IDLE
+        # commands in 120 seconds that way.
+        #
+        # The one count worth repeating is one this session cannot be assumed to
+        # have seen: an announcement that arrived while it was between commands
+        # is handed to async-imap's unilateral handler and never reaches the
+        # wait that follows, so it is repeated here exactly once.
+        count = len(self.selected.messages)
+        if count and count != self.told_exists:
+            self.send(f"* {count} EXISTS".encode())
+            self.told_exists = count
 
 
 class SmtpHandler(socketserver.StreamRequestHandler):
