@@ -81,3 +81,56 @@ The lines that decide it are core's own:
 
 With that line, the question becomes which of the three it is, and all three are
 upstream's to answer.
+
+## The rest of the family
+
+Six other tests time out on the same carrier: a `SyncData` item, queued on one
+device and delivered to the other as a self-addressed message by
+`send_sync_msg`. The trace above is for the one that fails most; the others wait
+for different events off the same message. Rates are from the 18 recorded
+full-suite runs to 2026-12-29.
+
+| test | event the second device waits for | failed |
+| --- | --- | --- |
+| `test_multidevice_sync_chat` | `CHATLIST_ITEM_CHANGED` after archive, pin and mute | 16 of 18 |
+| `test_no_old_msg_is_fresh` | `MSGS_NOTICED` after the second device sends | 7 of 18 |
+| `test_rename_synchronization` | `CONTACTS_CHANGED` after a rename on the first device | 5 of 18 |
+| `test_selfavatar_sync` | `SELFAVATAR_CHANGED` after `selfavatar` is set | 3 of 18 |
+| `test_markseen_contact_request` | `MSGS_NOTICED` after the first device marks a message seen | 2 of 18 |
+| `test_transport_synchronization` | `TRANSPORTS_MODIFIED` after a transport is added or removed | 2 of 18 |
+
+Only the first has a trace. The others are on the list because the event each
+waits for cannot be produced on the second device by anything but a sync message
+from the first: the change is made on the first device and the second is a clone
+of the same account. That is the same argument that was settled with the trace
+for the first one, not a second measurement.
+
+`test_transport_synchronization` has a second hang point of its own, and it is
+not the sync path at all. After each transport change it waits for an INFO event
+whose text contains "scheduler is running":
+
+    def wait_for_io_started(ac):
+        while True:
+            ev = ac.wait_for_event(EventType.INFO)
+            if "scheduler is running" in ev.msg:
+                return
+
+Core emits that line once per io start (`src/scheduler.rs:774`, at the end of
+`Scheduler::new`), and `Account.wait_for_event(event_type)` returns only events
+of the kind it was asked for and drops every other one
+(`deltachat_rpc_client/account.py:36-39`). The test calls `wait_transports(...)`
+and then `wait_for_io_started(...)` (`test_multitransport.py:186-188`, and again
+at `199-202`): if the io restart's INFO line is queued while `wait_transports`
+is still looping, `wait_transports` throws it away, and `wait_for_io_started`
+then waits for a restart that has already happened. A local relay that answers
+instantly makes that ordering more likely, not less.
+
+That is upstream's test assuming an order the events do not promise, and it is
+the same on their relay: nothing in this relay is involved in when the scheduler
+starts or in which events a waiting client discards. It is not fixed here
+because the fix is in their test.
+
+`test_one_account_send_bcc_setting` is the seventh of the family in the failure
+list and is a different cause again: it waits for an INFO line with a hardcoded
+UID in it. It is recorded in the `FLAKY` list in
+`scripts/test_known_upstream_failures.py` with its own reason.
