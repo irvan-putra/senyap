@@ -84,11 +84,12 @@ upstream's to answer.
 
 ## The rest of the family
 
-Nine tests time out on the same carrier: a `SyncData` item, queued on one
+Nine tests are attributed to the same carrier: a `SyncData` item, queued on one
 device and delivered to the other as a self-addressed message by
 `send_sync_msg`. The trace above is for the one that fails most; the others wait
-for different events off the same message. Rates are from the 20 recorded
-full-suite runs to 2026-12-29, the newest being 52482089356 at 84b32c6.
+for different events off the same message. A tenth row at the bottom is observed
+and not attributed. Rates are from the 20 recorded full-suite runs to
+2026-12-29, the newest being 52482089356 at 84b32c6.
 
 | test | event the second device waits for | failed |
 | --- | --- | --- |
@@ -101,8 +102,17 @@ full-suite runs to 2026-12-29, the newest being 52482089356 at 84b32c6.
 | `test_selfavatar_sync` | `SELFAVATAR_CHANGED` after `selfavatar` is set | 4 of 20 |
 | `test_markseen_contact_request` | `MSGS_NOTICED` after the first device marks a message seen | 2 of 20 |
 | `test_transport_synchronization` | `TRANSPORTS_MODIFIED` after a transport is added or removed | 2 of 20 |
+| `test_multidevice_sync_seen_mdns_off` | not measured; observed only, see below | 1 of 22, observed |
 
-Three of those are not new, and the record should say so before someone reads
+The last row is observed and not attributed, and it stays that way until someone
+traces it. What is observed is one timeout, in run 52507207733 at 82c6418 from
+2026-12-29T12:08Z, recorded as `test_multidevice_sync_seen_mdns_off`, outcome
+`failed`, time 120.019. What is not established is that it is the same fault:
+the name and the shape put it next to the nine above, but the nine are here
+because of a trace and an argument, and this one has neither. It is one
+occurrence in 22 recorded runs, which is also too few to say it is systematic.
+
+Three of the nine are not new, and the record should say so before someone reads
 them as a second fault: `test_reaction_seen_on_another_dev`,
 `test_2nd_device_events_when_msgs_are_seen` and
 `test_no_markseen_in_team_profile[False]` were on the move-and-store list
@@ -165,6 +175,14 @@ everything below it. The line that would decide this is an `info!` line
 attempt needs `RUST_LOG=info` in the job, and since a full suite at info is tens
 of thousands of lines, the job should grep the log for `sync item` and keep both
 the grep output and the raw file.
+
+That second attempt was specified and then dropped rather than deferred: it was
+never built into the workflow and never dispatched, because it would have
+changed no verdict here - the family is recorded as upstream's on the trace
+above plus the code argument, not on a line that was still missing - and a
+measurement nobody is waiting on does not earn a dispatch. It is recorded as not
+done so that the next reader does not take its absence for a loss, and the one
+thing it would have added is a per-device line for each of the nine.
 
 ## The memory test is not this, and its bound measures a proxy
 
