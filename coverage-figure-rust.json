@@ -1,50 +1,50 @@
 {
  "scope": "rust",
- "run_id": "52671304751",
- "sha": "43c5b8a",
+ "run_id": "53002032330",
+ "sha": "a15c9a5",
  "files_gated": 95,
  "measures": {
   "lines": {
-   "covered": 36750,
+   "covered": 36745,
    "total": 44050,
-   "percent": 83.43
+   "percent": 83.42
   },
   "branches": {
-   "covered": 4542,
+   "covered": 4543,
    "total": 6104,
-   "percent": 74.41
+   "percent": 74.43
   },
   "functions": {
-   "covered": 3485,
+   "covered": 3484,
    "total": 4109,
-   "percent": 84.81
+   "percent": 84.79
   },
   "regions": {
-   "covered": 52289,
+   "covered": 52278,
    "total": 65500,
-   "percent": 79.83
+   "percent": 79.81
   }
  },
  "workspace": {
   "lines": {
-   "covered": 36750,
+   "covered": 36745,
    "total": 44050,
-   "percent": 83.43
+   "percent": 83.42
   },
   "branches": {
-   "covered": 4542,
+   "covered": 4543,
    "total": 6104,
-   "percent": 74.41
+   "percent": 74.43
   },
   "functions": {
-   "covered": 3485,
+   "covered": 3484,
    "total": 4109,
-   "percent": 84.81
+   "percent": 84.79
   },
   "regions": {
-   "covered": 52289,
+   "covered": 52278,
    "total": 65500,
-   "percent": 79.83
+   "percent": 79.81
   }
  },
  "out_of_scope": [],
@@ -150,11 +150,11 @@
    "path": "src/calls.rs",
    "measures": {
     "lines": {
-     "covered": 352,
+     "covered": 354,
      "total": 477
     },
     "branches": {
-     "covered": 63,
+     "covered": 64,
      "total": 84
     },
     "functions": {
@@ -162,7 +162,7 @@
      "total": 51
     },
     "regions": {
-     "covered": 567,
+     "covered": 569,
      "total": 813
     }
    }
@@ -175,7 +175,7 @@
      "total": 3702
     },
     "branches": {
-     "covered": 488,
+     "covered": 489,
      "total": 600
     },
     "functions": {
@@ -690,19 +690,19 @@
    "path": "src/key.rs",
    "measures": {
     "lines": {
-     "covered": 587,
+     "covered": 581,
      "total": 622
     },
     "branches": {
-     "covered": 32,
+     "covered": 31,
      "total": 34
     },
     "functions": {
-     "covered": 75,
+     "covered": 74,
      "total": 78
     },
     "regions": {
-     "covered": 856,
+     "covered": 844,
      "total": 936
     }
    }
@@ -1253,7 +1253,7 @@
    "path": "src/scheduler.rs",
    "measures": {
     "lines": {
-     "covered": 286,
+     "covered": 285,
      "total": 640
     },
     "branches": {
@@ -1265,7 +1265,7 @@
      "total": 80
     },
     "regions": {
-     "covered": 414,
+     "covered": 413,
      "total": 954
     }
    }
