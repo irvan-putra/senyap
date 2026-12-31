@@ -226,14 +226,14 @@ The work on this repository is tracked in its [issues](https://github.com/irvan-
 
 Open work, grouped by area. Each line is one issue and the issue holds the detail.
 
-**The relay**
+### The relay
 
 - [The relay test waits for a mailbox state the relay no longer holds](https://github.com/irvan-putra/senyap/issues/6)
 - [The relay measurements stop at the first failing script](https://github.com/irvan-putra/senyap/issues/9)
 - [The relay advertises IMAP METADATA and then refuses it, and publishes no iroh relay](https://github.com/irvan-putra/senyap/issues/13)
 - [The relay adds a message on APPEND and tells nobody, so an idling client waits out its timeout](https://github.com/irvan-putra/senyap/issues/14)
 
-**Coverage and the fork's own suite**
+### Coverage and the fork's own suite
 
 - [Coverage gate: every Python file at 100, and the work to close it](https://github.com/irvan-putra/senyap/issues/2)
 - [Mutation testing: cargo-mutants, the gate and the first measurement](https://github.com/irvan-putra/senyap/issues/4)
@@ -243,6 +243,6 @@ Open work, grouped by area. Each line is one issue and the issue holds the detai
 - [The server's stderr could not be read when it went to a file](https://github.com/irvan-putra/senyap/issues/11)
 - [A narrowed run skipped the fork's own suite, and reported nothing about the tests it does run](https://github.com/irvan-putra/senyap/issues/12)
 
-**Release**
+### Release
 
 - [Android arm64 wheel of deltachat-rpc-server, published on a release with its hash](https://github.com/irvan-putra/senyap/issues/3)
