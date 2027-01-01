@@ -1,50 +1,50 @@
 {
  "scope": "rust",
- "run_id": "53002032330",
- "sha": "a15c9a5",
+ "run_id": "53099461740",
+ "sha": "6f71655",
  "files_gated": 95,
  "measures": {
   "lines": {
-   "covered": 36745,
+   "covered": 36749,
    "total": 44050,
-   "percent": 83.42
+   "percent": 83.43
   },
   "branches": {
-   "covered": 4543,
+   "covered": 4542,
    "total": 6104,
-   "percent": 74.43
+   "percent": 74.41
   },
   "functions": {
-   "covered": 3484,
+   "covered": 3485,
    "total": 4109,
-   "percent": 84.79
+   "percent": 84.81
   },
   "regions": {
-   "covered": 52278,
+   "covered": 52288,
    "total": 65500,
-   "percent": 79.81
+   "percent": 79.83
   }
  },
  "workspace": {
   "lines": {
-   "covered": 36745,
+   "covered": 36749,
    "total": 44050,
-   "percent": 83.42
+   "percent": 83.43
   },
   "branches": {
-   "covered": 4543,
+   "covered": 4542,
    "total": 6104,
-   "percent": 74.43
+   "percent": 74.41
   },
   "functions": {
-   "covered": 3484,
+   "covered": 3485,
    "total": 4109,
-   "percent": 84.79
+   "percent": 84.81
   },
   "regions": {
-   "covered": 52278,
+   "covered": 52288,
    "total": 65500,
-   "percent": 79.81
+   "percent": 79.83
   }
  },
  "out_of_scope": [],
@@ -150,11 +150,11 @@
    "path": "src/calls.rs",
    "measures": {
     "lines": {
-     "covered": 354,
+     "covered": 352,
      "total": 477
     },
     "branches": {
-     "covered": 64,
+     "covered": 63,
      "total": 84
     },
     "functions": {
@@ -162,7 +162,7 @@
      "total": 51
     },
     "regions": {
-     "covered": 569,
+     "covered": 567,
      "total": 813
     }
    }
@@ -175,7 +175,7 @@
      "total": 3702
     },
     "branches": {
-     "covered": 489,
+     "covered": 488,
      "total": 600
     },
     "functions": {
@@ -690,19 +690,19 @@
    "path": "src/key.rs",
    "measures": {
     "lines": {
-     "covered": 581,
+     "covered": 587,
      "total": 622
     },
     "branches": {
-     "covered": 31,
+     "covered": 32,
      "total": 34
     },
     "functions": {
-     "covered": 74,
+     "covered": 75,
      "total": 78
     },
     "regions": {
-     "covered": 844,
+     "covered": 856,
      "total": 936
     }
    }
