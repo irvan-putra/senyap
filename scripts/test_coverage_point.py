@@ -155,12 +155,18 @@ class History(unittest.TestCase):
 
     def test_a_new_point_is_added(self):
         document = {"points": []}
-        self.assertTrue(coverage_point.append(document, {"run_id": "7", "run_at": "2026-01-02"}))
+        added, why = coverage_point.append(
+            document, {"run_id": "7", "run_at": "2026-01-02"}
+        )
+        self.assertTrue(added)
+        self.assertEqual(why, "")
         self.assertEqual(len(document["points"]), 1)
 
     def test_a_run_that_is_already_recorded_is_not_added_twice(self):
         document = {"points": [{"run_id": 7, "run_at": "2026-01-02"}]}
-        self.assertFalse(coverage_point.append(document, {"run_id": "7"}))
+        added, why = coverage_point.append(document, {"run_id": "7"})
+        self.assertFalse(added)
+        self.assertEqual(why, "this run is already recorded")
         self.assertEqual(len(document["points"]), 1)
 
     def test_points_are_kept_in_time_order(self):
