@@ -236,7 +236,6 @@ Open work, grouped by area. Each line is one issue and the issue holds the detai
 ### Coverage and the fork's own suite
 
 - [Coverage gate: every Python file at 100, and the work to close it](https://github.com/irvan-putra/senyap/issues/2)
-- [Mutation testing: cargo-mutants, the gate and the first measurement](https://github.com/irvan-putra/senyap/issues/4)
 - [Rust coverage is red on every head: its own gate test fails, so nothing is measured and nothing is recorded](https://github.com/irvan-putra/senyap/issues/5)
 - [The divergence table is behind the tree: four paths differ from upstream with no row](https://github.com/irvan-putra/senyap/issues/7)
 - [The attachment memory figures are printed but never recorded](https://github.com/irvan-putra/senyap/issues/8)
