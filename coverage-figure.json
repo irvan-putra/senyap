@@ -1,27 +1,27 @@
 {
- "run_id": "53002032137",
- "sha": "a15c9a5",
+ "run_id": "53099461792",
+ "sha": "6f71655",
  "files_to_cover": 51,
  "measures": {
   "statements": {
-   "covered": 5712,
-   "total": 5729,
-   "percent": 99.7
+   "covered": 5730,
+   "total": 5751,
+   "percent": 99.63
   },
   "branches": {
-   "covered": 1504,
-   "total": 1510,
-   "percent": 99.6
+   "covered": 1509,
+   "total": 1520,
+   "percent": 99.28
   },
   "functions": {
-   "covered": 899,
-   "total": 900,
+   "covered": 901,
+   "total": 902,
    "percent": 99.89
   },
   "lines": {
-   "covered": 5712,
-   "total": 5729,
-   "percent": 99.7
+   "covered": 5730,
+   "total": 5751,
+   "percent": 99.63
   }
  },
  "below_100": [
@@ -67,12 +67,16 @@
    "path": "tools/coverage_point.py",
    "measures": {
     "statements": {
-     "covered": 109,
-     "total": 111
+     "covered": 127,
+     "total": 133
+    },
+    "branches": {
+     "covered": 41,
+     "total": 46
     },
     "lines": {
-     "covered": 109,
-     "total": 111
+     "covered": 127,
+     "total": 133
     }
    }
   }

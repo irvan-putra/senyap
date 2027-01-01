@@ -1,6 +1,6 @@
 {
- "run_id": "53002032137",
- "sha": "a15c9a5",
+ "run_id": "53099461792",
+ "sha": "6f71655",
  "files_total": 113,
  "files_below_100": 36,
  "files_below_100_not_test": 3,
@@ -2520,8 +2520,8 @@
    "below_100": false,
    "measures": {
     "statements": {
-     "covered": 186,
-     "total": 186,
+     "covered": 190,
+     "total": 190,
      "percent": 100.0
     },
     "branches": {
@@ -2535,8 +2535,8 @@
      "percent": 100.0
     },
     "lines": {
-     "covered": 186,
-     "total": 186,
+     "covered": 190,
+     "total": 190,
      "percent": 100.0
     }
    }
@@ -3060,24 +3060,24 @@
    "below_100": true,
    "measures": {
     "statements": {
-     "covered": 109,
-     "total": 111,
-     "percent": 98.2
+     "covered": 127,
+     "total": 133,
+     "percent": 95.49
     },
     "branches": {
-     "covered": 36,
-     "total": 36,
-     "percent": 100.0
+     "covered": 41,
+     "total": 46,
+     "percent": 89.13
     },
     "functions": {
-     "covered": 9,
-     "total": 9,
+     "covered": 11,
+     "total": 11,
      "percent": 100.0
     },
     "lines": {
-     "covered": 109,
-     "total": 111,
-     "percent": 98.2
+     "covered": 127,
+     "total": 133,
+     "percent": 95.49
     }
    }
   }
