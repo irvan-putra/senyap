@@ -139,7 +139,7 @@ is not upstream, and it must not behave like it. Read this file before you chang
 | `.github/workflows/identity.yml` | new workflow | checks that every commit a push carries is authored and committed by someone `MAINTAINERS` or `CONTRIBUTORS` records, so a commit under an invented address cannot land |
 | `.github/workflows/contributors.yml` | new workflow | records the commit authors a push to `main` carries into `CONTRIBUTORS` |
 | `ci/record-contributor.py` | new script | what `contributors.yml` runs; refuses the address shapes an agent invents |
-| `ci/git-identity.sh` | new file | the one commit identity this repository uses, read from `MAINTAINERS`, refused when the file names none |
+| `ci/install-push-guard.sh` | new file | installs cetakan's identity guard into this clone's hooks directory; the guard itself is not copied here, and the commit identity it enforces is still the one `MAINTAINERS` names |
 | `ci/push.sh` | new script | the push guard: makes a commit with the recorded identity and refuses to push one that carries any other |
 | `ci/install-hooks.sh` | new script | installs the pinned pre-commit and pre-push hooks from cetakan, and fails rather than exit 0 having installed nothing |
 | `ci/hooks.pin` | new file | the pinned cetakan hook revision and the sha256 digests the installer checks |
